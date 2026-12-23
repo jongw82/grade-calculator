@@ -973,10 +973,10 @@ tbody td.req-td{box-shadow:inset 2px 0 0 #fbb4b4}
   .course-tbl .cn{font-size:14px}
   .gchip{width:38px;height:24px;padding:0}
   .tsem-btn,.cat-select,.status-select{height:26px;font-size:13px}
-  .tsem-btn{padding:0 7px}
+  .tsem-btn{padding:0 7px;white-space:nowrap}
   .cat-select{width:98px;padding:0 4px}
   .prereq-pill{font-size:12px}
-  .course-tbl .gcell{flex-wrap:nowrap}
+  .course-tbl .gcell{flex-wrap:nowrap;white-space:nowrap}
   .tt-hour-label{padding-top:3px}
 }
 @media(min-width:769px) and (max-width:1000px){.course-tbl tbody td,.course-tbl thead th{padding-left:3px;padding-right:3px}.cat-select{width:82px;padding:0}.status-select{width:64px;padding:0}.prereq-wrap{min-width:80px}.course-tbl tr>:nth-child(2){padding-left:8px}}
@@ -1002,6 +1002,8 @@ tbody td.req-td{box-shadow:inset 2px 0 0 #fbb4b4}
   .course-tbl tbody td:nth-child(n){border:none}
   .course-tbl .gchip{width:28px;min-height:22px}
   .course-tbl .status-select,.course-tbl .tsem-btn{font-size:11px}
+  .course-tbl .tsem-btn{white-space:nowrap}
+  .course-tbl .tsem-btn .mo{letter-spacing:-.7px}
   .twrap{padding-left:0;padding-right:0}
   .course-tbl tr{padding:0 10px 0 14px}
   .sem-sum{margin:0;padding:8px 14px;border-bottom:1px solid var(--border)}
@@ -2743,11 +2745,11 @@ function render(){
 
     let semCell;
     if(canTakeSem){
-      semCell=`<button class="tsem-btn${tsFill?' filled':''}" onclick="openSemPop('${c.id}','take',this)" title="이수학기 설정"><span class="ti">${tsFill?'':'＋'}</span>${tsDisp}</button>`;
+      semCell=`<button class="tsem-btn${tsFill?' filled':''}" onclick="openSemPop('${c.id}','take',this)" title="이수학기 설정"><span class="ti">${tsFill?'':'＋'}</span>${semShort(tsDisp)}</button>`;
     } else if(isPlan){
       const psDisp=c.planSem||'예정학기 선택';
       const psFill=!!c.planSem;
-      semCell=`<button class="tsem-btn plan${psFill?' filled':''}" onclick="openSemPop('${c.id}','plan',this)" title="수강 예정 학기 설정"><span class="ti">${psFill?'':'＋'}</span>${psDisp}</button>`;
+      semCell=`<button class="tsem-btn plan${psFill?' filled':''}" onclick="openSemPop('${c.id}','plan',this)" title="수강 예정 학기 설정"><span class="ti">${psFill?'':'＋'}</span>${semShort(psDisp)}</button>`;
     } else {
       semCell='';
     }
@@ -3092,6 +3094,11 @@ function setExpGrade(id,g){
 }
 
 // ── SEM POPUP ──
+// 계절학기는 휴대폰의 좁은 칸에서 "25여름"처럼 줄여 보여준다 (저장값은 그대로)
+function semShort(s){
+  const m=String(s).match(/^\d{2}(\d{2})년도 (여름|겨울) 계절학기$/);
+  return m?`<span class="pc">${s}</span><span class="mo">${m[1]}${m[2]}</span>`:s;
+}
 function openSemPop(id,field,anchor){
   popSId=id;popSField=field;
   const c=C.find(x=>x.id===id);
