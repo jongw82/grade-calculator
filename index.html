@@ -182,8 +182,11 @@ body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:1
 .icon-btn:hover{background:var(--surface2);color:var(--text2)}
 
 /* SUMMARY */
-.sbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:16px 28px;background:var(--surface);border-bottom:1px solid var(--border)}
-.scard{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:13px 16px;transition:box-shadow .2s}
+.sbar{display:grid;grid-template-columns:repeat(3,minmax(150px,1fr)) minmax(0,5.6fr);gap:10px;padding:12px 28px;background:var(--surface);border-bottom:1px solid var(--border)}
+.scard{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:10px 14px;transition:box-shadow .2s}
+.avg-card #catGPA{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:6px 10px;margin-top:6px}
+#catGPA span{display:block;font-size:10px;color:var(--muted);white-space:nowrap}
+#catGPA b{font-size:18px;font-weight:800;letter-spacing:-.5px}
 .scard:hover{box-shadow:0 2px 8px rgba(74,108,247,.1);border-color:#c5cdee}
 .slabel{font-size:11px;color:var(--muted);margin-bottom:4px;font-weight:500}
 .sval{font-size:24px;font-weight:800;letter-spacing:-1px}
@@ -240,7 +243,9 @@ select:focus{border-color:var(--accent)}
 .btn-p{background:var(--accent);color:#fff}.btn-p:hover{background:#3a5ce8}
 .btn-g{background:var(--surface);color:var(--text2);border:1px solid var(--border)}.btn-g:hover{border-color:var(--accent);color:var(--accent)}
 .btn-d{background:transparent;color:var(--red);border:1px solid #fca5a5}.btn-d:hover{background:var(--red-light)}
-.sbox{flex:1;min-width:160px;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:6px 12px;border-radius:8px;font-size:13px;transition:border-color .2s}
+.ctrl-line{flex-basis:100%;min-width:0;display:flex;align-items:center;gap:6px}
+.ctrl-line .btn{white-space:nowrap;flex-shrink:0}
+.sbox{flex:0 1 220px;min-width:120px;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:6px 12px;border-radius:8px;font-size:13px;transition:border-color .2s}
 .sbox:focus{border-color:var(--accent);background:var(--surface)}
 .sbox::placeholder{color:var(--muted)}
 .sbox{-webkit-appearance:none;appearance:none}
@@ -528,8 +533,8 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
 /* 넓은 화면 좌우 여백: 배경·구분선은 전체 폭 유지, 내용은 최대 1400px 가운데 정렬 (900px 이하는 기존 그대로) */
 @media(min-width:901px){.header,.sbar,.csec,.ctrl,.twrap,.catgpa-sec{padding-left:max(28px,calc((100% - 1400px) / 2));padding-right:max(28px,calc((100% - 1400px) / 2))}}
 /* 넓은 화면 숫자 요약 카드: 화면을 꽉 채우지 않고 내용에 맞는 일정한 폭으로 왼쪽부터 배치 (900px 이하는 기존 그대로) */
-@media(min-width:901px){.sem-summary-cards{grid-template-columns:repeat(4,220px)!important}#catGPA{grid-template-columns:repeat(auto-fill,150px)!important}}
-@media(max-width:1200px){.ccards{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:901px){.sem-summary-cards{grid-template-columns:repeat(4,220px)!important}}
+@media(max-width:1200px){.sbar{grid-template-columns:repeat(3,minmax(0,1fr))}.avg-card{grid-column:1/-1}.ccards{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:900px){.sbar,.csec,.ctrl{padding:12px 16px}.ccards{grid-template-columns:repeat(2,1fr)}.twrap{padding:0 16px 80px}.header{padding:0 16px}}
 
 /* ── 모바일 대응 (768px 이하) ── */
@@ -553,13 +558,12 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
   .ccards{grid-template-columns:repeat(2,1fr);gap:8px}
   .cc-e{font-size:20px}
 
-  #catGPA{grid-template-columns:repeat(2,1fr)!important}
+  .avg-card #catGPA{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 6px}
 
   .ctrl{padding:10px 14px;gap:6px}
   .sbox{min-width:0;flex:1 1 0}
   .ftabs{overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;padding-bottom:2px}
   .ftab{white-space:nowrap;flex-shrink:0}
-  .sem-tab-row .ftabs{width:100%}
   .course-count{margin-left:0;font-size:11px;white-space:normal}
   .filter-panel{grid-template-columns:minmax(0,1fr)}
   .sval-of{display:block;margin-left:0;font-size:12px}
@@ -593,7 +597,6 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
 /* ── 좁은 모바일 (480px 이하) ── */
 @media(max-width:480px){
   .ccards{grid-template-columns:1fr 1fr}
-  #catGPA{grid-template-columns:1fr 1fr!important}
   .sval{font-size:19px}
   .h-title{font-size:12px}
   .timetable-btn{font-size:10px;padding:4px 7px}
@@ -602,10 +605,11 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
   .csec-title > span:first-child{flex-wrap:wrap}
 }
 
-/* semester tab row special style */
-.sem-tab-row{background:var(--surface2);border-top:1px dashed var(--border);border-bottom:1px solid var(--border)}
-.sem-tab-row .ftab{font-size:11px;padding:3px 8px}
-.sem-tab-row .ftab.on{background:var(--text2);border-color:var(--text2)}
+/* 학기 버튼 */
+@media(min-width:1361px){.sem-tabs{margin-left:6px}}
+@media(max-width:1360px){.ctrl-line{flex-wrap:wrap}.sem-tabs{max-width:100%}}
+.sem-tabs .ftab{font-size:11px;padding:4px 8px;white-space:nowrap}
+.sem-tabs .ftab.on{background:var(--text2);border-color:var(--text2)}
 
 /* ── LOGIN SCREEN ── */
 .login-screen{position:fixed;inset:0;background:var(--bg);z-index:500;display:flex;align-items:center;justify-content:center}
@@ -687,12 +691,7 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
   <div class="scard"><div class="slabel">평균 학점 (GPA)</div><div class="sval gpa" id="sGPA">—</div><div class="ssub" id="sGPASub"></div></div>
   <div class="scard"><div class="slabel">취득 학점</div><div class="sval"><span class="earn" id="sEarn">0</span><span class="sval-of" id="sEarnOf"></span></div><div class="ssub" id="sEarnSub"></div></div>
   <div class="scard target-card" onclick="startTargetEdit()" title="클릭해서 목표 학점 설정"><div class="slabel">목표 학점 ✏️</div><div class="sval target" id="sTarget">—</div><div class="ssub" id="sTargetSub">클릭해서 설정</div></div>
-</div>
-
-<!-- 분류별 평균 GPA -->
-<div class="catgpa-sec" style="padding-top:12px;padding-bottom:12px;background:var(--surface);border-bottom:1px solid var(--border)">
-  <div style="font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px">분류별 평균 학점</div>
-  <div id="catGPA" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px"></div>
+  <div class="scard avg-card"><div class="slabel">분류별 평균 학점<span id="catGPATag"></span></div><div id="catGPA"></div></div>
 </div>
 
 <!-- 학기별 성적 추이 -->
@@ -723,10 +722,26 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
   <div class="ccards" id="ccards"></div>
 </div>
 
-<div class="ctrl" style="gap:6px">
+<div class="ctrl">
+  <div class="ctrl-line">
   <button class="btn btn-p" onclick="openAdd()">+ 과목 추가</button>
   <input class="sbox" id="searchBox" type="search" name="course-search" autocomplete="off" placeholder="과목명 검색…" oninput="render()">
   <button class="btn filter-btn" id="filterBtn" aria-expanded="false" aria-controls="filterPanel" onclick="toggleFilter()">필터</button>
+  <div class="ftabs sem-tabs" id="semTabs">
+    <button class="ftab on" data-sem="전체" onclick="setSemF('전체',this)">전체 학기</button>
+    <button class="ftab" data-sem="1-1" onclick="setSemF('1-1',this)">1-1</button>
+    <button class="ftab" data-sem="1-2" onclick="setSemF('1-2',this)">1-2</button>
+    <button class="ftab" data-sem="2-1" onclick="setSemF('2-1',this)">2-1</button>
+    <button class="ftab" data-sem="2-2" onclick="setSemF('2-2',this)">2-2</button>
+    <button class="ftab" data-sem="3-1" onclick="setSemF('3-1',this)">3-1</button>
+    <button class="ftab" data-sem="3-2" onclick="setSemF('3-2',this)">3-2</button>
+    <button class="ftab" data-sem="4-1" onclick="setSemF('4-1',this)">4-1</button>
+    <button class="ftab" data-sem="4-2" onclick="setSemF('4-2',this)">4-2</button>
+    <button class="ftab" data-sem="계절" onclick="setSemF('계절',this)">계절학기</button>
+    <button class="ftab" data-sem="미지정" onclick="setSemF('미지정',this)">미지정</button>
+  </div>
+  <div class="course-count" id="courseCount"></div>
+  </div>
   <div class="filter-on" id="filterOn" style="display:none"></div>
   <div class="filter-panel" id="filterPanel" style="display:none">
     <span class="filter-lbl">분류</span>
@@ -748,24 +763,6 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
       <button class="ftab" data-f="미수강" onclick="setStatusF('미수강')">미수강</button>
     </div>
   </div>
-</div>
-
-<!-- 학기별 탭 -->
-<div class="ctrl sem-tab-row" style="gap:6px;padding-top:8px;padding-bottom:8px;border-top:none">
-    <div class="ftabs" id="semTabs">
-    <button class="ftab on" data-sem="전체" onclick="setSemF('전체',this)">전체 학기</button>
-    <button class="ftab" data-sem="1-1" onclick="setSemF('1-1',this)">1-1</button>
-    <button class="ftab" data-sem="1-2" onclick="setSemF('1-2',this)">1-2</button>
-    <button class="ftab" data-sem="2-1" onclick="setSemF('2-1',this)">2-1</button>
-    <button class="ftab" data-sem="2-2" onclick="setSemF('2-2',this)">2-2</button>
-    <button class="ftab" data-sem="3-1" onclick="setSemF('3-1',this)">3-1</button>
-    <button class="ftab" data-sem="3-2" onclick="setSemF('3-2',this)">3-2</button>
-    <button class="ftab" data-sem="4-1" onclick="setSemF('4-1',this)">4-1</button>
-    <button class="ftab" data-sem="4-2" onclick="setSemF('4-2',this)">4-2</button>
-    <button class="ftab" data-sem="계절" onclick="setSemF('계절',this)">계절학기</button>
-    <button class="ftab" data-sem="미지정" onclick="setSemF('미지정',this)">미지정</button>
-  </div>
-  <div class="course-count" id="courseCount"></div>
 </div>
 
 <div class="twrap">
@@ -1947,13 +1944,9 @@ function updStats(){
   ];
   document.getElementById('catGPA').innerHTML=catDefs.map(d=>{
     const gpa=d.gc>0?(d.gs/d.gc).toFixed(2):'—';
-    const projTag = showProjected ? '<span class="proj-badge" style="margin-left:4px">예상</span>' : '';
-    return`<div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 12px">
-      <div style="font-size:10px;color:var(--muted);font-weight:600;margin-bottom:4px;text-transform:uppercase;letter-spacing:.4px">${d.label}${projTag}</div>
-      <div style="font-size:20px;font-weight:800;letter-spacing:-1px;color:${d.gc>0?d.color:'var(--border2)'};">${gpa}</div>
-      <div style="font-size:10px;color:var(--muted);margin-top:2px">${d.gc>0?`${d.gc}학점`:''}</div>
-    </div>`;
+    return`<div title="${d.gc>0?`${d.gc}학점`:''}"><span>${d.label}</span><b style="color:${d.gc>0?d.color:'var(--border2)'}">${gpa}</b></div>`;
   }).join('');
+  setHTML('catGPATag', showProjected?' <span class="proj-badge">예상</span>':'');
 
   const defs=[
     {l:'전공필수',  e:cat['전필']||0,  p:catPlan['전필']||0,  n:req.전필,   ci:'c0'},
