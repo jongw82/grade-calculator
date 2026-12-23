@@ -124,8 +124,6 @@ body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:1
 .tt-find-btn:disabled{background:var(--surface2);border-color:var(--border);color:var(--muted);cursor:default}
 .tt-src{font-size:11px;color:var(--muted)}
 .tt-new-tag{font-size:10px;font-weight:700;color:var(--accent);background:var(--accent-light);border-radius:5px;padding:2px 6px}
-.tt-drop-btn{background:none;border-color:var(--border2);color:var(--muted)}
-.tt-drop-btn:hover{background:var(--red);border-color:var(--red)}
 .tt-apply{position:sticky;bottom:-24px;z-index:5;margin-top:16px;padding:12px;background:var(--surface);border:1px solid var(--border2);border-radius:12px;box-shadow:0 -4px 16px rgba(0,0,0,.08)}
 @media(max-width:768px){.tt-apply{bottom:-16px}}
 .tt-apply-row{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
@@ -150,8 +148,6 @@ body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:1
 .tt-cell{border-top:1px solid var(--border);border-right:1px solid var(--border);height:32px;position:relative}
 .tt-online-row{background:var(--surface2)}
 .tt-online-label{background:var(--surface2);border-top:1.5px solid var(--border2);border-right:1px solid var(--border);font-size:10px;color:var(--accent);text-align:right;padding:5px 6px 0 0;font-weight:700}
-.tt-online-cell{border-top:1.5px solid var(--border2);border-right:1px solid var(--border);height:36px;position:relative;background:var(--surface2)}
-.tt-online-cell:last-child{border-right:none}
 .tt-block.online{background:var(--gray)}
 .tt-cell:last-child{border-right:none}
 .tt-block{position:absolute;left:2px;right:2px;border-radius:6px;padding:3px 5px;font-size:10px;font-weight:700;color:#fff;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.15);cursor:default;line-height:1.3;z-index:2}
@@ -159,9 +155,9 @@ body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:1
 .tt-block.conflict{outline:2px solid var(--red);outline-offset:-2px}
 
 /* 팔레트 색상 (과목별 순환) */
-.tt-c0{background:#4a6cf7}.tt-c1{background:#7c3aed}.tt-c2{background:#16a34a}
-.tt-c3{background:#ea580c}.tt-c4{background:#0ea5e9}.tt-c5{background:#dc2626}
-.tt-c6{background:#ca8a04}.tt-c7{background:#db2777}
+.tt-c0{background:#5674b3}.tt-c1{background:#af5e56}.tt-c2{background:#58804e}
+.tt-c3{background:#7f6ca8}.tt-c4{background:#3c8179}.tt-c5{background:#8f712d}
+.tt-c6{background:#a26087}.tt-c7{background:#67768c}
 
 /* 과목 목록 + 시간 등록 */
 .tt-course-list{display:flex;flex-direction:column;gap:8px}
@@ -169,8 +165,6 @@ body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:1
 .tt-course-name{font-size:13px;font-weight:700;min-width:110px}
 .tt-course-swatch{width:10px;height:10px;border-radius:3px;flex-shrink:0}
 .tt-slot-tag{display:inline-flex;align-items:center;gap:4px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:3px 7px;font-size:11px;color:var(--text2)}
-.tt-slot-tag button{background:none;border:none;color:var(--muted);cursor:pointer;font-size:11px;padding:0;margin-left:2px}
-.tt-slot-tag button:hover{color:var(--red)}
 .tt-add-slot-btn{background:var(--accent-light);color:var(--accent);border:1px dashed #c5d0fb;border-radius:6px;padding:3px 9px;font-size:11px;font-weight:600;cursor:pointer;font-family:var(--font)}
 .tt-add-slot-btn:hover{background:var(--accent);color:#fff;border-style:solid}
 .tt-empty{text-align:center;padding:32px;color:var(--muted);font-size:13px}
@@ -729,8 +723,6 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
   .tt-grid{--tt-t:26px}
   .tt-hour-label,.tt-online-label{padding-right:3px;text-align:center;letter-spacing:-.5px}
   .tt-online-label{font-size:9px;white-space:normal;line-height:1.15}
-  .tt-block{padding:2px 3px;letter-spacing:-.4px;word-break:break-all}
-  .tt-block .tt-block-time{font-size:8px;letter-spacing:-.5px;word-break:normal}
   .tt-block.conflict .tt-block-time{display:none}
   .tt-course-row{flex-wrap:wrap}
   .tt-title{font-size:15px;white-space:nowrap}
@@ -891,12 +883,17 @@ tbody td.req-td{box-shadow:inset 2px 0 0 #fbb4b4}
 
 /* 시간표 */
 .tt-grid-wrap{border:none;border-bottom:1px solid var(--border2);border-radius:0}
-.tt-corner,.tt-day-head,.tt-hour-label,.tt-cell,.tt-online-label,.tt-online-cell,.tt-cell:last-child{background:none;border:none;border-bottom:1px solid #eceff6;border-left:1px solid #eceff6}
+.tt-corner,.tt-day-head,.tt-hour-label,.tt-cell,.tt-online-label,.tt-cell:last-child{background:none;border:none;border-bottom:1px solid #eceff6;border-left:1px solid #eceff6}
 .tt-corner,.tt-day-head{border-left:none;border-bottom-color:var(--border2)}
 .tt-day-head{padding:5px 4px}
 .tt-hour-label,.tt-online-label{border-left:none}
 .tt-online-label{color:var(--muted);font-weight:400}
-.tt-block{border-radius:3px;box-shadow:none}
+.tt-block{border-radius:0;box-shadow:none;padding:4px 6px;font-size:12px;font-weight:600;line-height:1.3;pointer-events:auto;cursor:pointer}
+.tt-block .tt-block-time{font-size:11px;font-weight:400;opacity:1;line-height:1.25}
+.tt-online-list{grid-column:2/-1;display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;padding:4px 8px;min-height:36px;font-size:12px;color:var(--text2);border-left:1px solid #eceff6}
+.tt-day-head{font-weight:500}
+.tt-course-name{font-weight:600}
+.tt-new-tag{font-weight:500}
 .tt-block.conflict{outline:none;box-shadow:inset 0 0 0 2px var(--red)}
 .tt-finder{border:none;border-radius:0;padding:0}
 .tt-tabs{background:none;border-radius:0;padding:0;gap:0;border-bottom:1px solid var(--rule)}
@@ -914,11 +911,25 @@ tbody td.req-td{box-shadow:inset 2px 0 0 #fbb4b4}
 .tt-course-list{gap:0}
 .tt-course-row{border:none;border-bottom:1px solid var(--border);border-radius:0;padding:7px 0}
 .tt-course-swatch{border-radius:0}
-.tt-slot-tag{background:none;border:none;padding:0;font-size:12px}
+.tt-slot-tag{background:var(--surface2);border:none;border-radius:4px;padding:4px 8px;font-size:12px;font-family:var(--font);color:var(--text2);cursor:pointer;white-space:nowrap}
+.tt-slot-tag:hover,.tt-slot-tag.on{background:var(--accent-light);color:var(--accent)}
+.tt-slot-tag.none{color:var(--muted)}
+.tt-course-row{position:relative;padding-right:34px}
+.tt-x{position:absolute;right:0;top:3px;width:28px;height:28px;border:none;border-radius:4px;background:none;color:var(--muted);font-size:13px;cursor:pointer}
+.tt-x:hover{background:var(--red-light);color:var(--red)}
+.tt-form-link{border:none;background:none;font-family:var(--font);font-size:12px;color:var(--text2);padding:6px 5px;cursor:pointer}
+.tt-form-link:hover{color:var(--accent)}.tt-form-link.del:hover{color:var(--red)}
+.tt-cell{height:auto}
+@media(max-width:768px){
+  .tt-block{padding:3px;font-size:11px;letter-spacing:-.4px;word-break:break-all}
+  .tt-block .tt-block-time{display:none}
+  .tt-block .tt-block-room{display:block;font-size:10px;letter-spacing:-.4px}
+  .tt-day-select{width:100%}
+  .tt-x{width:34px;height:34px;top:0}.tt-course-row{padding-right:38px}
+}
 .tt-new-tag{border-radius:3px}
 .tt-add-slot-btn,.tt-add-slot-btn:hover{border:none;border-radius:4px;background:none;color:var(--accent);padding:4px 5px;white-space:nowrap}
 .tt-add-slot-btn:hover{background:var(--accent-light)}
-.tt-drop-btn{color:var(--muted)}.tt-drop-btn:hover{background:var(--red-light);color:var(--red)}
 .tt-time-form{border:none;padding:4px 0 6px;margin:0}
 .tt-apply,.tt-apply-list{border:none;border-top:1px solid var(--border2);border-radius:0;box-shadow:none}
 .tt-apply{padding:12px 0}
@@ -4074,7 +4085,10 @@ function closeAbeekOut(e){ if(isOutsideClick(e,'abOverlay')) closeAbeek(); }
 // ── 시간표 ──
 const TT_DAYS=['월','화','수','목','금'];
 const TT_START_HOUR=7, TT_END_HOUR=22; // 07:00~22:00 표시
-let ttEditingId=null; // 현재 시간 등록 폼이 열려있는 과목 id
+let ttEditingId=null; // 시간 수정 칸이 열려있는 과목 id
+let ttEditIdx=-1;     // 고치는 중인 시간의 번호 (-1이면 새로 입력)
+let ttFormTime=['09:00','10:30'];
+const TT_ROW=36;      // 시간표 한 시간의 높이(px)
 let ttFormDays=new Set(); // 폼에서 선택 중인 요일들
 let ttFormOnline=false; // 폼에서 '온라인' 선택 여부
 let ttSem=''; // 현재 선택된 예정학기 (빈값=미설정, buildTtSemOptions에서 자동 지정됨)
@@ -4192,55 +4206,34 @@ function renderTimetable(){
     }
   }
   // 온라인 강의 행 (가장 아래)
-  gridHtml+=`<div class="tt-online-label">온라인</div>`;
-  for(let d=0;d<TT_DAYS.length;d++){
-    gridHtml+=`<div class="tt-online-cell" data-online-col="${d}"></div>`;
-  }
+  const onlineNames=planned.filter(c=>(c.ttSlots||[]).some(s=>s.online)).map(c=>`<span>${c.name}</span>`).join('');
+  gridHtml+=`<div class="tt-online-label">온라인</div><div class="tt-online-list">${onlineNames}</div>`;
 
   document.getElementById('ttGrid').innerHTML=gridHtml;
-  document.getElementById('ttGrid').style.gridTemplateRows=`28px repeat(${totalHours},32px) 36px`;
+  document.getElementById('ttGrid').style.gridTemplateRows=`28px repeat(${totalHours},${TT_ROW}px) auto`;
 
   // ── 블록 절대배치 (그리드 위에 오버레이) ──
   const conflicts=findConflicts(planned);
   const gridEl=document.getElementById('ttGrid');
   const dayColWidth=`calc((100% - var(--tt-t)) / 5)`;
-  const onlineRowTop = 28 + totalHours*32; // 온라인 행 시작 y좌표
   let blocksHtml='';
   const lanes=ttLanes(planned);
-  // 온라인 슬롯은 같은 요일 칸에 여러 과목이 겹칠 수 있어 인덱스별로 살짝 겹쳐 표시
-  const onlineByDay={};
   planned.forEach((c,idx)=>{
     (c.ttSlots||[]).forEach((s,si)=>{
       const dayIdx=TT_DAYS.indexOf(s.day);
       if(dayIdx<0) return;
-      if(s.online){
-        onlineByDay[dayIdx]=onlineByDay[dayIdx]||[];
-        onlineByDay[dayIdx].push({name:c.name, colorClass:ttColorClass(idx)});
-        return;
-      }
+      if(s.online) return;
       const startMin=timeToMin(s.start), endMin=Math.min(timeToMin(s.end),TT_END_HOUR*60); // 22:30 종료 수업은 표 끝까지만 그림
       if(endMin<=startMin) return;
-      const top = 28 + ((startMin - TT_START_HOUR*60)/60)*32;
-      const height = ((endMin-startMin)/60)*32;
+      const top = 28 + ((startMin - TT_START_HOUR*60)/60)*TT_ROW;
+      const height = ((endMin-startMin)/60)*TT_ROW;
       const isConflict = conflicts.has(`${c.id}|${s.day}|${startMin}`);
       const lane=lanes.get(`${idx}|${si}`)||{i:0,n:1};
       blocksHtml+=`<div class="tt-block ${ttColorClass(idx)}${isConflict?' conflict':''}"
-        style="top:${top}px;height:${Math.max(height,18)}px;left:calc(var(--tt-t) + ${dayIdx+lane.i/lane.n} * ${dayColWidth} + 2px);width:calc(${dayColWidth} / ${lane.n} - ${lane.n>1?3:4}px)"
+        style="top:${top}px;height:${Math.max(height-1,18)}px;left:calc(var(--tt-t) + ${dayIdx+lane.i/lane.n} * ${dayColWidth} + 1px);width:calc(${dayColWidth} / ${lane.n} - 1px)" onclick="ttEditSlot('${c.id}',${si},true)"
         title="${c.name} ${s.start}~${s.end}${isConflict?' (시간 겹침!)':''}">
-        ${c.name}<div class="tt-block-time">${s.start}~${s.end}</div>
+        ${c.name}<div class="tt-block-time">${s.start}~${s.end}</div>${c.ttSrc&&c.ttSrc.room&&!String(c.ttSrc.room).includes(',')?`<div class="tt-block-time tt-block-room">${ttEsc(c.ttSrc.room)}</div>`:''}
       </div>`;
-    });
-  });
-  // 온라인 행 블록 렌더 (요일별로 세로로 쌓기)
-  Object.keys(onlineByDay).forEach(dayIdxStr=>{
-    const dayIdx=Number(dayIdxStr);
-    const items=onlineByDay[dayIdx];
-    const n=items.length;
-    items.forEach((it,i)=>{
-      const h=36/n;
-      blocksHtml+=`<div class="tt-block online ${it.colorClass}"
-        style="top:${onlineRowTop + i*h}px;height:${Math.max(h,14)}px;left:calc(var(--tt-t) + ${dayIdx} * ${dayColWidth} + 2px);width:calc(${dayColWidth} - 4px);font-size:9px"
-        title="${it.name} (온라인)">${it.name}</div>`;
     });
   });
   gridEl.insertAdjacentHTML('beforeend', `<div style="position:absolute;inset:0;pointer-events:none">${blocksHtml}</div>`);
@@ -4254,8 +4247,8 @@ function renderTimetable(){
   }
   listEl.innerHTML=planned.map((c,idx)=>{
     const slotsHtml=(c.ttSlots||[]).map((s,si)=>
-      `<span class="tt-slot-tag">${s.online?'온라인':`${s.day} ${s.start}~${s.end}`}<button onclick="removeTtSlot('${c.id}',${si})" title="삭제">✕</button></span>`
-    ).join('');
+      `<button class="tt-slot-tag${ttEditingId===c.id&&ttEditIdx===si?' on':''}" onclick="ttEditSlot('${c.id}',${si})">${s.online?'온라인':`${s.day} ${s.start}~${s.end}`}</button>`
+    ).join('') || `<button class="tt-slot-tag none" onclick="ttEditSlot('${c.id}',-1)">시간 입력</button>`;
     const formHtml = ttEditingId===c.id ? renderTtForm(c.id) : '';
     return `<div class="tt-course-row" style="flex-wrap:wrap">
       <span class="tt-course-swatch ${ttColorClass(idx)}"></span>
@@ -4263,24 +4256,30 @@ function renderTimetable(){
       ${c.a?'<span class="tt-new-tag">반영 전</span>':''}
       ${c.ttSrc?`<span class="tt-src">${ttEsc(c.ttSrc.sec)}분반${c.ttSrc.prof?' · '+ttEsc(c.ttSrc.prof):''}</span>`:''}
       ${slotsHtml}
-      <button class="tt-add-slot-btn" onclick="ttFindFor('${c.id}')">분반 찾기</button>
-      <button class="tt-add-slot-btn" onclick="toggleTtForm('${c.id}')">${ttEditingId===c.id?'닫기':'+ 시간 추가'}</button>
-      <button class="tt-add-slot-btn tt-drop-btn" onclick="ttDrop('${c.id}')">빼기</button>
+      <button class="tt-x" onclick="ttDrop('${c.id}')" title="시간표에서 빼기" aria-label="${c.name} 빼기">✕</button>
       ${formHtml}
     </div>`;
   }).join('');
 }
 
-function toggleTtForm(id){
-  ttEditingId = ttEditingId===id ? null : id;
-  ttFormDays = new Set();
-  ttFormOnline = false;
+// 시간을 누르면 그 시간을 고치는 칸을 연다 (idx=-1이면 새로 입력). 다시 누르면 닫힘
+function ttEditSlot(id,idx,fromGrid){
+  const v=ttView().find(x=>x.id===id); if(!v) return;
+  const s=idx>=0?v.ttSlots[idx]:null;
+  const same=ttEditingId===id && ttEditIdx===idx;
+  ttEditingId=same&&!fromGrid?null:id;
+  ttEditIdx=idx;
+  ttFormDays=new Set(s&&!s.online?[s.day]:[]);
+  ttFormOnline=!!(s&&s.online);
+  ttFormTime=s&&!s.online?[s.start,s.end]:['09:00','10:30'];
   renderTimetable();
+  if(fromGrid){ const f=document.querySelector('.tt-time-form'); if(f) f.scrollIntoView({block:'nearest'}); }
 }
 
 // 07:00 ~ 22:00, 30분 단위 시간 옵션 생성
 function ttTimeOptions(selected){
-  let opts='';
+  // 자료에서 온 시간이 30분 단위가 아니어도 그대로 보이게
+  let opts=/:(00|30)$/.test(selected) && timeToMin(selected)<=TT_END_HOUR*60 && timeToMin(selected)>=TT_START_HOUR*60 ? '' : `<option value="${selected}" selected>${selected}</option>`;
   for(let h=TT_START_HOUR; h<=TT_END_HOUR; h++){
     for(const m of ['00','30']){
       if(h===TT_END_HOUR && m==='30') continue; // 22:30은 범위 밖이라 제외
@@ -4292,14 +4291,16 @@ function ttTimeOptions(selected){
 }
 
 function renderTtForm(id){
-  const dayBtns = TT_DAYS.map(d=>`<button type="button" class="tt-day-btn${ttFormDays.has(d)?' on':''}" onclick="toggleTtFormDay('${d}',this)">${d}</button>`).join('');
+  const dayBtns = [...TT_DAYS,...[...ttFormDays].filter(d=>!TT_DAYS.includes(d))].map(d=>`<button type="button" class="tt-day-btn${ttFormDays.has(d)?' on':''}" onclick="toggleTtFormDay('${d}',this)">${d}</button>`).join('');
   const onlineBtn = `<button type="button" class="tt-day-btn${ttFormOnline?' on':''}" style="width:auto;padding:0 8px" onclick="toggleTtFormOnline(this)" title="온라인 강의로 등록">온라인</button>`;
   return `<div class="tt-time-form" style="width:100%">
     <div class="tt-day-select">${dayBtns}${onlineBtn}</div>
-    <select class="tt-time-input" id="ttStart-${id}" ${ttFormOnline?'disabled':''}>${ttTimeOptions('09:00')}</select>
+    <select class="tt-time-input" id="ttStart-${id}" ${ttFormOnline?'disabled':''}>${ttTimeOptions(ttFormTime[0])}</select>
     <span style="font-size:11px;color:var(--muted)">~</span>
-    <select class="tt-time-input" id="ttEnd-${id}" ${ttFormOnline?'disabled':''}>${ttTimeOptions('10:30')}</select>
-    <button class="btn btn-p" style="padding:5px 12px;font-size:12px" onclick="addTtSlot('${id}')">추가</button>
+    <select class="tt-time-input" id="ttEnd-${id}" ${ttFormOnline?'disabled':''}>${ttTimeOptions(ttFormTime[1])}</select>
+    <button class="btn btn-p" style="padding:5px 12px;font-size:12px" onclick="saveTtSlot('${id}')">${ttEditIdx>=0?'저장':'추가'}</button>
+    ${ttEditIdx>=0?`<button class="tt-form-link" onclick="ttEditSlot('${id}',-1)">다른 시간 추가</button><button class="tt-form-link del" onclick="removeTtSlot('${id}',${ttEditIdx})">이 시간 삭제</button>`:''}
+    <button class="tt-form-link" onclick="ttEditingId=null;renderTimetable()">취소</button>
   </div>`;
 }
 
@@ -4317,7 +4318,7 @@ function toggleTtFormOnline(btn){
   if(endSel) endSel.disabled=ttFormOnline;
 }
 
-function addTtSlot(id){
+function saveTtSlot(id){
   if(!ttView().some(x=>x.id===id)) return;
   const slots=[];
 
@@ -4336,7 +4337,8 @@ function addTtSlot(id){
     if(timeToMin(end)<=timeToMin(start)){ alert('종료 시간이 시작 시간보다 늦어야 합니다.'); return; }
     ttFormDays.forEach(day=>{ slots.push({day, start, end}); });
   }
-  ttEditable(id).slots.push(...slots);
+  const cur=ttEditable(id).slots;
+  if(ttEditingId===id && ttEditIdx>=0) cur.splice(ttEditIdx,1,...slots); else cur.push(...slots);
 
   ttFormDays=new Set();
   ttFormOnline=false;
@@ -4348,6 +4350,7 @@ function removeTtSlot(id, idx){
   const a=ttEditable(id); if(!a) return;
   a.slots.splice(idx,1);
   if(!a.slots.length) a.src=null;
+  ttEditingId=null;
   ttDraftSaved();
 }
 
@@ -4714,14 +4717,6 @@ function renderTtMine(box){
       </div><button class="tt-find-btn" onclick="ttImport(${i})">${how==='retake'?'재수강으로 가져오기':g===0?'다시 넣기':'가져오기'}</button></div>`;
     }).join('')}</div>`:'');
   }).join('')||'<div class="tt-empty">가져올 과목이 없습니다.</div>';
-}
-
-function ttFindFor(id){
-  const c=ttView().find(x=>x.id===id); if(!c) return;
-  const inp=document.getElementById('ttSearch');
-  ttMode='data'; ttToggled.clear(); inp.value=c.name; ttMsg='';
-  renderTtFinder();
-  if(innerWidth<1100) document.getElementById('ttFinder').scrollIntoView({block:'nearest',behavior:'smooth'}); // 넓은 화면에서는 이미 옆에 보임
 }
 
 function ttOverlapNames(slots,exceptId){
