@@ -1462,8 +1462,9 @@ tbody td.req-td{box-shadow:inset 2px 0 0 #fbb4b4}
             <select id="ttTermSelect" onchange="setTtTerm(this.value)"></select>
             <select id="ttKindSelect" aria-label="강의 종류" onchange="setTtKind(this.value)">
               <option value="">전체 강의</option>
-              <option value="el">e-러닝</option>
-              <option value="sc">세종사이버대 e-러닝</option>
+              <option value="el">E-러닝</option>
+              <option value="sc">세사대</option>
+              <option value="km">K-MOOC</option>
             </select>
           </span>
         </div>
@@ -4445,7 +4446,7 @@ let ttKind='';
 function setTtKind(v){ ttKind=v; ttMsg=''; ttToggled.clear(); renderTtFinder(); }
 function ttKindOk(r){
   const c=String(r.cyber||'');
-  return ttKind==='el' ? /^본교.*e-러닝/.test(c) : ttKind==='sc' ? c.includes('세종사이버') : true;
+  return ttKind==='el' ? /^본교.*e-러닝/.test(c) : ttKind==='sc' ? c.includes('세종사이버') : ttKind==='km' ? /k-?mooc/i.test(c) : true;
 }
 function setTtTerm(v){ ttToggled.clear(); ttTerm=v; ttTermManual=true; ttMsg=''; loadTtTermData(); }
 
