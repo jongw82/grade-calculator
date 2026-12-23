@@ -848,9 +848,21 @@ tbody td.req-td{box-shadow:inset 2px 0 0 #fbb4b4}
 .blk-t{font-size:13px;font-weight:700;margin-bottom:8px}.blk-t span{font-weight:400;color:var(--muted);font-size:12px}
 .line-row{border-bottom:1px solid var(--border);padding:9px 0;font-size:12px}
 .edit-box{border-left:2px solid var(--accent);padding:10px 0 12px 12px;margin:6px 0}
+#adminResultMsg{scroll-margin:70px}
+#adminCourseList{max-height:430px;overflow-y:auto;margin-top:6px}
+#adminCourseList:has(.edit-box){max-height:none}
+.adm-item{border-bottom:1px solid var(--border)}
+.adm-head{display:flex;align-items:baseline;gap:3px 8px;flex-wrap:wrap;width:100%;padding:10px 4px 10px 0;border:none;background:none;color:var(--text2);font:12px var(--font);text-align:left;cursor:pointer}
+.adm-head:hover{background:#f3f4f8}.adm-head b{font-size:13px;color:var(--text)}
+.adm-head .trend-arrow{color:var(--muted);line-height:1}.adm-head[aria-expanded="true"] .trend-arrow,.adm-add[open] summary .trend-arrow{transform:rotate(90deg)}
+.adm-head[aria-expanded="true"] b{color:var(--accent)}
+.adm-empty{padding:16px;text-align:center;font-size:12px;color:var(--muted)}
+.adm-part{padding:10px 0;font-size:12px;color:var(--muted)}
+.adm-actions{display:flex;gap:6px;margin-top:14px}
+.adm-actions .btn{height:32px}
+.adm-add summary{display:flex;align-items:center;gap:6px;margin:0;list-style:none;cursor:pointer}.adm-add summary::-webkit-details-marker{display:none}
+.adm-add[open] summary{margin-bottom:10px}
 .adm-tt-row{border:none;border-bottom:1px solid var(--border);border-radius:0;padding:8px 0}
-.action-btn{background:none;border:none;border-radius:4px;padding:3px 6px;color:var(--accent);font:600 11px var(--font);cursor:pointer}
-.action-btn:hover{background:var(--accent-light)}
 .line-row .del-btn{font-size:11px}
 .rt-sec{border:none;border-radius:4px}
 .rv-item{border:none;border-bottom:1px solid var(--border);border-radius:0;padding:10px 0}
@@ -1273,9 +1285,8 @@ tbody td.req-td{box-shadow:inset 2px 0 0 #fbb4b4}
       <button class="mclose" onclick="closeAdmin()">×</button>
     </div>
     <div style="font-size:11px;color:var(--muted);margin-bottom:14px;line-height:1.6">
-      여기서 추가/삭제하면 <b>신규 가입자</b>는 물론, <b>이미 가입한 사용자</b>에게도 반영됩니다.<br>
-      추가: 체크된 학번들에게 과목을 미수강 상태로 추가합니다. (이미 있으면 건너뜀)<br>
-      삭제/수정: 체크된 학번들 중 <b>미수강 상태인 사람만</b> 반영됩니다. 성적이 있거나 수강중/예정인 사람은 보호됩니다.
+      추가·수정·삭제는 신규 가입자와 기존 가입자에게 모두 반영됩니다.<br>
+      삭제할 때 성적이 있거나 수강중·수강예정인 사람의 과목은 남습니다.
     </div>
     <div style="margin-bottom:14px">
       <label style="font-size:11px;color:var(--muted);font-weight:600;display:block;margin-bottom:6px">대상 학번 (체크한 학번끼리 겹치는 과목만 아래 목록에 표시됩니다)</label>
@@ -1288,11 +1299,18 @@ tbody td.req-td{box-shadow:inset 2px 0 0 #fbb4b4}
       </div>
     </div>
 
-    <div class="blk" style="margin-bottom:20px">
-      <div class="blk-t">+ 새 과목 추가</div>
+    <div class="blk">
+      <div class="blk-t">과목 수정 <span>(과목을 누르면 수정할 수 있습니다)</span></div>
+      <input class="finp" id="adminSearch" type="search" name="admin-course-search" autocomplete="off" placeholder="과목명 검색" oninput="adminEdit=null;renderAdminCourseList()">
+      <div id="adminResultMsg" style="font-size:12px;margin-top:8px;padding:8px 10px;border-radius:4px;display:none"></div>
+      <div id="adminCourseList"></div>
+    </div>
+
+    <details class="blk adm-add">
+      <summary class="blk-t"><span class="trend-arrow">▸</span>새 과목 추가</summary>
       <div class="fgrid">
         <div class="fg full"><label class="flbl">강의명 *</label><input class="finp" id="adminName" type="text" placeholder="예: 신설과목"></div>
-        <div class="fg"><label class="flbl">학점</label><input class="finp" id="adminCredits" type="number" min="1" max="6" value="3"></div>
+        <div class="fg"><label class="flbl">학점</label><select class="finp" id="adminCredits"><option value="1">1학점</option><option value="2">2학점</option><option value="3" selected>3학점</option><option value="4">4학점</option><option value="5">5학점</option><option value="6">6학점</option></select></div>
         <div class="fg"><label class="flbl">분류</label>
           <select class="finp" id="adminCategory">
             <option value="전필">전공필수</option><option value="전선">전공선택</option>
@@ -1301,16 +1319,12 @@ tbody td.req-td{box-shadow:inset 2px 0 0 #fbb4b4}
             <option value="기타">교양선택</option>
           </select>
         </div>
-        <div class="fg"><label class="flbl">권장학기</label><input class="finp" id="adminSemester" type="text" placeholder="예: 3-1"></div>
+        <div class="fg"><label class="flbl">권장학기</label><select class="finp" id="adminSemester"><option value="">없음</option><option>1-1</option><option>1-2</option><option>2-1</option><option>2-2</option><option>3-1</option><option>3-2</option><option>4-1</option><option>4-2</option></select></div>
         <div class="fg"><label class="flbl">필수선수</label><input class="finp" id="adminPrereq" type="text" placeholder="선택"></div>
         <div class="fg full"><label class="flbl">비고</label><input class="finp" id="adminRemark" type="text" placeholder="예: 본교 e-러닝강의"></div>
       </div>
-      <button class="btn btn-p" style="margin-top:10px;width:100%;justify-content:center" onclick="adminAddCourse()">이 학번 전체에 추가</button>
-    </div>
-
-    <div class="blk-t">현재 교과과정 목록 <span>(수정하면 기존 가입자에게도 반영됩니다)</span></div>
-    <div id="adminCourseList" style="max-height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:5px"></div>
-    <div id="adminResultMsg" style="font-size:12px;margin-top:10px;padding:8px 10px;border-radius:4px;display:none"></div>
+      <button class="btn btn-p" style="margin-top:10px;width:100%;justify-content:center" onclick="adminAddCourse()">체크한 학번에 추가</button>
+    </details>
 
     <div class="blk">
       <div class="blk-t">시간표 자료 <span>(강의시간표 엑셀을 올리면 모든 사용자가 시간표에서 골라 쓸 수 있습니다. 여러 개를 한 번에 올려도 됩니다)</span></div>
@@ -3546,90 +3560,100 @@ async function adminDeleteReview(id){
   loadAdminReviews();
 }
 
+let adminCourseCache = [];
+let adminNames = [];              // 체크한 학번 모두에 있는 과목명
+let adminEdit = null;             // 수정 중인 과목 {name, years:Set, draft:{바꾼 항목만}}
+let adminBusy = false;
+
 async function loadAdminCourseList(){
   const years = getCheckedYears();
-  const listEl = document.getElementById('adminCourseList');
-  if(years.length===0){ listEl.innerHTML = '<div style="font-size:12px;color:var(--muted);text-align:center;padding:12px">학번을 하나 이상 체크해 주십시오.</div>'; return; }
-  listEl.innerHTML = '<div style="font-size:12px;color:var(--muted);text-align:center;padding:12px">불러오는 중...</div>';
+  adminEdit = null; adminNames = []; adminCourseCache = [];
+  if(!years.length){ renderAdminCourseList(); return; }
+  setHTML('adminCourseList','<div class="adm-empty">불러오는 중...</div>');
   const{data,error} = await sb.from('curriculum_templates').select('*').in('year',years).order('name');
-  if(error){ listEl.innerHTML = '<div style="font-size:12px;color:var(--red)">불러오기 실패</div>'; return; }
-
-  // 이름별로 그룹화 → 체크된 학번 '전부'에 존재하는 이름만 남김 (교집합)
-  const byName = {};
-  data.forEach(row=>{ (byName[row.name] = byName[row.name]||[]).push(row); });
-  const groupNames = Object.keys(byName).filter(name => {
-    const yearsPresent = new Set(byName[name].map(r=>r.year));
-    return years.every(y=>yearsPresent.has(y));
-  }).sort();
-
-  adminCourseCache = data; // 인라인 수정 폼에서 참조 (id로 조회)
-
-  if(groupNames.length===0){
-    listEl.innerHTML = `<div style="font-size:12px;color:var(--muted);text-align:center;padding:12px">체크된 ${years.join(', ')}학번 전부에 공통으로 있는 과목이 없습니다.</div>`;
-    return;
-  }
-
-  listEl.innerHTML = groupNames.map(name=>{
-    const rows = byName[name].filter(r=>years.includes(r.year)).sort((a,b)=>a.year-b.year);
-    const hasRemark = rows.some(r=>r.remark);
-    const subRows = rows.map(c=>`
-      <div id="adminRow-${c.id}" style="padding-left:14px">
-        <div style="display:flex;align-items:center;gap:8px;padding:5px 8px;font-size:11px">
-          <span style="color:var(--accent);font-weight:700;width:44px">${c.year}</span>
-          <span style="color:var(--muted)">${c.credits}학점</span>
-          <span class="badge badge-${c.category}" style="font-size:10px">${catLabel(c.category)}</span>
-          <span style="color:var(--muted);width:36px;text-align:center">${c.semester||'—'}</span>
-          <span style="flex:1;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.remark||''}</span>
-          <button class="action-btn" onclick="toggleAdminEdit('${c.id}')" title="이 학번만 수정">수정</button>
-          <button class="del-btn" onclick="adminDeleteCourse('${c.id}','${c.name.replace(/'/g,"\\'")}',${c.year})" title="이 학번에서만 삭제">삭제</button>
-        </div>
-        <div id="adminEditForm-${c.id}"></div>
-      </div>`).join('');
-    return `<div class="line-row">
-      <div style="display:flex;align-items:center;gap:8px;font-size:12px">
-        <span style="font-weight:700;flex:1">${name}${hasRemark?'<span style="font-size:10px;color:var(--accent);margin-left:5px">비고</span>':''}</span>
-        <span style="font-size:10px;color:var(--muted);white-space:nowrap">${rows.length}개 학번</span>
-        <button class="btn btn-g" style="padding:3px 9px;font-size:11px" onclick="toggleBulkRemark('${name.replace(/'/g,"\\'")}')">비고 일괄 수정</button>
-        <button class="btn btn-d" style="padding:3px 9px;font-size:11px" onclick="adminBulkDelete('${name.replace(/'/g,"\\'")}',[${rows.map(r=>r.year).join(',')}])">체크된 학번 전체 삭제</button>
-      </div>
-      <div id="bulkRemarkForm-${name.replace(/[^a-zA-Z0-9가-힣]/g,'')}"></div>
-      ${subRows}
-    </div>`;
-  }).join('');
+  if(error){ setHTML('adminCourseList','<div class="adm-empty" style="color:var(--red)">불러오기 실패</div>'); return; }
+  adminCourseCache = data;
+  // 체크된 학번 '전부'에 존재하는 이름만 남김 (교집합)
+  adminNames = [...new Set(data.map(r=>r.name))].filter(n=>years.every(y=>adminRowOf(n,y))).sort();
+  renderAdminCourseList();
+}
+function adminRowOf(name,y){ return adminCourseCache.find(r=>r.name===name && Number(r.year)===Number(y)); }
+// 학번마다 값이 다르면 "4-2 (22·23) / 3-2 (24)"처럼 묶어서 보여준다
+function adminSpread(rows,f){
+  const m=new Map();
+  rows.forEach(r=>{ const v=String(r[f]||'없음'); m.set(v,[...(m.get(v)||[]),String(r.year).slice(2)]); });
+  return m.size===1?[...m.keys()][0]:[...m].map(([v,ys])=>`${v} (${ys.join('·')})`).join(' / ');
 }
 
-let adminCourseCache = [];
+function renderAdminCourseList(){
+  const years=getCheckedYears(), key=s=>s.replace(/\s/g,'').toLowerCase(), q=key($id('adminSearch').value||'');
+  if(!years.length){ setHTML('adminCourseList','<div class="adm-empty">학번을 하나 이상 체크해 주십시오.</div>'); return; }
+  const html=adminNames.map((name,i)=>{
+    if(adminEdit ? adminEdit.name!==name : !key(name).includes(q)) return ''; // 수정 중에는 그 과목만 보여준다
+    const rows=years.map(y=>adminRowOf(name,y)), open=adminEdit&&adminEdit.name===name;
+    return `<div class="adm-item"><button class="adm-head" aria-expanded="${!!open}" onclick="adminOpenEdit(${i})">
+        <span class="trend-arrow">▸</span><b>${ttEsc(name)}</b>
+        <span>${ttEsc([adminSpread(rows,'credits')+'학점',[...new Set(rows.map(r=>catLabel(r.category)))].join(' / '),'권장 '+adminSpread(rows,'semester')].join(' · '))}</span>
+      </button>${open?adminEditHtml():''}</div>`;
+  }).join('');
+  // 일부 학번에만 있는 과목을 찾았을 때는 어느 학번인지 알려준다
+  const part=q&&!adminEdit?[...new Set(adminCourseCache.map(r=>r.name))].filter(n=>!adminNames.includes(n)&&key(n).includes(q))
+    .map(n=>`<div class="adm-part"><b>${ttEsc(n)}</b> ${years.filter(y=>adminRowOf(n,y)).join(', ')}학번에만 있습니다</div>`).join(''):'';
+  setHTML('adminCourseList',html+part||`<div class="adm-empty">${q?'찾는 과목이 없습니다.':'체크한 학번에 공통으로 있는 과목이 없습니다.'}</div>`);
+}
 
-function toggleAdminEdit(id){
-  const el = document.getElementById(`adminEditForm-${id}`);
-  if(!el) return;
-  if(el.innerHTML){ el.innerHTML=''; return; }
-  const c = adminCourseCache.find(x=>x.id===id);
-  if(!c) return;
-  el.innerHTML = `
-    <div class="edit-box">
-      <div class="fgrid">
-        <div class="fg"><label class="flbl">학점</label><input class="finp" id="ed-credits-${id}" type="number" min="1" max="6" value="${c.credits}"></div>
-        <div class="fg"><label class="flbl">분류</label>
-          <select class="finp" id="ed-category-${id}">
-            <option value="전필"${c.category==='전필'?' selected':''}>전공필수</option>
-            <option value="전선"${c.category==='전선'?' selected':''}>전공선택</option>
-            <option value="교필"${c.category==='교필'?' selected':''}>공통교양필수</option>
-            <option value="교선"${c.category==='교선'?' selected':''}>균형교양필수</option>
-            <option value="학기초"${c.category==='학기초'?' selected':''}>학문기초교양필수</option>
-            <option value="전기"${c.category==='전기'?' selected':''}>전공기초</option>
-            <option value="기타"${c.category==='기타'?' selected':''}>교양선택</option>
-          </select>
-        </div>
-        <div class="fg"><label class="flbl">권장학기</label><input class="finp" id="ed-semester-${id}" type="text" value="${c.semester||''}"></div>
-        <div class="fg"><label class="flbl">필수선수</label><input class="finp" id="ed-prereq-${id}" type="text" value="${c.prereq||''}"></div>
-        <div class="fg full"><label class="flbl">비고</label><input class="finp" id="ed-remark-${id}" type="text" value="${(c.remark||'').replace(/"/g,'&quot;')}" placeholder="예: 본교 e-러닝강의"></div>
-      </div>
-      <div style="display:flex;gap:6px;margin-top:8px">
-        <button class="btn btn-g" style="flex:1;justify-content:center;padding:6px" onclick="toggleAdminEdit('${id}')">취소</button>
-        <button class="btn btn-p" style="flex:2;justify-content:center;padding:6px" onclick="adminSaveEdit('${id}',${c.year})">저장 (기존 가입자에게도 반영)</button>
-      </div>
-    </div>`;
+function adminOpenEdit(i){
+  const name=adminNames[i];
+  adminEdit = adminEdit&&adminEdit.name===name ? null : {name,years:new Set(getCheckedYears()),draft:{}};
+  $id('adminResultMsg').style.display='none';
+  renderAdminCourseList();
+}
+function adminToggleEditYear(y){
+  const ys=adminEdit.years;
+  if(!ys.has(y)) ys.add(y); else if(ys.size>1) ys.delete(y);
+  renderAdminCourseList();
+}
+const ADMIN_KEEP='__keep__';
+function adminDraft(f,v){ if(v===ADMIN_KEEP) delete adminEdit.draft[f]; else adminEdit.draft[f]=f==='credits'?Number(v):v; }
+
+function adminEditHtml(){
+  const {name,years,draft}=adminEdit, all=getCheckedYears(), rows=all.filter(y=>years.has(y)).map(y=>adminRowOf(name,y));
+  const cur=f=>{ const s=new Set(rows.map(r=>r[f]||'')); return s.size===1?[...s][0]:ADMIN_KEEP; }; // 학번마다 다르면 ADMIN_KEEP
+  const pick=(f,opts)=>{
+    const o=cur(f), v=f in draft?draft[f]:o;
+    if(o!==ADMIN_KEEP && !opts.some(([k])=>String(k)===String(o))) opts=[...opts,[o,o]]; // 목록에 없는 기존 값도 보존
+    return `<select class="finp" onchange="adminDraft('${f}',this.value)">${o===ADMIN_KEEP?`<option value="${ADMIN_KEEP}">학번마다 다름</option>`:''}${
+      opts.map(([k,l])=>`<option value="${ttEsc(k)}"${String(k)===String(v)?' selected':''}>${ttEsc(l)}</option>`).join('')}</select>`;
+  };
+  const text=(f,id,ph)=>{
+    const o=cur(f), v=f in draft?draft[f]:o===ADMIN_KEEP?'':o;
+    return `<input class="finp" id="${id}" type="text" value="${ttEsc(v)}" placeholder="${o===ADMIN_KEEP?'학번마다 다름':ph}" oninput="adminDraft('${f}',this.value)">`;
+  };
+  return `<div class="edit-box">
+    <div class="fg" style="margin-bottom:12px"><span class="flbl">적용할 학번</span><div class="sp">${all.map(y=>`<button class="spb${years.has(y)?' on':''}" aria-pressed="${years.has(y)}" onclick="adminToggleEditYear(${y})">${y}학번</button>`).join('')}</div></div>
+    <div class="fgrid">
+      <div class="fg"><span class="flbl">권장학기</span>${pick('semester',[['','없음'],...SEMS.map(s=>[s,s])])}</div>
+      <div class="fg"><span class="flbl">분류</span>${pick('category',['전필','전선','교필','학기초','교선','기타','전기'].map(k=>[k,CAT_LABEL[k]||k]))}</div>
+      <div class="fg"><span class="flbl">학점</span>${pick('credits',[1,2,3,4,5,6].map(n=>[n,n+'학점']))}</div>
+      <div class="fg"><span class="flbl">필수선수</span>${text('prereq','adminEdPrereq','없음')}${adminPrereqPicker('adminEdPrereq')}</div>
+      <div class="fg full"><span class="flbl">비고</span>${text('remark','adminEdRemark','예: 본교 e-러닝강의')}</div>
+    </div>
+    <div class="adm-actions">
+      <button class="btn btn-d" onclick="adminBulkDelete(adminEdit.name,getCheckedYears().filter(y=>adminEdit.years.has(y)))">과목 삭제</button>
+      <button class="btn" style="margin-left:auto" onclick="adminOpenEdit(adminNames.indexOf(adminEdit.name))">취소</button>
+      <button class="btn btn-p" id="adminSaveBtn" onclick="adminSaveEdit()">저장</button>
+    </div>
+  </div>`;
+}
+// 필수선수: 과목을 고르면 입력칸 뒤에 이어 붙인다
+function adminPrereqPicker(id){
+  return `<select class="finp" onchange="adminAddPrereq('${id}',this)"><option value="">+ 목록에서 고르기</option>${[...new Set(adminCourseCache.map(r=>r.name))].sort().map(n=>`<option>${ttEsc(n)}</option>`).join('')}</select>`;
+}
+function adminAddPrereq(id,sel){
+  const el=$id(id), list=el.value.split(',').map(s=>s.trim()).filter(Boolean);
+  if(sel.value && !list.includes(sel.value)) list.push(sel.value);
+  sel.value=''; el.value=list.join(',');
+  if(id==='adminEdPrereq') adminDraft('prereq',el.value);
 }
 
 function showAdminResult(msg, isErr=false){
@@ -3638,6 +3662,14 @@ function showAdminResult(msg, isErr=false){
   el.style.display='block';
   el.style.background = isErr ? 'var(--red-light)' : 'var(--green-light)';
   el.style.color = isErr ? 'var(--red)' : 'var(--green)';
+  el.scrollIntoView({block:'nearest'});
+}
+
+// 관리자 본인의 열린 화면에도 같은 변경을 적용한다.
+// (안 하면 화면에 남은 예전 데이터가 다음 저장 때 서버의 새 값을 덮어씀)
+function adminApplyOwn(years,fn){
+  if(!years.some(y=>Number(yr)===Number(y))) return;
+  C=fn(C); sv(); updStats(); render();
 }
 
 // 새 과목을 원본 테이블 + 해당 학번 전체 사용자에게 추가
@@ -3656,6 +3688,13 @@ async function adminAddCourse(){
   const{data:allRows, error:selErr} = await sb.from('courses').select('id,user_id,data');
   if(selErr){ showAdminResult('사용자 목록 조회 실패: '+selErr.message, true); return; }
 
+  const mk=()=>({
+      id: Date.now().toString()+Math.random().toString(36).slice(2),
+      name, credits, dc:0, semester, category, prereq, prereqRec:'', remark,
+      grade:'-', prevGrade:'-', expGrade:'-', status:'미수강',
+      retake:false, retakePlan:false, retakePlanOf:null,
+      takeSem:'', planSem:'', ttSlots:[], ttSrc:null,
+  });
   let yearResults=[];
   for(const y of years){
     try{
@@ -3675,17 +3714,12 @@ async function adminAddCourse(){
         if(Number(d.yr) !== Number(y)) continue; // 타입 차이(문자열/숫자) 방지용 느슨한 비교
         const already = (d.courses||[]).some(c=>c.name===name);
         if(already){ skipped++; continue; }
-        const newCourse = {
-          id: Date.now().toString()+Math.random().toString(36).slice(2),
-          name, credits, dc:0, semester, category, prereq, prereqRec:'', remark,
-          grade:'-', prevGrade:'-', expGrade:'-', status:'미수강',
-          retake:false, retakePlan:false, retakePlanOf:null,
-          takeSem:'', planSem:'', ttSlots:[], ttSrc:null,
-        };
+        const newCourse = mk();
         d.courses = [...(d.courses||[]), newCourse];
         const{error:updErr} = await sb.from('courses').update({data:d}).eq('id',row.id);
         if(!updErr) updated++; else failed++;
       }
+      adminApplyOwn([y],list=>list.some(c=>c.name===name)?list:[...list,mk()]);
       yearResults.push(`${y}학번: ${updated}명 추가${skipped?` (이미있음 ${skipped})`:''}${failed?` (실패 ${failed})`:''}`);
     }catch(e){
       yearResults.push(`${y}학번: 처리 중 오류 — ${e.message}`);
@@ -3701,42 +3735,47 @@ async function adminAddCourse(){
   document.getElementById('adminRemark').value='';
 }
 
-// 기존 과목 정보 수정 + 해당 학번 전체 사용자에게 동기화 (개인 진행 기록은 건드리지 않음)
-async function adminSaveEdit(templateId, y){
-  const c = adminCourseCache.find(x=>x.id===templateId);
-  if(!c) return;
-  const credits = parseInt(document.getElementById(`ed-credits-${templateId}`).value)||3;
-  const category = document.getElementById(`ed-category-${templateId}`).value;
-  const semester = document.getElementById(`ed-semester-${templateId}`).value.trim();
-  const prereq = document.getElementById(`ed-prereq-${templateId}`).value.trim();
-  const remark = document.getElementById(`ed-remark-${templateId}`).value.trim();
-  const name = c.name; // 이름은 수정 불가 (이름으로 사용자 데이터와 매칭하기 때문)
-
-  const{error:updErr} = await sb.from('curriculum_templates').update({
-    credits, category, semester, prereq, remark
-  }).eq('id', templateId);
-  if(updErr){ showAdminResult('원본 수정 실패: '+updErr.message, true); return; }
-
-  // 해당 학번 전체 사용자 중 같은 이름의 과목을 찾아 정보만 갱신 (개인 진행 기록은 유지)
-  const{data:rows, error:selErr} = await sb.from('courses').select('id,user_id,data');
-  if(selErr){ showAdminResult('사용자 목록 조회 실패: '+selErr.message, true); return; }
-
-  let synced=0, notFound=0;
-  for(const row of rows){
-    const d = row.data;
-    if(!d || Number(d.yr) !== Number(y)) continue;
-    const idx = (d.courses||[]).findIndex(cc=>cc.name===name);
-    if(idx<0){ notFound++; continue; }
-    d.courses[idx] = { ...d.courses[idx], credits, category, semester, prereq, remark };
-    const{error:updErr2} = await sb.from('courses').update({data:d}).eq('id',row.id);
-    if(!updErr2) synced++;
+// 고른 학번의 원본과 기존 가입자에게 '바꾼 항목만' 반영한다 (개인 진행 기록과 안 바꾼 항목의 학번별 차이는 유지)
+async function adminSaveEdit(){
+  if(adminBusy || !adminEdit) return;
+  const {name,draft}=adminEdit, years=getCheckedYears().filter(y=>adminEdit.years.has(y));
+  const patch={...draft};
+  ['prereq','remark'].forEach(f=>{ if(f in patch) patch[f]=patch[f].trim(); });
+  if(!Object.keys(patch).length){ showAdminResult('바꾼 내용이 없습니다.', true); return; }
+  adminBusy=true;
+  const btn=$id('adminSaveBtn'); if(btn){ btn.disabled=true; btn.textContent='저장하는 중...'; }
+  try{
+    const{data:allRows, error:selErr} = await sb.from('courses').select('id,user_id,data');
+    if(selErr){ showAdminResult('사용자 목록 조회 실패: '+selErr.message, true); return; }
+    const results=[], okYears=[]; let bad=false;
+    for(const y of years){
+      try{
+        const{error:updErr} = await sb.from('curriculum_templates').update(patch).eq('id', adminRowOf(name,y).id);
+        if(updErr){ bad=true; results.push(`${y}학번: 원본 수정 실패 — ${updErr.message}`); continue; }
+        okYears.push(y);
+        let synced=0, failed=0;
+        for(const row of allRows){
+          const d=row.data;
+          if(!d || Number(d.yr)!==Number(y)) continue; // 타입 차이(문자열/숫자) 방지
+          if(!(d.courses||[]).some(c=>c.name===name)) continue;
+          d.courses=d.courses.map(c=>c.name===name?{...c,...patch}:c); // 재수강 사본도 함께
+          const{error:e2} = await sb.from('courses').update({data:d}).eq('id',row.id);
+          if(e2) failed++; else synced++;
+        }
+        if(failed) bad=true;
+        results.push(`${y}학번 ${synced}명${failed?` (실패 ${failed})`:''}`);
+      }catch(e){ bad=true; results.push(`${y}학번: 처리 중 오류 — ${e.message}`); }
+    }
+    adminApplyOwn(okYears,list=>list.map(c=>c.name===name?{...c,...patch}:c));
+    showAdminResult(`'${name}' ${bad?'일부 실패':'저장 완료'} — ${results.join(' · ')}`, bad);
+    await loadAdminCourseList();
+  }finally{
+    adminBusy=false;
+    if(btn){ btn.disabled=false; btn.textContent='저장'; }
   }
-  showAdminResult(`'${name}' 수정 완료 — ${y}학번 ${synced}명에게 반영됨 (성적·진행상태는 그대로 유지)`);
-  toggleAdminEdit(templateId);
-  loadAdminCourseList();
 }
 
-// 실제 삭제 처리 (확인창 없이) — 단일 학번용/일괄용 공통 사용
+// 실제 삭제 처리 (확인창 없이)
 async function deleteCourseCore(templateId, name, y){
   const{error:delErr} = await sb.from('curriculum_templates').delete().eq('id',templateId);
   if(delErr) return {error:delErr.message};
@@ -3755,17 +3794,8 @@ async function deleteCourseCore(templateId, name, y){
     const{error:updErr} = await sb.from('courses').update({data:d}).eq('id',row.id);
     if(!updErr) removed++;
   }
+  adminApplyOwn([y],list=>{ const t=list.find(c=>c.name===name); return t&&t.status==='미수강'?list.filter(c=>c.name!==name):list; });
   return {removed, protectedCount};
-}
-
-// 원본 테이블에서 삭제 + 해당 학번 사용자 중 '미수강' 상태인 사람만 제거 (단일 학번)
-async function adminDeleteCourse(templateId, name, y){
-  if(!confirm(`'${name}' 과목을 ${y}학번에서 삭제하시겠습니까?\n\n- 원본 교과과정에서 제거됩니다 (앞으로 신규 가입자는 안 보임)\n- 이미 가입한 사용자 중 '미수강' 상태인 사람은 자동으로 제거됩니다\n- 성적이 있거나 수강중/수강예정인 사람은 보호되어 그대로 유지됩니다`)) return;
-
-  const r = await deleteCourseCore(templateId, name, y);
-  if(r.error){ showAdminResult('삭제 실패: '+r.error, true); return; }
-  showAdminResult(`'${name}' 삭제 완료 — ${y}학번 ${r.removed}명에게서 제거됨 (${r.protectedCount}명은 수강 기록이 있어 보호됨)`);
-  loadAdminCourseList();
 }
 
 // 체크된 학번 전체에서 한 번에 삭제
@@ -3782,68 +3812,6 @@ async function adminBulkDelete(name, years){
     results.push(`${y}학번: ${r.removed}명 제거`);
   }
   showAdminResult(`'${name}' 일괄 삭제 완료 — ${results.join(' · ')} (보호됨 총 ${totalProtected}명)`);
-  loadAdminCourseList();
-}
-
-// ── 비고 일괄 수정 (한 번 입력 → 체크된 학번 전부에 반영) ──
-function bulkRemarkKey(name){ return name.replace(/[^a-zA-Z0-9가-힣]/g,''); }
-
-function toggleBulkRemark(name){
-  const el = document.getElementById(`bulkRemarkForm-${bulkRemarkKey(name)}`);
-  if(!el) return;
-  if(el.innerHTML){ el.innerHTML=''; return; }
-  // 현재 체크된 학번들 중 이 과목의 기존 비고(가장 최근 값 하나)를 기본값으로 보여줌
-  const matched = adminCourseCache.filter(c=>c.name===name);
-  const existing = matched.find(c=>c.remark)?.remark || '';
-  el.innerHTML = `
-    <div class="edit-box">
-      <label class="flbl" style="display:block;margin-bottom:5px">비고 내용 (체크된 학번 전체에 동일하게 적용됩니다)</label>
-      <input class="finp" id="bulkRemarkInput" type="text" value="${existing.replace(/"/g,'&quot;')}" placeholder="예: 본교 e-러닝강의" style="width:100%">
-      <div style="display:flex;gap:6px;margin-top:8px">
-        <button class="btn btn-g" style="flex:1;justify-content:center;padding:6px" onclick="toggleBulkRemark('${name.replace(/'/g,"\\'")}')">취소</button>
-        <button class="btn btn-p" style="flex:2;justify-content:center;padding:6px" onclick="adminSaveBulkRemark('${name.replace(/'/g,"\\'")}')">전체 학번에 저장</button>
-      </div>
-    </div>`;
-  setTimeout(()=>{ const el=document.getElementById('bulkRemarkInput'); if(el && el.focus) el.focus(); },50);
-}
-
-async function adminSaveBulkRemark(name){
-  const input = document.getElementById('bulkRemarkInput');
-  if(!input) return;
-  const remark = input.value.trim();
-  const years = getCheckedYears();
-
-  // 사용자 데이터는 한 번만 조회해서 재사용
-  const{data:allRows, error:selErr} = await sb.from('courses').select('id,user_id,data');
-  if(selErr){ showAdminResult('사용자 목록 조회 실패: '+selErr.message, true); return; }
-
-  let results=[], totalSynced=0;
-  for(const y of years){
-    try{
-      const row = adminCourseCache.find(c=>c.name===name && Number(c.year)===Number(y));
-      if(!row){ results.push(`${y}학번: 원본에 없음`); continue; }
-      const{error:updErr} = await sb.from('curriculum_templates').update({remark}).eq('id',row.id);
-      if(updErr){ results.push(`${y}학번: 원본 수정 실패 — ${updErr.message}`); continue; }
-
-      // 비고는 정보성이라 성적 유무와 무관하게 전원 반영
-      let synced=0, failed=0, notFound=0;
-      for(const urow of allRows){
-        const d = urow.data;
-        if(!d) continue;
-        if(Number(d.yr) !== Number(y)) continue; // 타입 차이(문자열/숫자) 방지용 느슨한 비교
-        const idx = (d.courses||[]).findIndex(cc=>cc.name===name);
-        if(idx<0){ notFound++; continue; }
-        d.courses[idx] = { ...d.courses[idx], remark };
-        const{error:updErr2} = await sb.from('courses').update({data:d}).eq('id',urow.id);
-        if(!updErr2) synced++; else failed++;
-      }
-      totalSynced += synced;
-      results.push(`${y}학번: ${synced}명${notFound?` (과목없음 ${notFound})`:''}${failed?` (실패 ${failed})`:''}`);
-    }catch(e){
-      results.push(`${y}학번: 처리 중 오류 — ${e.message}`);
-    }
-  }
-  showAdminResult(`'${name}' 비고 일괄 수정 완료 — ${results.join(' · ')} (총 ${totalSynced}명, 성적 여부 무관하게 전원 반영)`);
   loadAdminCourseList();
 }
 
