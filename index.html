@@ -489,13 +489,18 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
 .cbm-lbl{font-size:12px;color:var(--text2)}
 .catgpa-sec{padding-left:28px;padding-right:28px}
 /* 성적 추이 그래프 */
-.trend-head{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;max-width:900px;margin-bottom:6px}
+.trend-head{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}
+#trendWrap{margin-top:8px}
+.trend-toggle{display:flex;align-items:center;gap:6px;background:none;border:none;padding:4px 0;font-size:11px;font-weight:600;letter-spacing:.8px;font-family:var(--font);color:var(--muted);cursor:pointer}
+.trend-toggle:hover{color:var(--text2)}
+.trend-arrow{display:inline-block;font-size:16px;line-height:1;transition:transform .15s}
+.trend-toggle[aria-expanded="true"] .trend-arrow{transform:rotate(90deg)}
 .trend-legend{display:flex;gap:12px;font-size:12px;color:var(--text2)}
 .trend-legend i,.trend-tip i{display:inline-block;width:14px;height:2px;border-radius:1px;vertical-align:middle;margin-right:5px}
 .trend-tip i.dash{background:repeating-linear-gradient(90deg,var(--text2) 0 4px,transparent 4px 6px)}
 .trend-btn{margin-left:auto;background:none;border:1px solid var(--border2);border-radius:7px;padding:4px 10px;font-size:11px;font-weight:600;font-family:var(--font);color:var(--text2);cursor:pointer}
 .trend-btn:hover{background:var(--surface2)}
-.trend-body{position:relative;max-width:900px}
+.trend-body{position:relative}
 .trend-body svg{display:block;touch-action:pan-y;outline-offset:2px}
 .trend-body svg text{font-size:11px;font-family:var(--font);fill:var(--text2)}
 .trend-body svg .trend-strong{font-weight:700;fill:var(--text)}
@@ -506,7 +511,7 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
 .trend-note{font-size:11px;color:var(--muted);line-height:1.5}
 .trend-empty{padding:18px 0;font-size:13px;color:var(--muted)}
 .trend-tbl-wrap{overflow-x:auto;margin-bottom:6px}
-.trend-tbl{min-width:0;max-width:520px;margin:0;font-variant-numeric:tabular-nums}
+.trend-tbl{min-width:0;margin:0;font-variant-numeric:tabular-nums}
 .trend-tbl thead th:nth-child(n),.trend-tbl tbody td:nth-child(n){text-align:right;cursor:default}
 .trend-tbl thead th:first-child,.trend-tbl tbody td:first-child{text-align:left}
 .trend-tbl tbody td{padding:5px 10px;font-size:12px}
@@ -678,12 +683,14 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
 <!-- 학기별 성적 추이 -->
 <div class="catgpa-sec" style="padding-top:12px;padding-bottom:12px;background:var(--surface);border-bottom:1px solid var(--border)">
   <div class="trend-head">
-    <div style="font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.8px">학기별 성적 추이</div>
-    <div class="trend-legend" id="trendLegend"><span><i style="background:var(--accent)"></i>누적 평균</span><span><i style="background:var(--orange)"></i>학기 평균</span></div>
-    <button class="trend-btn" id="trendTableBtn" onclick="toggleTrendTable()">표로 보기</button>
+    <button class="trend-toggle" id="trendToggle" aria-expanded="false" aria-controls="trendWrap" onclick="toggleTrend()"><span class="trend-arrow">▸</span>학기별 성적 추이</button>
+    <div class="trend-legend" id="trendLegend" style="display:none"><span><i style="background:var(--accent)"></i>누적 평균</span><span><i style="background:var(--orange)"></i>학기 평균</span></div>
+    <button class="trend-btn" id="trendTableBtn" style="display:none" onclick="toggleTrendTable()">표로 보기</button>
   </div>
-  <div class="trend-body" id="trendBody"></div>
-  <div class="trend-note" id="trendNote"></div>
+  <div id="trendWrap" style="display:none">
+    <div class="trend-body" id="trendBody"></div>
+    <div class="trend-note" id="trendNote"></div>
+  </div>
 </div>
 
 <div class="csec">
@@ -2090,7 +2097,7 @@ function calcSemRows(rows){
 
 // ── 학기별 성적 추이 그래프 ──
 const TREND_KEYS=[...SEMS,'계절','미지정'];
-let trendTable=false, trendFocus=-1, trendPts=[], trendGeo=null;
+let trendOpen=false, trendTable=false, trendFocus=-1, trendPts=[], trendGeo=null;
 function semKeyOf(c){ const s=semOf(c); return !s?'미지정':s.includes('계절')?'계절':s; }
 
 // 학기별 평균 = '학기별 보기'에서 그 학기만 골랐을 때, 누적 평균 = 그 학기까지 모두 골랐을 때의 값
@@ -2109,10 +2116,14 @@ function trendData(){
   return pts;
 }
 function trendName(p){ return p.k==='계절'?'계절학기':p.k==='미지정'?'학기 미지정':`${p.k}학기`; }
+function toggleTrend(){ trendOpen=!trendOpen; renderTrend(); }
 function toggleTrendTable(){ trendTable=!trendTable; renderTrend(); }
 
 function renderTrend(){
   const box=$id('trendBody'); if(!box) return;
+  $id('trendToggle').setAttribute('aria-expanded',trendOpen);
+  $id('trendWrap').style.display=trendOpen?'':'none';
+  if(!trendOpen){ $id('trendLegend').style.display='none'; $id('trendTableBtn').style.display='none'; return; }
   const pts=trendPts=trendData();
   trendFocus=-1; hideTrendTip();
   setText('trendTableBtn',trendTable?'그래프로 보기':'표로 보기');
@@ -2129,7 +2140,7 @@ function renderTrend(){
     }${targetGpa!=null?`<tr><td>목표 학점</td><td colspan="3">${fmtGpa(targetGpa)}</td></tr>`:''}</tbody></table></div>`;
     return;
   }
-  const W=Math.max(280,box.clientWidth||600), H=230, L=34, R=52, T=22, B=30;
+  const W=Math.max(280,box.clientWidth||600), H=box.clientWidth>=900?290:230, L=34, R=52, T=22, B=30;
   const low=Math.min(...pts.flatMap(p=>[p.sem,p.cum]),targetGpa==null?4.5:targetGpa);
   const y0=Math.max(0,Math.min(3,Math.floor((low-0.1)*2)/2)), y1=4.5;
   const step=(W-L-R)/Math.max(1,pts.length-1), pad=pts.length===1?(W-L-R)/2:0;
