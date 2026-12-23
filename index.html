@@ -1032,6 +1032,42 @@ tbody td.req-td{box-shadow:inset 2px 0 0 #fbb4b4}
   .ob-modal{padding-top:20px}
   .tt-tabs button{font-size:12px}
 }
+/* 성적 엑셀 올리기 */
+#gxOv{align-items:flex-start;padding:6vh 10px 0}
+#gxModal{width:640px;max-width:100%;padding-bottom:0}
+.gx-file{width:100%;justify-content:center;padding:12px}
+.gx-note{margin:8px 0 24px;font-size:12px;color:var(--muted);text-align:center}
+.gx-err{margin-bottom:12px;font-size:13px;color:var(--red)}
+.gx-sec{padding:4px 0 18px}
+.gx-sec .blk-t{margin-bottom:4px}
+details.gx-sec summary{cursor:pointer}
+.gx-n{font-weight:400;color:var(--muted)}
+.gx-terms{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px 24px;padding-top:6px}
+.gx-terms label{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--text2)}
+.gx-terms select,.gx-row select{border:none;border-radius:4px;background:var(--surface2);padding:6px 8px;font-family:var(--font);font-size:12px;color:var(--text);min-width:0}
+.gx-terms select{width:170px}
+.gx-terms select.gx-need{background:var(--yellow-light)}
+.gx-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px}
+label.gx-row{cursor:pointer}
+.gx-name{flex:1;min-width:0}
+.gx-name small{font-size:11px;color:var(--muted)}
+.gx-row.none select{width:210px}
+.gx-sem{width:140px;text-align:center;font-size:12px;color:var(--text2)}
+.gx-row.none .gx-sem{width:80px}
+.gx-warn{color:var(--yellow)}
+.gx-grade{display:flex;align-items:center;justify-content:flex-end;gap:5px;min-width:40px}
+.gx-grade i{font-style:normal;color:var(--muted)}
+.gx-grade .gchip{cursor:inherit}
+.gx-same{padding-top:4px;font-size:12px;line-height:1.8;color:var(--text2)}
+.gx-foot{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;gap:8px;padding:12px 0 16px;background:#fff;border-top:1px solid var(--border2)}
+.gx-foot span{flex:1;font-size:13px;color:var(--text2)}
+@media(max-width:768px){
+  .gx-terms{grid-template-columns:1fr}
+  .gx-sem,.gx-row.none .gx-sem{width:auto;min-width:44px}
+  .gx-row.none{flex-wrap:wrap}
+  .gx-row.none .gx-name{flex:1 1 60%}
+  .gx-row.none select{order:5;width:100%}
+}
 </style>
 </head>
 <body>
@@ -1089,6 +1125,7 @@ tbody td.req-td{box-shadow:inset 2px 0 0 #fbb4b4}
         <button onclick="openAccount()">계정 설정</button>
         <button class="mo" onclick="openHelp()">도움말</button>
         <hr>
+        <button onclick="openGradeXlsx()">성적 엑셀 올리기</button>
         <button onclick="exportData()">내보내기</button>
         <button onclick="document.getElementById('importFile').click()">불러오기</button>
         <button id="adminFabBtn" onclick="openAdmin()" style="display:none">관리자 모드</button>
@@ -1371,6 +1408,15 @@ tbody td.req-td{box-shadow:inset 2px 0 0 #fbb4b4}
 </div>
 
 <!-- 과목 추가 모달 (새 과목만; 기존 과목은 인라인 수정) -->
+<div class="overlay" id="gxOv">
+ <div class="modal" id="gxModal">
+  <div class="mhdr"><div class="mtitle">성적 엑셀 올리기</div><button class="mclose" onclick="closeGradeXlsx()">×</button></div>
+  <div id="gxBody"></div>
+  <div class="gx-foot" id="gxFoot" style="display:none"></div>
+  <input type="file" id="gxFile" accept=".xlsx,.xls" style="display:none" onchange="gxFile(event)">
+ </div>
+</div>
+
 <div class="overlay" id="addOv">
  <div class="modal">
   <div class="mhdr"><div class="mtitle">과목 추가</div><button class="mclose" onclick="closeAddDirect()">×</button></div>
@@ -3298,6 +3344,7 @@ function delC(id){
 }
 
 function showUndoToast(name, count){
+  gxUndo=null;
   const t=$id('undoToast');
   if(!t) return;
   setText('undoMsg', `'${name}'${count>1?` 외 ${count-1}개(재수강예정 사본)`:''} 삭제됨`);
@@ -3310,12 +3357,13 @@ function showUndoToast(name, count){
 
 function hideUndoToast(){
   clearTimeout(undoTimer);
-  lastDeleted=null;  // 알림이 사라지면 되돌리기도 끝
+  lastDeleted=null; gxUndo=null;  // 알림이 사라지면 되돌리기도 끝
   const t=$id('undoToast');
   if(t) t.classList.remove('show');
 }
 
 function undoDelete(){
+  if(gxUndo){ gxUndoApply(); return; }
   if(!lastDeleted){ hideUndoToast(); return; }
   // 원래 위치 순서대로 다시 끼워 넣기 (이미 있는 과목은 건너뜀)
   lastDeleted.items.slice().sort((a,b)=>a.i-b.i).forEach(({i,c})=>{
@@ -4804,6 +4852,214 @@ function renderTtFinder(){
     return ttGroupHead('d'+k,open,rs[0].name,[[...new Set(rs.map(r=>Number(r.credits)||0))].join('·')+'학점',picked?`✓ ${picked.sec}분반`:''].filter(Boolean).join(' · '))
       +(open?`<div class="tt-group-body">${rs.map(r=>row(r,true)).join('')}</div>`:'');
   }).join('')||`<div class="tt-empty">${found.length?'이미 B0 이상 받은 과목이라 목록에서 뺐습니다.':ttKind&&!words.length?'이 학기에는 해당 강의가 없습니다.':'찾는 과목이 없습니다.'}</div>`);
+}
+
+// ── 성적 엑셀 올리기 (기이수성적조회) ──
+// 파일은 브라우저 안에서만 읽고 저장하지 않는다. 확인 화면에서 반영을 눌러야 C가 바뀐다.
+let gxRows=null;    // 엑셀에서 읽은 과목 [{y,t,name,cat,credits,grade}]
+let gxErr='';
+let gxTermSem={};   // '2024-2' -> 이수학기
+let gxPick={};      // 행 번호 -> true/false(반영 여부) 또는 'new'|'skip'|과목 id (목록에 없는 과목)
+let gxUndo=null;    // 되돌리기용: [{id, before}] (before=null이면 새로 추가된 과목)
+
+function openGradeXlsx(){ gxRows=null; gxErr=''; renderGx(); $id('gxOv').classList.add('open'); loadXlsxLib().catch(()=>{}); }
+function closeGradeXlsx(){ $id('gxOv').classList.remove('open'); gxRows=null; }
+
+function gxParse(rows){
+  const nk=s=>String(s??'').replace(/\s/g,'');
+  const want={y:'년도',t:'학기',name:'교과목명',cat:'이수구분',credits:'학점',grade:'등급'};
+  const hi=rows.slice(0,15).findIndex(r=>{ const h=(r||[]).map(nk); return Object.values(want).every(w=>h.includes(w)); });
+  if(hi<0) throw new Error('성적 파일이 아닙니다. 기이수성적조회에서 내려받은 엑셀을 선택해 주십시오.');
+  const h=rows[hi].map(nk), ix={}; Object.keys(want).forEach(k=>ix[k]=h.indexOf(want[k]));
+  const out=[];
+  rows.slice(hi+1).forEach(a=>{
+    const v=k=>String(a[ix[k]]??'').replace(/\s+/g,' ').trim();
+    if(!v('name') || nk(v('name'))===want.name || !/^20\d{2}$/.test(v('y'))) return;
+    const t=v('t'), g=v('grade').toUpperCase().replace(/^([ABCD])$/,'$10');
+    out.push({y:+v('y'), t:/여름|하계/.test(t)?'여름':/겨울|동계/.test(t)?'겨울':/2/.test(t)?'2':'1',
+      name:ttSafeName(v('name')), cat:v('cat'), credits:Number(v('credits'))||0, grade:g in GMAP && g!=='-' ? g : '', rawGrade:v('grade')});
+  });
+  if(!out.length) throw new Error('파일에서 과목을 찾지 못했습니다.');
+  return out;
+}
+const gxTermKey=r=>`${r.y}-${r.t}`;
+function gxTermLabel(k){ const [y,t]=k.split('-'); return `${y}년 ${t}학기`; }
+const GX_ORD={'1':0,'여름':1,'2':2,'겨울':3};
+function gxCmp(a,b){ return a.y-b.y || GX_ORD[a.t]-GX_ORD[b.t]; }
+
+async function gxFile(e){
+  const f=e.target.files[0]; e.target.value=''; if(!f) return;
+  gxErr=''; gxRows=null; setHTML('gxBody','<div class="tt-empty">읽는 중...</div>');
+  try{
+    await loadXlsxLib();
+    const wb=XLSX.read(await f.arrayBuffer());
+    gxStart(gxParse(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''})));
+  }catch(err){ gxErr=err.message||'파일을 읽지 못했습니다.'; }
+  renderGx();
+}
+function gxStart(rows){
+  gxRows=rows; gxPick={}; gxTermSem=gxGuessTerms(rows);
+  gxRows.forEach((r,i)=>{
+    const m=gxMatch(r,i);
+    if(m.how==='none'){ const s=gxSimilar(r); gxPick[i]=s?s.id:(r.grade==='NP'?'skip':'new'); }
+    else gxPick[i]=true;
+  });
+}
+
+// 이 행이 내 목록의 어느 과목인지, 무엇이 바뀌는지
+function gxMatch(r,i){
+  if(!r.grade) return {how:'nograde'};
+  const key=ttNameKey(r.name);
+  // 같은 과목이 두 번 있으면 가장 최근 것만 쓴다
+  if(gxRows.some((x,j)=>j!==i && x.grade && ttNameKey(x.name)===key && (gxCmp(x,r)>0 || (gxCmp(x,r)===0 && j>i)))) return {how:'older'};
+  const same=C.filter(c=>c.status!=='학점포기' && ttNameKey(c.name)===key);
+  if(!same.length) return {how:C.some(c=>c.status==='학점포기' && ttNameKey(c.name)===key)?'forfeit':'none'};
+  return gxAgainst(r,same);
+}
+function gxAgainst(r,same){
+  const done=same.filter(c=>c.status==='수강완료');
+  const eq=done.find(c=>!c.retake && c.grade===r.grade) || done.find(c=>c.grade===r.grade);
+  if(eq) return {how:'same',c:eq};
+  const live=same.filter(c=>!c.retake);
+  const c=live.find(x=>x.status==='수강중') || live.find(x=>x.status==='수강완료' && x.retakePlanOf) || live.find(x=>x.status==='수강예정')
+    || live.find(x=>x.status==='수강완료') || live[0] || same[0];
+  return {how:c.status==='수강완료' && c.grade && c.grade!=='-' ? 'diff' : 'fill', c};
+}
+// 이름이 바뀌었거나 조금 다르게 적은 과목 찾기. 끝의 숫자·영문만 다른 과목(역학1/역학2)은 다른 과목으로 본다
+function gxSimilar(r){
+  const big=s=>{ const o=new Set(); for(let i=0;i<s.length-1;i++) o.add(s.slice(i,i+2)); return o; };
+  const a=ttNameKey(r.name), stem=s=>s.replace(/[0-9a-z]+$/,''), A=big(a);
+  let best=null, top=0.6;
+  gxLinkable().forEach(c=>{
+    const b=ttNameKey(c.name); if(stem(a)===stem(b) || (c.credits||0)!==r.credits) return;
+    if(c.status==='수강완료' && c.grade!==r.grade) return;
+    const B=big(b), n=[...A].filter(x=>B.has(x)).length, s=2*n/(A.size+B.size||1);
+    if(s>=top){ top=s; best=c; }
+  });
+  return best;
+}
+// 이름이 다른 과목에 이어 붙일 수 있는 내 과목 (엑셀에 같은 이름이 없는 것만)
+function gxLinkable(){
+  const names=new Set(gxRows.map(r=>ttNameKey(r.name)));
+  return C.filter(c=>c.status!=='학점포기' && !c.retake && !names.has(ttNameKey(c.name)));
+}
+
+// 엑셀 학기 → 이수학기. 이미 입력해 둔 과목이 있으면 그 학기를 따르고, 없으면 앞 학기부터 차례로 채운다
+function gxGuessTerms(rows){
+  const out={}, keys=[...new Set(rows.slice().sort(gxCmp).map(gxTermKey))];
+  let pos=0;
+  keys.forEach(k=>{
+    const [y,t]=k.split('-'), rs=rows.filter(r=>gxTermKey(r)===k);
+    if(t.length>1){ out[k]=`${y}년도 ${t} 계절학기`; return; }
+    const vote={};
+    rs.forEach(r=>{ const c=C.find(x=>x.status==='수강완료' && !x.retake && x.takeSem && x.grade===r.grade && ttNameKey(x.name)===ttNameKey(r.name)); if(c) vote[c.takeSem]=(vote[c.takeSem]||0)+1; });
+    const top=Object.entries(vote).sort((a,b)=>b[1]-a[1])[0];
+    if(top) out[k]=top[0];
+    else if(rs.reduce((s,r)=>s+r.credits,0)<9) out[k]=''; // 몇 과목뿐이면 계절학기일 수 있어 직접 고르게 둔다
+    else out[k]=SEMS.find((s,i)=>i>=pos && s.endsWith('-'+t))||'';
+    const at=SEMS.indexOf(out[k]); if(at>=0) pos=Math.max(pos,at+1);
+  });
+  return out;
+}
+function gxTermOptions(k){
+  const y=+k.split('-')[0], cur=gxTermSem[k]||'';
+  const list=[...SEMS,...[y,y+1].flatMap(v=>['여름','겨울'].map(s=>`${v}년도 ${s} 계절학기`))];
+  if(cur && !list.includes(cur)) list.push(cur);
+  return `<option value="">학기 선택</option>`+list.map(s=>`<option${s===cur?' selected':''}>${s}</option>`).join('');
+}
+
+function gxCategory(r){
+  const s=r.cat;
+  if(s==='전필'||s==='전선') return s;
+  if(s==='공필'||s==='교필') return '교필';
+  if(s==='기필') return '학기초';
+  if(s==='전기') return Number(yr)>=2024?'전기':'학기초';
+  if(/^균/.test(s)) return '교선';
+  return '기타';
+}
+// 확인 화면과 반영이 같이 쓰는 목록
+function gxPlan(){
+  return gxRows.map((r,i)=>{
+    let m=gxMatch(r,i), linked=false;
+    if(m.how==='none'){
+      const p=gxPick[i], c=p!=='new'&&p!=='skip'?C.find(x=>x.id===p):null;
+      if(c){ m=gxAgainst(r,[c]); linked=true; }
+      return {r,i,none:true,linked,how:c?m.how:'new',c:c||null,on:p!=='skip' && m.how!=='same'};
+    }
+    return {r,i,...m,on:(m.how==='fill'||m.how==='diff') && gxPick[i]!==false};
+  });
+}
+// 이미 적어 둔 이수학기는 바꾸지 않는다
+function gxSemOf(x){ return (x.c && (x.c.status==='수강완료'||x.c.status==='수강중') && x.c.takeSem) || gxTermSem[gxTermKey(x.r)] || (x.c && x.c.planSem) || ''; }
+
+function gxSet(i,v){ gxPick[i]=v; renderGx(); }
+function gxSetTerm(k,v){ gxTermSem[k]=v; renderGx(); }
+function renderGx(){
+  const top=$id('gxModal').scrollTop;
+  if(!gxRows){
+    setHTML('gxBody',`${gxErr?`<div class="gx-err">${ttEsc(gxErr)}</div>`:''}
+      <button class="btn gx-file" onclick="$id('gxFile').click()">+ 엑셀 파일 고르기</button>
+      <div class="gx-note">학사정보시스템의 기이수성적조회에서 내려받은 파일</div>`);
+    setHTML('gxFoot',''); $id('gxFoot').style.display='none';
+    return;
+  }
+  const P=gxPlan(), fill=P.filter(x=>!x.none&&x.how==='fill'), diff=P.filter(x=>!x.none&&x.how==='diff'), none=P.filter(x=>x.none);
+  const same=P.filter(x=>!x.none&&x.how==='same'), skip=P.filter(x=>['older','nograde','forfeit'].includes(x.how)), on=P.filter(x=>x.on);
+  const sem=x=>{ const s=gxSemOf(x); return s?semShort(s):'<span class="gx-warn">학기 미지정</span>'; };
+  const chip=g=>`<span class="gchip ${gClass(g)}">${g}</span>`;
+  const row=x=>`<label class="gx-row"><input type="checkbox"${x.on?' checked':''} onchange="gxSet(${x.i},this.checked)">
+    <span class="gx-name">${ttEsc(x.r.name)}</span><span class="gx-sem">${sem(x)}</span>
+    <span class="gx-grade">${x.how==='diff'?chip(x.c.grade)+'<i>→</i>':''}${chip(x.r.grade)}</span></label>`;
+  const link=gxLinkable();
+  const noneRow=x=>`<div class="gx-row none"><span class="gx-name">${ttEsc(x.r.name)} <small>${x.r.credits}학점</small></span>
+    <select onchange="gxSet(${x.i},this.value)" aria-label="${ttEsc(x.r.name)} 처리">
+      <option value="new"${gxPick[x.i]==='new'?' selected':''}>새 과목으로 추가 (${CAT_LABEL[gxCategory(x.r)]})</option>
+      <option value="skip"${gxPick[x.i]==='skip'?' selected':''}>넣지 않음</option>
+      <optgroup label="내 목록의 과목에 입력">${link.map(c=>`<option value="${c.id}"${gxPick[x.i]===c.id?' selected':''}>${ttEsc(c.name)}${c.status==='미수강'?'':` (${c.status})`}</option>`).join('')}</optgroup>
+    </select>
+    <span class="gx-sem">${x.how==='same'?'이미 입력됨':x.on?sem(x):''}</span><span class="gx-grade">${x.linked&&x.how==='diff'?chip(x.c.grade)+'<i>→</i>':''}${chip(x.r.grade)}</span></div>`;
+  const sec=(t,list,fn)=>list.length?`<div class="gx-sec"><div class="blk-t">${t} <span class="gx-n">${list.length}</span></div>${list.map(fn).join('')}</div>`:'';
+  const terms=[...new Set(on.filter(x=>!(x.c&&(x.c.status==='수강완료'||x.c.status==='수강중')&&x.c.takeSem)).map(x=>x.r).sort(gxCmp).map(gxTermKey))];
+  setHTML('gxBody',
+    (terms.length?`<div class="gx-sec"><div class="blk-t">이수학기 확인</div><div class="gx-terms">${terms.map(k=>`<label><span>${gxTermLabel(k)}</span><select class="${gxTermSem[k]?'':'gx-need'}" onchange="gxSetTerm('${k}',this.value)">${gxTermOptions(k)}</select></label>`).join('')}</div></div>`:'')
+    +sec('새로 입력되는 성적',fill,row)+sec('기존과 다른 성적',diff,row)+sec('목록에 없는 과목',none,noneRow)
+    +(same.length?`<details class="gx-sec"><summary class="blk-t">이미 입력된 과목 <span class="gx-n">${same.length}</span></summary><div class="gx-same">${same.map(x=>`${ttEsc(x.r.name)} ${x.r.grade}`).join(' · ')}</div></details>`:'')
+    +(skip.length?`<div class="gx-sec"><div class="blk-t">제외되는 과목 <span class="gx-n">${skip.length}</span></div><div class="gx-same">${skip.map(x=>`${ttEsc(x.r.name)} ${ttEsc(x.r.rawGrade)} (${{older:'더 최근 성적 사용',nograde:'등급 없음',forfeit:'학점포기한 과목'}[x.how]})`).join(' · ')}</div></div>`:''));
+  $id('gxFoot').style.display='';
+  setHTML('gxFoot',`<span>${on.length?`${on.length}과목`:'바뀌는 과목이 없습니다'}</span><button class="btn" onclick="gxRows=null;renderGx()">다른 파일</button><button class="btn btn-p" onclick="gxApply()"${on.length?'':' disabled'}>반영하기</button>`);
+  $id('gxModal').scrollTop=top;
+}
+
+function gxApply(){
+  const list=gxPlan().filter(x=>x.on); if(!list.length) return;
+  const seen=new Set(), undo=[]; let n=0;
+  list.forEach(x=>{
+    let c=x.c; const s=gxSemOf(x);
+    if(c){
+      if(seen.has(c.id)) return; // 두 과목을 같은 곳에 이어 붙였으면 앞의 것만
+      undo.push({id:c.id,before:JSON.parse(JSON.stringify(c))});
+    } else {
+      c=mkC({name:x.r.name,credits:x.r.credits,category:gxCategory(x.r),semester:'',prereq:''},n);
+      c.id+=Math.random().toString(36).slice(2);
+      C.push(c); undo.push({id:c.id,before:null});
+    }
+    seen.add(c.id); n++;
+    c.status='수강완료'; c.grade=x.r.grade; c.expGrade='-'; c.takeSem=s; c.planSem='';
+  });
+  closeGradeXlsx();
+  sv();updStats();render();
+  lastDeleted=null; gxUndo=undo;
+  setText('undoMsg',`성적 ${n}과목 입력됨`);
+  $id('undoToast').classList.add('show');
+  clearTimeout(undoTimer); undoTimer=setTimeout(hideUndoToast,30000);
+}
+function gxUndoApply(){
+  const u=gxUndo; hideUndoToast(); if(!u) return;
+  u.forEach(({id,before})=>{
+    const i=C.findIndex(c=>c.id===id); if(i<0) return;
+    if(before) C[i]=before; else C.splice(i,1);
+  });
+  sv();updStats();render();
 }
 
 // ── 관리자: 시간표 자료 올리기 ──
