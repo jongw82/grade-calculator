@@ -967,9 +967,10 @@ tbody td.req-td{box-shadow:inset 2px 0 0 #fbb4b4}
   .course-tbl .gcell{flex-wrap:nowrap}
   .tt-hour-label{padding-top:3px}
 }
-@media(min-width:901px){.avg-sec{padding-left:max(28px,calc((100% - 1400px) / 2));padding-right:max(28px,calc((100% - 1400px) / 2))}}
 @media(min-width:769px) and (max-width:1000px){.course-tbl tbody td,.course-tbl thead th{padding-left:3px;padding-right:3px}.cat-select{width:82px;padding:0}.status-select{width:64px;padding:0}.prereq-wrap{min-width:80px}.course-tbl tr>:nth-child(2){padding-left:8px}}
-@media(min-width:769px) and (max-width:900px){.avg-sec,.catgpa-sec{padding-left:16px!important;padding-right:16px!important}}
+/* 구역을 나누는 선은 내용 폭에서 끝난다 (머리줄 아래 선만 화면 끝까지) → 좌우 여백을 padding 대신 margin으로 */
+@media(min-width:769px){.sbar,.avg-sec,.catgpa-sec,.csec{margin-left:16px;margin-right:16px;padding-left:0;padding-right:0}}
+@media(min-width:901px){.sbar,.avg-sec,.catgpa-sec,.csec{margin-left:max(28px,calc((100% - 1400px) / 2));margin-right:max(28px,calc((100% - 1400px) / 2))}}
 @media(min-width:1100px){.tt-body{gap:28px}.tt-finder{top:62px}}
 
 /* 휴대폰 */
