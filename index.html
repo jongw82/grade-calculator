@@ -1225,7 +1225,7 @@ tbody td.req-td{box-shadow:inset 2px 0 0 #fbb4b4}
 <div class="menu" id="rowMenu" style="display:none" onclick="closeMenus()"></div>
 
 <!-- 강의 후기 모달 -->
-<div class="rv-overlay" id="rvOverlay" onclick="closeReviewOut(event)">
+<div class="rv-overlay" id="rvOverlay">
   <div class="rv-modal">
     <div class="rv-hdr">
       <div class="rv-title"><span id="rvCourseName">—</span> 후기</div>
@@ -1249,7 +1249,7 @@ tbody td.req-td{box-shadow:inset 2px 0 0 #fbb4b4}
 </div>
 
 <!-- 계정 설정 모달 (비밀번호 변경 / 회원탈퇴) -->
-<div class="overlay" id="accountOv" onclick="closeAccountOut(event)">
+<div class="overlay" id="accountOv">
   <div class="modal" style="width:420px">
     <div class="mhdr">
       <div class="mtitle">계정 설정</div>
@@ -1285,7 +1285,7 @@ tbody td.req-td{box-shadow:inset 2px 0 0 #fbb4b4}
 
 <!-- 관리자 모드 패널 -->
 
-<div class="overlay" id="adminOv" onclick="closeAdminOut(event)">
+<div class="overlay" id="adminOv">
   <div class="modal" style="width:640px">
     <div class="mhdr">
       <div class="mtitle">관리자 모드 — 교과과정 관리</div>
@@ -1357,7 +1357,7 @@ tbody td.req-td{box-shadow:inset 2px 0 0 #fbb4b4}
 </div>
 
 <!-- 과목 추가 모달 (새 과목만; 기존 과목은 인라인 수정) -->
-<div class="overlay" id="addOv" onclick="closeAdd(event)">
+<div class="overlay" id="addOv">
  <div class="modal">
   <div class="mhdr"><div class="mtitle">과목 추가</div><button class="mclose" onclick="closeAddDirect()">×</button></div>
   <div class="fgrid">
@@ -1417,7 +1417,7 @@ tbody td.req-td{box-shadow:inset 2px 0 0 #fbb4b4}
 
 <!-- 시간표 모달 -->
 
-<div class="tt-overlay" id="ttOverlay" onclick="closeTimetableOut(event)">
+<div class="tt-overlay" id="ttOverlay">
   <div class="tt-modal">
     <div class="tt-hdr">
       <div class="tt-title">수강예정 시간표</div>
@@ -1500,6 +1500,11 @@ const SEMS=['1-1','1-2','2-1','2-2','3-1','3-2','4-1','4-2'];
 // 안전한 DOM 접근 헬퍼 — 요소가 없어도 절대 에러를 던지지 않음
 function $id(id){ return document.getElementById(id); }
 function setText(id, text){ const el=$id(id); if(el) el.textContent = text; }
+// 창 바깥 클릭 판정. 창 안에서 글자를 끌다 밖에서 놓은 것은 바깥 클릭으로 치지 않는다.
+// (시간표·관리자·과목 추가·후기·계정처럼 입력하는 창은 실수로 꺼지지 않게 바깥 클릭으로 닫지 않음)
+let pressEl=null;
+document.addEventListener('mousedown',e=>{ pressEl=e.target; },true);
+function isOutsideClick(e,id){ const ov=$id(id); return e.target===ov && pressEl===ov; }
 function setHTML(id, html){ const el=$id(id); if(el) el.innerHTML = html; }
 
 const gKey=g=>(g||'-').replace('+','p').replace('-','');
@@ -2014,7 +2019,6 @@ function openAccount(){
   document.getElementById('accountOv').classList.add('open');
 }
 function closeAccount(){ document.getElementById('accountOv').classList.remove('open'); }
-function closeAccountOut(e){ if(e.target===document.getElementById('accountOv')) closeAccount(); }
 
 function showPwMsg(msg, isErr=true){
   const el=document.getElementById('pwMsg');
@@ -3174,7 +3178,7 @@ function savePrevG(){
   const c=C.find(x=>x.id===prevGId);if(c){c.prevGrade=prevGVal;sv();render();}
   document.getElementById('prevGOv').classList.remove('open');
 }
-function closePrevG(e){if(e.target===document.getElementById('prevGOv'))closePrevGDirect();}
+function closePrevG(e){if(isOutsideClick(e,'prevGOv'))closePrevGDirect();}
 function closePrevGDirect(){document.getElementById('prevGOv').classList.remove('open');}
 
 // ── ADD MODAL ──
@@ -3217,7 +3221,6 @@ function buildSP(id,cur,cb){
   const el=document.getElementById(id);if(!el)return;
   el.innerHTML=SEMS.map(s=>`<button class="spb${cur===s?' on':''}" onclick="(${cb})('${s}')">${s}</button>`).join('');
 }
-function closeAdd(e){if(e.target===document.getElementById('addOv'))closeAddDirect();}
 function closeAddDirect(){document.getElementById('addOv').classList.remove('open');}
 function saveAdd(){
   const n=document.getElementById('aN').value.trim();if(!n){alert('강의명을 입력해 주십시오.');return;}
@@ -3405,7 +3408,6 @@ function openAdmin(){
   ttUploads=[]; ttDelArm=''; loadAdminTtList();
 }
 function closeAdmin(){ document.getElementById('adminOv').classList.remove('open'); }
-function closeAdminOut(e){ if(e.target===document.getElementById('adminOv')) closeAdmin(); }
 
 // ── 강의 후기 ──
 let rvCurrentCourse = null;
@@ -3425,7 +3427,6 @@ async function openReview(courseName){
   }
 }
 function closeReview(){ document.getElementById('rvOverlay').classList.remove('open'); rvCurrentCourse=null; }
-function closeReviewOut(e){ if(e.target===document.getElementById('rvOverlay')) closeReview(); }
 
 async function loadReviews(){
   const name = rvCurrentCourse;
@@ -3514,7 +3515,7 @@ async function openHelp(){
   document.getElementById('helpContent').textContent = content;
 }
 function closeHelp(){ document.getElementById('helpOv').classList.remove('open'); }
-function closeHelpOut(e){ if(e.target===document.getElementById('helpOv')) closeHelp(); }
+function closeHelpOut(e){ if(isOutsideClick(e,'helpOv')) closeHelp(); }
 
 // 회원가입 완료 직후 자동으로 한 번 띄우기
 async function showHelpOnFirstJoin(){
@@ -4067,7 +4068,7 @@ function openAbeek(){
   document.getElementById('abOverlay').classList.add('open');
 }
 function closeAbeek(){ document.getElementById('abOverlay').classList.remove('open'); }
-function closeAbeekOut(e){ if(e.target===document.getElementById('abOverlay')) closeAbeek(); }
+function closeAbeekOut(e){ if(isOutsideClick(e,'abOverlay')) closeAbeek(); }
 
 // ── 시간표 ──
 const TT_DAYS=['월','화','수','목','금'];
@@ -4085,7 +4086,6 @@ function openTimetable(){
   initTtFinder();
 }
 function closeTimetable(){ document.getElementById('ttOverlay').classList.remove('open'); ttEditingId=null; }
-function closeTimetableOut(e){ if(e.target===document.getElementById('ttOverlay')) closeTimetable(); }
 
 // 수강예정이 하나도 없을 때 기본으로 보여줄 학기: 마지막으로 들은 학기의 다음 학기
 function ttNextSem(){
