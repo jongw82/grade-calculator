@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>/* 아이폰이 입력칸을 누를 때 화면을 확대하지 않도록 (손가락 확대는 그대로 가능) */if(/iPhone|iPod/.test(navigator.userAgent))document.querySelector('meta[name=viewport]').content+=',maximum-scale=1'</script>
 <title>세종대 건축공학과 학점 계산기</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
@@ -612,30 +613,95 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
 .sem-sum-stats small:empty{display:none}
 
 .row-info{display:none}
+@media(min-width:769px){.mo{display:none!important}}
+.sum-detail{display:contents}
 /* ── 휴대폰: 옆으로 밀지 않고 보기 ── */
 @media(max-width:768px){
   .twrap{overflow-x:visible}
-  .sbox,.finp,.login-input,.target-input{font-size:16px} /* 아이폰이 입력할 때 화면을 확대하지 않도록 */
-  .ctrl-line .btn{padding-left:11px;padding-right:11px}
-  .sem-tabs{width:100%}
-  .sem-tabs .ftab{font-size:12px;padding:6px 9px}
-  #catGPA span{font-size:10px;letter-spacing:-.3px}
-  #catGPA b{font-size:18px}
-  .sem-sum{flex-direction:column;align-items:stretch;padding:12px 14px}
+  .pc{display:none}
+
+  /* 맨 위 한 줄 */
+  .header{flex-wrap:nowrap;min-height:46px;padding:6px 12px}
+  .hL{gap:8px}
+  .h-title{font-size:14px;white-space:nowrap}
+  .logo{width:26px;height:26px}
+  .uchip{width:auto;flex-wrap:nowrap}
+  .utext,.help-btn{display:none}
+  .timetable-btn{font-size:11px;padding:5px 9px}
+
+  /* 학점 요약 한 줄 */
+  .sbar{grid-template-columns:auto auto auto auto;justify-content:space-between;align-items:center;gap:6px;padding:9px 14px}
+  .scard,.scard:hover{padding:0;border:none;background:none;box-shadow:none;border-radius:0}
+  .avg-card{display:none}
+  .slabel{font-size:10px;margin-bottom:1px;line-height:1.3}
+  .sval{font-size:18px;line-height:1.25;letter-spacing:-.6px}
+  .sval-of{display:inline;font-size:11px;margin-left:3px}
+  .ssub{display:none;font-size:10px;margin-top:1px}
+  .m-open .ssub,.ssub:has(.proj-badge),.target-card:has(.target-input) .ssub{display:block}
+  .target-input{width:72px;font-size:14px;letter-spacing:0;padding:0 5px}
+  .m-open .sbar{align-items:start}
+  .more-btn{padding:8px 0 8px 6px;border:none;background:none;color:var(--muted);font:600 11px var(--font);white-space:nowrap;cursor:pointer}
+  .more-arrow{display:inline-block;transition:transform .15s}
+  .m-open .more-arrow{transform:rotate(180deg)}
+
+  /* 자세히: 영역별 이수 + 평균을 얇은 줄로 */
+  .sum-detail{display:none}
+  .m-open .sum-detail{display:flex;flex-direction:column}
+  .csec{order:-1;display:flex;flex-direction:column;gap:8px;padding:6px 14px 10px;border-bottom:none}
+  .csec-title{order:2;margin:0}
+  .ytag{display:none}
+  .ccards{display:block}
+  .ccard,.ccard.done{display:flex;align-items:center;gap:8px;padding:5px 0;border:none;border-bottom:1px solid var(--border);border-radius:0;background:none}
+  .cc-lbl{width:86px;flex:none;margin:0;font-size:11px;letter-spacing:-.3px;color:var(--text2)}
+  .cc-bar{order:1;flex:1;height:4px}
+  .cc-n{order:2;width:76px;flex:none;justify-content:flex-end;margin:0;gap:0;font-size:11px;white-space:nowrap}
+  .cc-e{font-size:12px;letter-spacing:0}
+  .cc-n>span[style]{font-size:10px!important}
+  .cc-need,.cc-sep{font-size:11px}
+  .cc-st{display:none}
+  .cc-avg{order:3;width:30px;flex:none;text-align:right;font-size:12px;font-weight:700}
+  .catgpa-sec{padding:6px 14px!important}
+
+  /* 학기 드롭다운·검색·필터·추가 한 줄 */
+  .ctrl{padding:8px 12px}
+  .ctrl-line{position:relative;gap:5px}
+  .ctrl-line .btn{height:30px;padding:0 10px;font-size:12px;display:inline-flex;align-items:center}
+  .ctrl-line .btn:not(.btn-p):not(.on){color:var(--text2)}
+  #semBtn{order:1;margin-right:auto;border:1px solid var(--border2);background:var(--surface)}
+  #semBtn.on{border-color:var(--accent);color:var(--accent);background:var(--accent-light)}
+  #searchBtn{order:2}
+  .filter-btn{order:3}
+  .ctrl-line .btn-p{order:4}
+  .sbox{display:none;order:5;flex:1 0 100%}
+  .sbox.open{display:block}
+  .course-count{display:none;order:6;flex-basis:100%}
+  .m-open .course-count{display:block}
+  .sem-tabs{display:none}
+  .sem-tabs.open{display:grid;grid-template-columns:1fr 1fr;gap:4px;position:absolute;top:34px;left:0;width:210px;padding:7px;background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:90}
+  .sem-tabs .ftab{font-size:12px;padding:7px 6px;border-radius:7px;text-align:center}
+  .sem-tabs .ftab:first-child{grid-column:1/-1}
+  .sem-sum{flex-direction:column;align-items:stretch;gap:4px;margin-top:8px;padding:8px 12px}
+  .sem-sum-title{font-size:12px}
+  .sem-sum-stats span,.sem-sum-stats small{font-size:10px}
+  .sem-sum-stats b{font-size:16px}
   .sem-sum-stats{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:6px}
   .sem-sum-stats div{display:block}
   .sem-sum-stats span,.sem-sum-stats b,.sem-sum-stats small{display:block}
 
   /* 과목 하나 = 얇은 한 줄 (분류·선수강·비고는 ⋯ 메뉴에서) */
   .course-tbl,.course-tbl thead,.course-tbl tbody{display:block}
-  .course-tbl tr{display:flex;align-items:center;gap:5px;padding:0 8px}
+  .course-tbl tr{display:flex;align-items:center;gap:5px;padding:0 6px 0 9px}
   .course-tbl thead th,.course-tbl tbody td{display:block;flex:none;padding:0;border:none;border-radius:0;text-align:center}
   .course-tbl thead th{font-size:10px;padding:6px 0;letter-spacing:-.3px;white-space:nowrap}
-  .course-tbl tbody tr{min-height:34px;border-bottom:1px solid var(--border)}
+  .course-tbl tbody tr{min-height:33px;border-bottom:1px solid var(--border)}
   .course-tbl tbody td{font-size:12px}
-  .course-tbl tr>:nth-child(1){order:1;width:18px}
+  .course-tbl tr>:nth-child(1){display:none}
   .course-tbl tr>:nth-child(2){order:2;flex:1 1 0;min-width:0!important;text-align:left}
-  .course-tbl tbody td:nth-child(2){padding:4px 0;font-size:12.5px;line-height:1.25;letter-spacing:-.3px;overflow-wrap:anywhere}
+  .course-tbl tbody td:nth-child(2){display:flex;align-items:center;gap:3px;font-size:12px;letter-spacing:-.4px}
+  .course-tbl .cn{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .course-tbl .tag-out{display:none}
+  .course-tbl .row-tag,.course-tbl .tag-copy{flex:none;margin:0!important;font-size:0!important}
+  .course-tbl .row-tag::after,.course-tbl .tag-copy::after{content:'재';font-size:9px}
   .course-tbl tr>:nth-child(3){order:3;width:20px}
   .course-tbl tr>:nth-child(4),.course-tbl tr>:nth-child(5){order:4;width:36px}
   .course-tbl tr>:nth-child(7){order:5;width:32px}
@@ -646,7 +712,6 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
   .course-tbl tbody tr:has(td:nth-child(5):empty) td:nth-child(5){display:none}
   .course-tbl thead th:nth-child(5){font-size:0}
   .course-tbl thead th:nth-child(5)::after{content:'학기';font-size:10px}
-  .course-tbl input[type=checkbox]{width:15px;height:15px;margin:0;vertical-align:middle}
   .course-tbl tbody td.req-td{box-shadow:none}
   .course-tbl tbody tr:has(.req-td){box-shadow:inset 3px 0 0 #f87171}
   .course-tbl .gcell{flex-direction:column;flex-wrap:nowrap;gap:1px}
@@ -672,16 +737,15 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
   .tt-block .tt-block-time{font-size:8px;letter-spacing:-.5px;word-break:normal}
   .tt-block.conflict .tt-block-time{display:none}
   .tt-course-row{flex-wrap:wrap}
-  .tt-title{font-size:16px;white-space:nowrap}
+  .tt-title{font-size:15px;white-space:nowrap}
   .tt-hdr .yr-wrap{width:auto}
   .tt-hdr .yr-wrap label{display:none}
   .tt-apply{padding:8px 10px}
   .tt-apply-row{flex-wrap:nowrap;gap:6px}
   .tt-apply-msg{min-width:0;font-size:11px}
   .tt-apply .btn{padding:8px 10px;font-size:12px;white-space:nowrap}
-  .menu button{padding:11px 13px;font-size:14px}
+  .menu button{padding:10px 12px;font-size:13px}
 }
-@media(max-width:389px){.umeta{display:none!important}}
 
 /* ── LOGIN SCREEN ── */
 .login-screen{position:fixed;inset:0;background:var(--bg);z-index:500;display:flex;align-items:center;justify-content:center}
@@ -734,11 +798,11 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
 <header class="header">
   <div class="hL">
     <div class="logo"><img src="favicon.svg" alt="세종대학교" style="width:70%;height:70%;object-fit:contain"></div>
-    <div><div class="h-title">세종대 건축공학과 학점 계산기</div><div class="h-sub">Sejong University · Architectural Engineering</div></div>
+    <div><div class="h-title"><span class="pc">세종대 건축공학과 </span>학점 계산기</div><div class="h-sub">Sejong University · Architectural Engineering</div></div>
   </div>
   <div class="uchip">
-    <button class="icon-btn timetable-btn abeek-btn" onclick="openAbeek()" title="공학인증(ABEEK) 요건 충족 여부 확인">🎓 공학인증</button>
-    <button class="icon-btn timetable-btn" onclick="openTimetable()" title="수강예정 과목 시간표 보기">🗓️ 시간표</button>
+    <button class="icon-btn timetable-btn abeek-btn" onclick="openAbeek()" title="공학인증(ABEEK) 요건 충족 여부 확인"><span class="pc">🎓 </span>공학인증</button>
+    <button class="icon-btn timetable-btn" onclick="openTimetable()" title="수강예정 과목 시간표 보기"><span class="pc">🗓️ </span>시간표</button>
     <button class="icon-btn timetable-btn help-btn" onclick="openHelp()" title="도움말 보기">❓ 도움말</button>
     <div class="acct">
       <button class="acct-btn" id="acctBtn" onclick="toggleAcctMenu()" aria-haspopup="menu" aria-expanded="false" aria-label="내 메뉴">
@@ -748,6 +812,7 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
       <div class="menu" id="acctMenu" style="display:none" onclick="closeMenus()">
         <button onclick="openOnboard(true)">이름·학번 수정</button>
         <button onclick="openAccount()">계정 설정</button>
+        <button class="mo" onclick="openHelp()">도움말</button>
         <hr>
         <button onclick="exportData()">내보내기</button>
         <button onclick="document.getElementById('importFile').click()">불러오기</button>
@@ -764,8 +829,10 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
   <div class="scard"><div class="slabel">취득 학점</div><div class="sval"><span class="earn" id="sEarn">0</span><span class="sval-of" id="sEarnOf"></span></div><div class="ssub" id="sEarnSub"></div></div>
   <div class="scard target-card" onclick="startTargetEdit()" title="클릭해서 목표 학점 설정"><div class="slabel">목표 학점 ✏️</div><div class="sval target" id="sTarget">—</div><div class="ssub" id="sTargetSub">클릭해서 설정</div></div>
   <div class="scard avg-card"><div class="slabel">분류별 평균 학점<span id="catGPATag"></span></div><div id="catGPA"></div></div>
+  <button class="mo more-btn" id="moreBtn" aria-expanded="false" aria-controls="sumDetail" onclick="toggleMore()">자세히 <span class="more-arrow">▾</span></button>
 </div>
 
+<div class="sum-detail" id="sumDetail">
 <!-- 학기별 성적 추이 -->
 <div class="catgpa-sec" style="padding-top:12px;padding-bottom:12px;background:var(--surface);border-bottom:1px solid var(--border)">
   <div class="trend-head">
@@ -781,7 +848,7 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
 <div class="csec">
   <div class="csec-title">
     <span style="display:flex;align-items:center;gap:8px">
-      영역별 이수 현황
+      <span class="pc">영역별 이수 현황</span>
       <button class="proj-toggle" id="projToggle" onclick="toggleProjected()" title="성적을 입력한 수강예정/수강중 과목만 평균학점·취득학점에 반영해요">
         <span class="proj-dot"></span>예상성적 반영
       </button>
@@ -793,10 +860,13 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
   </div>
   <div class="ccards" id="ccards"></div>
 </div>
+</div>
 
 <div class="ctrl">
   <div class="ctrl-line">
-  <button class="btn btn-p" onclick="openAdd()">+ 과목 추가</button>
+  <button class="btn btn-p" onclick="openAdd()">+ <span class="pc">과목 </span>추가</button>
+  <button class="btn mo" id="semBtn" aria-expanded="false" aria-controls="semTabs" onclick="toggleSemMenu()">전체 학기</button>
+  <button class="btn mo" id="searchBtn" aria-expanded="false" aria-label="과목명 검색" onclick="toggleSearch()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/></svg></button>
   <input class="sbox" id="searchBox" type="search" name="course-search" autocomplete="off" placeholder="과목명 검색…" oninput="render()">
   <button class="btn filter-btn" id="filterBtn" aria-expanded="false" aria-controls="filterPanel" onclick="toggleFilter()">필터</button>
   <div class="ftabs sem-tabs" id="semTabs">
@@ -2020,6 +2090,7 @@ function updStats(){
   setHTML('catGPATag', showProjected?' <span class="proj-badge">예상</span>':'');
 
   const defs=[
+    {l:'전공 전체', mo:true, e:(cat['전필']||0)+(cat['전선']||0), p:(catPlan['전필']||0)+(catPlan['전선']||0), n:req.전필+req.전선, ci:'c0'}, // 휴대폰에서만 표시
     {l:'전공필수',  e:cat['전필']||0,  p:catPlan['전필']||0,  n:req.전필,   ci:'c0'},
     {l:'전공선택',  e:cat['전선']||0,  p:catPlan['전선']||0,  n:req.전선,   ci:'c1'},
     {l:'공통교양필수',e:cat['교필']||0,p:catPlan['교필']||0,  n:req.공통,   ci:'c2'},
@@ -2028,6 +2099,7 @@ function updStats(){
     {l:'교양선택',e:cat['기타']||0,p:catPlan['기타']||0,      n:etcMin,     ci:'c1'},
     ...(req.전기!=null?[{l:'전공기초',e:cat['전기']||0,p:catPlan['전기']||0,n:req.전기,ci:'c3'}]:[]),
   ];
+  const avgOf=Object.fromEntries(catDefs.map(d=>[d.label,d.gc>0?(d.gs/d.gc).toFixed(2):'—']));
   document.getElementById('ccards').innerHTML=defs.map(d=>{
     const pct    = d.n>0?Math.min(100,d.e/d.n*100):0;
     const pctPlan= d.n>0?Math.min(100,(d.e+d.p)/d.n*100):0;
@@ -2035,9 +2107,9 @@ function updStats(){
     const hasplan= d.p>0 && !ok;
     // 숫자 표시: 취득(+예정) / 필요
     const numHtml= hasplan
-      ? `<span class="cc-e">${d.e}</span><span style="font-size:13px;font-weight:700;color:var(--purple);opacity:.6">&thinsp;(+${d.p}예정)</span><span class="cc-sep">/</span><span class="cc-need">${d.n}</span>`
+      ? `<span class="cc-e">${d.e}</span><span style="font-size:13px;font-weight:700;color:var(--purple);opacity:.6">&thinsp;(+${d.p}<span class="pc">예정</span>)</span><span class="cc-sep">/</span><span class="cc-need">${d.n}</span>`
       : `<span class="cc-e">${d.e}</span><span class="cc-sep">/</span><span class="cc-need">${d.n}</span>`;
-    return`<div class="ccard${ok?' done':''}">
+    return`<div class="ccard${ok?' done':''}${d.mo?' mo':''}">
       <div class="cc-lbl">${d.l}</div>
       <div class="cc-n">${numHtml}</div>
       <div class="cc-bar" style="position:relative">
@@ -2050,6 +2122,7 @@ function updStats(){
           ? `${d.n-d.e}학점 남음`
           : `${d.n-d.e}학점 남음`
       }</div>
+      <div class="mo cc-avg">${avgOf[d.l]||'—'}</div>
     </div>`;
   }).join('');
   updSemTabCounts();
@@ -2099,9 +2172,25 @@ function updFilters(){
   $id('filterOn').style.display=on.length&&$id('filterPanel').style.display==='none'?'':'none'; // 펼쳤을 때는 아래에서 보이므로 숨김
   setHTML('filterOn',on.map(([t,fn])=>`<button class="ftab on" onclick="${fn}" aria-label="${t} 필터 해제">${t} ✕</button>`).join(''));
 }
+// ── 휴대폰 전용: 요약 자세히 / 학기 드롭다운 / 검색창 ──
+function toggleMore(){
+  const open=document.body.classList.toggle('m-open');
+  $id('moreBtn').setAttribute('aria-expanded',open);
+  if(open&&trendOpen) renderTrend(); // 접힌 동안에는 그래프 폭을 잴 수 없으므로 펼칠 때 다시 그림
+}
+function toggleSemMenu(open){
+  const t=$id('semTabs'); open=t.classList.toggle('open',open);
+  $id('semBtn').setAttribute('aria-expanded',open);
+}
+function toggleSearch(){
+  const b=$id('searchBox'), open=b.classList.toggle('open');
+  $id('searchBtn').setAttribute('aria-expanded',open);
+  if(open) b.focus();
+  else if(b.value){ b.value=''; render(); } // 닫으면 검색도 해제 (안 보이는 검색어로 목록이 걸러지지 않게)
+}
 function setSemF(s,el){
   // '전체 학기'를 누르면 선택 해제, 학기 탭은 누를 때마다 선택/해제 (여러 개 동시 선택 가능)
-  if(s==='전체') semSel.clear();
+  if(s==='전체'){ semSel.clear(); toggleSemMenu(false); }
   else if(semSel.has(s)) semSel.delete(s);
   else semSel.add(s);
   document.getElementById('semTabs').querySelectorAll('.ftab').forEach(t=>{
@@ -2126,6 +2215,9 @@ function updSemTabCounts(){
     const base=btn.textContent.replace(/\s*\(\d+\)$/,'').trim();
     btn.textContent=cnt>0?`${base} (${cnt})`:base;
   });
+  const on=[...tabs].filter(t=>t.classList.contains('on')).map(t=>t.textContent);
+  if(on.length) setText('semBtn',(on.length>1?`${on[0].replace(/ \(\d+\)$/,'')} 외 ${on.length-1}`:on[0])+' ▾');
+  $id('semBtn')?.classList.toggle('on',semSel.size>0);
 }
 function sortBy(col){sCol===col?(sAsc=!sAsc):(sCol=col,sAsc=true);render();}
 
@@ -2426,7 +2518,7 @@ function render(){
 
     return`<tr class="${rowCls}">
       <td class="chk-col"><input type="checkbox" class="rchk" data-id="${c.id}" ${selectedIds.has(c.id)?'checked':''} onchange="toggleRowSelect('${c.id}',this.checked)"></td>
-      <td class="${isReqCat?'req-td':''}" title="${isReqCat?'필수 과목':''}" style="font-weight:600;min-width:120px;${isExcluded?'color:var(--muted)':''}">${c.name}${c.retake?'<span class="row-tag tag-retake">재수강</span>':''}${isExcluded?`<span style="font-size:9px;background:#fee2e2;color:var(--red);border-radius:4px;padding:1px 4px;margin-left:4px;font-weight:600;vertical-align:middle">계산제외</span>`:''}${c.retakePlanOf?'<span style="font-size:9px;background:#ede9fe;color:var(--purple);border-radius:4px;padding:1px 4px;margin-left:4px;font-weight:600;vertical-align:middle">재수강예정 사본</span>':c.retakePlan?'<span class="row-tag tag-plan">재수강예정</span>':''}</td>
+      <td class="${isReqCat?'req-td':''}" title="${isReqCat?'필수 과목':''}" style="font-weight:600;min-width:120px;${isExcluded?'color:var(--muted)':''}"><span class="cn">${c.name}</span>${c.retake?'<span class="row-tag tag-retake">재수강</span>':''}${isExcluded?`<span class="tag-out" style="font-size:9px;background:#fee2e2;color:var(--red);border-radius:4px;padding:1px 4px;margin-left:4px;font-weight:600;vertical-align:middle">계산제외</span>`:''}${c.retakePlanOf?'<span class="tag-copy" style="font-size:9px;background:#ede9fe;color:var(--purple);border-radius:4px;padding:1px 4px;margin-left:4px;font-weight:600;vertical-align:middle">재수강예정 사본</span>':c.retakePlan?'<span class="row-tag tag-plan">재수강예정</span>':''}</td>
       <td style="font-weight:700;text-align:center;${isExcluded?'color:var(--muted)':''}">${c.credits}</td>
       <td style="color:var(--muted);text-align:center;font-size:12px">${c.semester||''}</td>
       <td style="text-align:center">${semCell}</td>
@@ -2512,8 +2604,8 @@ function openRowMenu(id,anchor){
   if(!c||again) return;
   rowMenuId=id;
   const m=$id('rowMenu');
-  // 휴대폰에서는 줄에 안 보이는 분류·선수강·비고를 메뉴 위쪽에 표시
-  const tr=anchor.closest('tr'), info=tr?[5,8,9].map(i=>tr.cells[i].innerHTML.trim()).filter(Boolean).map(x=>`<div>${x}</div>`).join(''):'';
+  // 휴대폰에서는 줄에 안 보이는 전체 이름·분류·선수강·비고를 메뉴 위쪽에 표시
+  const tr=anchor.closest('tr'), info=tr?[1,5,8,9].map(i=>tr.cells[i].innerHTML.trim()).filter(Boolean).map(x=>`<div>${x}</div>`).join(''):'';
   m.innerHTML=(info?`<div class="row-info" onclick="event.stopPropagation()" onchange="closeMenus()">${info}</div>`:'')+rowMenuItems(c).map(([t,fn])=>`<button onclick="${fn}">${t}</button>`).join('')+`<hr><button class="danger" onclick="delC('${c.id}')">삭제</button>`;
   m.style.display='';
   const r=anchor.getBoundingClientRect(), up=r.bottom+m.offsetHeight+8>window.innerHeight;
@@ -4611,11 +4703,12 @@ document.addEventListener('click',e=>{
   const gp=document.getElementById('gradePopup');
   const sp=document.getElementById('semPopup');
   if(!e.target.closest('.menu,.row-more,.acct-btn')) closeMenus();
+  if(!e.target.closest('#semTabs,#semBtn')) toggleSemMenu(false);
   if(gp.style.display==='flex'&&!gp.contains(e.target)&&!e.target.closest('.gchip'))gp.style.display='none';
   if(sp.style.display==='block'&&!sp.contains(e.target)&&!e.target.closest('[onclick*="openSemPop"]'))sp.style.display='none';
 },{capture:true});
 
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenus();document.getElementById('gradePopup').style.display='none';document.getElementById('semPopup').style.display='none';closeAddDirect();closeTimetable();closeAbeek();closeAdmin();closeAccount();closeHelp();closeReview();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenus();toggleSemMenu(false);document.getElementById('gradePopup').style.display='none';document.getElementById('semPopup').style.display='none';closeAddDirect();closeTimetable();closeAbeek();closeAdmin();closeAccount();closeHelp();closeReview();}});
 
 // ── INIT ──
 (async()=>{
