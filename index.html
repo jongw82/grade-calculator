@@ -3924,6 +3924,10 @@ function ttDraftSaved(){
 
 function ttIsPicked(v,r){ return !!(v.ttSrc && v.ttSrc.term===ttTerm && v.ttSrc.key===ttRowKey(r)); }
 
+// B0 이상(또는 P)을 받은 과목은 재수강할 수 없음
+function canRetake(c){ return c.grade!=='P' && !(GMAP[c.grade]>=GMAP['B0']); }
+function ttBlockText(c){ return c.status==='수강중'?'수강중':'재수강 불가'; }
+
 // 과목 목록에 반영할 때 이 과목이 어떻게 들어가는지 판단
 function ttResolve(name,sem){
   const key=ttNameKey(name), ps=sem==='__NONE__'?'':sem;
@@ -3936,6 +3940,8 @@ function ttResolve(name,sem){
   const doing=same.find(c=>c.status==='수강중');
   if(doing) return {how:'blocked',c:doing};
   const done=same.filter(c=>c.status==='수강완료');
+  const passed=done.find(c=>!canRetake(c));
+  if(passed) return {how:'blocked',c:passed};
   if(done.length) return {how:'retake',c:done.find(c=>!c.retake)||done[done.length-1]};
   const todo=same.find(c=>c.status==='미수강');
   if(todo) return {how:'move',c:todo};
@@ -3944,8 +3950,8 @@ function ttResolve(name,sem){
 function ttPickPlan(r){
   const v=ttView().find(x=>ttNameKey(x.name)===ttNameKey(r.name));
   if(v) return ttIsPicked(v,r) ? {how:'picked',v,label:'✓ 넣음'} : {how:'change',v,label:v.ttSlots.length?'이 시간으로 변경':'시간 채우기'};
-  const how=ttResolve(r.name,ttSem).how;
-  return {how,v:null,label:how==='blocked'?'수강중':how==='retake'?'재수강으로 넣기':'넣기'};
+  const {how,c}=ttResolve(r.name,ttSem);
+  return {how,v:null,c,label:how==='blocked'?ttBlockText(c):how==='retake'?'재수강으로 넣기':'넣기'};
 }
 
 // 목록에 없던 과목의 분류. 타과 전공은 교양선택으로 넣고, 필요하면 표에서 직접 바꿀 수 있음
@@ -4009,7 +4015,7 @@ function ttChanges(sem=ttSem){
     const p=v.c?{how:'slots',c:v.c}:ttResolve(v.name,sem);
     const text=p.how==='slots'?'시간 변경'
       : p.how==='retake'?`재수강예정으로 추가 (${semName})`
-      : p.how==='blocked'?'지금 수강중이라 반영되지 않아요'
+      : p.how==='blocked'?(p.c.status==='수강중'?'지금 수강중이라 반영되지 않아요':`이미 ${p.c.grade}를 받아 재수강할 수 없어서 반영되지 않아요`)
       : p.how==='new'?`새 과목으로 추가 (${catLabel(ttCategory(v.a))}, ${v.credits}학점)`
       : `${p.c.status==='미수강'?'미수강':(p.c.planSem||'학기 미지정')+' 예정'} → ${semName} 예정`;
     list.push({type:p.how==='slots'?'edit':'add',a:v.a,name:v.name,how:p.how,c:p.c,text});
@@ -4125,7 +4131,7 @@ function renderTtMine(box){
         ${time?`<div class="tt-find-time">${ttEsc(time)}</div>`:''}
         <div class="tt-find-sub">${ttEsc(sub)}</div>
       </div><button class="tt-find-btn" onclick="ttImport(${i})">${how==='retake'?'재수강으로 가져오기':g===0?'다시 넣기':'가져오기'}</button></div>`;
-  }).join('')||'<div class="tt-empty">가져올 과목이 없어요.</div>';
+  }).join('')||'<div class="tt-empty">가져올 과목이 없어요.<br>수강중이거나 B0 이상 받은 과목은 가져올 수 없어요.</div>';
 }
 
 function ttFindFor(id){
@@ -4154,7 +4160,7 @@ function renderTtFinder(){
   document.getElementById('ttTabData').classList.toggle('on',!mine);
   document.getElementById('ttTabMine').classList.toggle('on',mine);
   document.getElementById('ttTermRow').style.display=mine?'none':'';
-  document.getElementById('ttSearch').placeholder=mine?'내 과목 검색 (들은 과목은 검색하면 나와요)':'과목명, 교수명으로 검색';
+  document.getElementById('ttSearch').placeholder=mine?'내 과목 검색 (재수강할 과목은 검색하면 나와요)':'과목명, 교수명으로 검색';
   setText('ttFinderNote',mine?'이 시간표에 없는 내 과목이에요. 가져와도 반영하기 전에는 과목 목록이 바뀌지 않아요.':'지난 학기 자료로 짜는 예상 시간표예요. 실제 개설 여부와 시간은 달라질 수 있어요.');
   const rows=ttTermCache[ttTerm];
   ttShown=[];
@@ -4184,7 +4190,7 @@ function renderTtFinder(){
         <div class="tt-find-sub">${ttEsc([r.prof,r.room,r.dept,r.cat,r.grade?r.grade+'학년':'',r.type].filter(Boolean).join(' · '))}</div>
         ${r.note?`<div class="tt-find-sub">${ttEsc(r.note)}</div>`:''}
       </div>
-      <button class="tt-find-btn" onclick="ttClick(${i})"${p.how==='blocked'?' disabled':''}${p.how==='picked'?' title="누르면 시간표에서 빼요"':''}>${ttEsc(p.label)}</button>
+      <button class="tt-find-btn" onclick="ttClick(${i})"${p.how==='blocked'?` disabled title="${p.c.status==='수강중'?'지금 수강중인 과목이에요':`이미 ${ttEsc(p.c.grade)}를 받아 재수강할 수 없어요`}"`:''}${p.how==='picked'?' title="누르면 시간표에서 빼요"':''}>${ttEsc(p.label)}</button>
     </div>`;
   }).join(''):'<div class="tt-empty">찾는 과목이 없어요.<br>다른 학기 자료에서 찾아보세요.</div>');
 }
