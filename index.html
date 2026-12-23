@@ -837,6 +837,11 @@ tbody td.req-td{box-shadow:inset 2px 0 0 #fbb4b4}
 /* 창 */
 .overlay,.ab-overlay,.tt-overlay,.rv-overlay{background:rgba(30,34,53,.42);backdrop-filter:none}
 #retakeSemBg{backdrop-filter:none!important}
+/* 안의 내용이 늘거나 줄어도 창이 위아래로 움직이지 않게 위쪽을 고정한다 */
+.tt-overlay,#adminOv{align-items:flex-start;padding-top:4vh}
+.rv-overlay,#helpOv{align-items:flex-start;padding-top:10vh}
+.tt-modal,.modal,.ab-modal,.rv-modal,.tt-results,#adminCourseList{overscroll-behavior:contain}
+.tt-modal,#adminOv .modal{overflow-anchor:none}
 .modal,.ab-modal,.tt-modal,.rv-modal{border:none;border-radius:4px;padding-top:0;box-shadow:0 10px 36px rgba(30,34,53,.18)}
 .mhdr,.ab-hdr,.tt-hdr,.rv-hdr{position:sticky;top:0;z-index:6;gap:10px;margin-bottom:14px;padding:18px 0 12px;background:#fff;border-bottom:1px solid var(--border2)}
 .mtitle,.ab-title,.tt-title,.rv-title{font-size:17px;font-weight:800;letter-spacing:-.3px}
@@ -1293,17 +1298,17 @@ tbody td.req-td{box-shadow:inset 2px 0 0 #fbb4b4}
     <div style="margin-bottom:14px">
       <label style="font-size:11px;color:var(--muted);font-weight:600;display:block;margin-bottom:6px">대상 학번 (체크한 학번끼리 겹치는 과목만 아래 목록에 표시됩니다)</label>
       <div id="adminYearChecks" style="display:flex;gap:10px;flex-wrap:wrap">
-        <label style="display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer"><input type="checkbox" class="admin-yr-chk" value="2022" checked onchange="loadAdminCourseList()">2022학번</label>
-        <label style="display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer"><input type="checkbox" class="admin-yr-chk" value="2023" checked onchange="loadAdminCourseList()">2023학번</label>
-        <label style="display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer"><input type="checkbox" class="admin-yr-chk" value="2024" checked onchange="loadAdminCourseList()">2024학번</label>
-        <label style="display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer"><input type="checkbox" class="admin-yr-chk" value="2025" checked onchange="loadAdminCourseList()">2025학번</label>
-        <label style="display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer"><input type="checkbox" class="admin-yr-chk" value="2026" checked onchange="loadAdminCourseList()">2026학번</label>
+        <label style="display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer"><input type="checkbox" class="admin-yr-chk" value="2022" checked onchange="adminListTop=0;loadAdminCourseList()">2022학번</label>
+        <label style="display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer"><input type="checkbox" class="admin-yr-chk" value="2023" checked onchange="adminListTop=0;loadAdminCourseList()">2023학번</label>
+        <label style="display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer"><input type="checkbox" class="admin-yr-chk" value="2024" checked onchange="adminListTop=0;loadAdminCourseList()">2024학번</label>
+        <label style="display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer"><input type="checkbox" class="admin-yr-chk" value="2025" checked onchange="adminListTop=0;loadAdminCourseList()">2025학번</label>
+        <label style="display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer"><input type="checkbox" class="admin-yr-chk" value="2026" checked onchange="adminListTop=0;loadAdminCourseList()">2026학번</label>
       </div>
     </div>
 
     <div class="blk">
       <div class="blk-t">과목 수정 <span>(과목을 누르면 수정할 수 있습니다)</span></div>
-      <input class="finp" id="adminSearch" type="search" name="admin-course-search" autocomplete="off" placeholder="과목명 검색" oninput="adminEdit=null;renderAdminCourseList()">
+      <input class="finp" id="adminSearch" type="search" name="admin-course-search" autocomplete="off" placeholder="과목명 검색" oninput="adminEdit=null;adminListTop=0;renderAdminCourseList()">
       <div id="adminResultMsg" style="font-size:12px;margin-top:8px;padding:8px 10px;border-radius:4px;display:none"></div>
       <div id="adminCourseList"></div>
     </div>
@@ -3571,6 +3576,7 @@ let adminCourseCache = [];
 let adminNames = [];              // 체크한 학번 모두에 있는 과목명
 let adminEdit = null;             // 수정 중인 과목 {name, years:Set, draft:{바꾼 항목만}}
 let adminBusy = false;
+let adminListTop = 0;             // 과목을 열기 전 목록 위치 (닫으면 그 자리로)
 
 async function loadAdminCourseList(){
   const years = getCheckedYears();
@@ -3607,10 +3613,12 @@ function renderAdminCourseList(){
   const part=q&&!adminEdit?[...new Set(adminCourseCache.map(r=>r.name))].filter(n=>!adminNames.includes(n)&&key(n).includes(q))
     .map(n=>`<div class="adm-part"><b>${ttEsc(n)}</b> ${years.filter(y=>adminRowOf(n,y)).join(', ')}학번에만 있습니다</div>`).join(''):'';
   setHTML('adminCourseList',html+part||`<div class="adm-empty">${q?'찾는 과목이 없습니다.':'체크한 학번에 공통으로 있는 과목이 없습니다.'}</div>`);
+  if(!adminEdit) $id('adminCourseList').scrollTop=adminListTop;
 }
 
 function adminOpenEdit(i){
   const name=adminNames[i];
+  if(!adminEdit) adminListTop=$id('adminCourseList').scrollTop;
   adminEdit = adminEdit&&adminEdit.name===name ? null : {name,years:new Set(getCheckedYears()),draft:{}};
   $id('adminResultMsg').style.display='none';
   renderAdminCourseList();
@@ -4712,7 +4720,7 @@ function ttFindFor(id){
   const inp=document.getElementById('ttSearch');
   ttMode='data'; ttToggled.clear(); inp.value=c.name; ttMsg='';
   renderTtFinder();
-  document.getElementById('ttFinder').scrollIntoView({block:'nearest',behavior:'smooth'});
+  if(innerWidth<1100) document.getElementById('ttFinder').scrollIntoView({block:'nearest',behavior:'smooth'}); // 넓은 화면에서는 이미 옆에 보임
 }
 
 function ttOverlapNames(slots,exceptId){
