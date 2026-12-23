@@ -88,6 +88,30 @@ body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:1
 .tt-overlay.open{opacity:1;pointer-events:all}
 .tt-modal{background:var(--surface);border-radius:18px;padding:24px;width:min(960px,95vw);max-height:92vh;overflow-y:auto;box-shadow:0 12px 40px rgba(0,0,0,.2);transform:translateY(8px);transition:transform .2s}
 .tt-overlay.open .tt-modal{transform:translateY(0)}
+/* 시간표 과목 찾기 */
+.tt-body{display:flex;flex-direction:column;gap:16px}
+.tt-main{min-width:0;order:2}
+.tt-finder{order:1;border:1px solid var(--border);border-radius:12px;padding:12px;min-width:0;display:flex;flex-direction:column;gap:8px}
+.tt-finder-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:700}
+.tt-finder-top select{padding:5px 8px;border:1px solid var(--border);border-radius:8px;font-family:var(--font);font-size:12px;background:var(--surface);color:var(--text)}
+.tt-finder-note{font-size:11px;color:var(--muted);line-height:1.5}
+.tt-find-msg{display:none;font-size:12px;line-height:1.5;color:var(--accent);background:var(--accent-light);border-radius:8px;padding:7px 10px}
+.tt-results{overflow-y:auto;max-height:260px;display:flex;flex-direction:column;gap:6px}
+.tt-find-count{font-size:11px;color:var(--muted);font-weight:600}
+.tt-find-row{display:flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:10px;padding:8px 10px;background:var(--bg)}
+.tt-find-row.picked{border-color:var(--accent);background:var(--accent-light)}
+.tt-find-info{flex:1;min-width:0;overflow-wrap:anywhere}
+.tt-find-name{font-size:13px;font-weight:700}
+.tt-find-name span{font-size:11px;font-weight:500;color:var(--text2)}
+.tt-find-time{font-size:12px;color:var(--text2)}
+.tt-find-time b{color:var(--red);font-weight:600}
+.tt-find-sub{font-size:11px;color:var(--muted)}
+.tt-find-btn{flex-shrink:0;max-width:96px;background:var(--accent);color:#fff;border:1px solid var(--accent);border-radius:8px;padding:6px 10px;font-size:11px;font-weight:700;font-family:var(--font);cursor:pointer}
+.tt-find-row.picked .tt-find-btn{background:var(--surface);color:var(--accent)}
+.tt-find-btn:disabled{background:var(--surface2);border-color:var(--border);color:var(--muted);cursor:default}
+.tt-src{font-size:11px;color:var(--muted)}
+.adm-tt-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:12px}
+@media(min-width:1100px){.tt-modal{width:min(1320px,95vw)!important}.tt-body{display:grid;grid-template-columns:minmax(0,1fr) 400px;align-items:start}.tt-main{order:1}.tt-finder{order:2;position:sticky;top:0}.tt-results{max-height:calc(92vh - 260px)}}
 .tt-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
 .tt-title{font-size:17px;font-weight:800}
 .tt-close{background:none;border:none;color:var(--muted);cursor:pointer;font-size:22px;line-height:1}
@@ -836,6 +860,14 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
     <div id="adminResultMsg" style="font-size:12px;margin-top:10px;padding:8px 10px;border-radius:8px;display:none"></div>
 
     <div style="border-top:1px dashed var(--border);margin-top:18px;padding-top:16px">
+      <div style="font-size:12px;font-weight:700;margin-bottom:8px">🗓️ 시간표 자료 <span style="font-weight:400;color:var(--muted);font-size:11px">(강의시간표 엑셀을 올리면 모든 사용자가 시간표에서 골라 쓸 수 있어요. 여러 개를 한 번에 올려도 돼요)</span></div>
+      <div id="adminTtList" style="display:flex;flex-direction:column;gap:5px;margin-bottom:8px"></div>
+      <input id="adminTtFile" type="file" accept=".xlsx,.xls" multiple style="display:none" onchange="adminTtFiles(event)">
+      <button class="btn" style="width:100%;justify-content:center;border:1px dashed var(--border2);margin-bottom:8px" onclick="document.getElementById('adminTtFile').click()">+ 엑셀 파일 고르기</button>
+      <div id="adminTtPreview" style="display:flex;flex-direction:column;gap:5px"></div>
+    </div>
+
+    <div style="border-top:1px dashed var(--border);margin-top:18px;padding-top:16px">
       <div style="font-size:12px;font-weight:700;margin-bottom:8px">❓ 도움말 내용 편집 <span style="font-weight:400;color:var(--muted);font-size:11px">(회원가입 직후 자동으로 뜨고, 도움말 버튼으로도 언제든 볼 수 있어요)</span></div>
       <textarea id="adminHelpText" rows="6" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;font-size:13px;font-family:var(--font);resize:vertical" placeholder="자유롭게 작성해주세요..."></textarea>
       <button class="btn btn-p" style="margin-top:8px;width:100%;justify-content:center" onclick="adminSaveHelp()">도움말 저장</button>
@@ -924,11 +956,25 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
       </div>
     </div>
     <div id="ttSemCredits" style="font-size:12px;color:var(--text2);font-weight:600;margin-bottom:10px"></div>
-    <div class="tt-conflict-warn" id="ttConflictWarn"></div>
-    <div class="tt-grid-wrap">
-      <div class="tt-grid" id="ttGrid"></div>
+    <div class="tt-body">
+      <div class="tt-main">
+        <div class="tt-conflict-warn" id="ttConflictWarn"></div>
+        <div class="tt-grid-wrap">
+          <div class="tt-grid" id="ttGrid"></div>
+        </div>
+        <div class="tt-course-list" id="ttCourseList"></div>
+      </div>
+      <div class="tt-finder" id="ttFinder">
+        <div class="tt-finder-top">
+          <label for="ttTermSelect">참고할 시간표</label>
+          <select id="ttTermSelect" onchange="setTtTerm(this.value)"></select>
+        </div>
+        <input class="finp" id="ttSearch" type="search" name="tt-course-search" autocomplete="off" placeholder="과목명, 교수명으로 검색" oninput="ttMsg='';renderTtFinder()">
+        <div class="tt-finder-note">지난 학기 자료로 짜는 예상 시간표예요. 실제 개설 여부와 시간은 달라질 수 있어요.</div>
+        <div class="tt-find-msg" id="ttFindMsg"></div>
+        <div class="tt-results" id="ttResults"></div>
+      </div>
     </div>
-    <div class="tt-course-list" id="ttCourseList"></div>
   </div>
 </div>
 
@@ -1360,7 +1406,7 @@ function migrateCourses(){
   C = C.map(c => ({
     grade:'-', prevGrade:'-', expGrade:'-',
     status:'미수강', retake:false, retakePlan:false, retakePlanOf:null,
-    takeSem:'', planSem:'', dc:0, prereq:'', prereqRec:'', ttSlots:[], remark:'',
+    takeSem:'', planSem:'', dc:0, prereq:'', prereqRec:'', ttSlots:[], ttSrc:null, remark:'',
     ...c
   }));
 }
@@ -1385,7 +1431,7 @@ function ldLocal(){
   migrateCourses();
 }
 
-function mkC(p,i){return{id:(Date.now()+i).toString(),grade:'-',prevGrade:'-',expGrade:'-',status:'미수강',retake:false,retakePlan:false,retakePlanOf:null,takeSem:'',planSem:'',dc:p.dc||0,prereqRec:p.prereqRec||'',ttSlots:[],remark:p.remark||'',...p};}
+function mkC(p,i){return{id:(Date.now()+i).toString(),grade:'-',prevGrade:'-',expGrade:'-',status:'미수강',retake:false,retakePlan:false,retakePlanOf:null,takeSem:'',planSem:'',dc:p.dc||0,prereqRec:p.prereqRec||'',ttSlots:[],ttSrc:null,remark:p.remark||'',...p};}
 
 function toggleProjected(){
   showProjected=!showProjected;
@@ -2559,7 +2605,7 @@ function saveAdd(){
     semester:recSem,takeSem:takeSem,planSem:'',
     grade:'-',prevGrade:'-',expGrade:'-',
     status:'수강완료',   // 기본값: 수강완료
-    retake:false,retakePlan:false,retakePlanOf:null,ttSlots:[],remark:'',
+    retake:false,retakePlan:false,retakePlanOf:null,ttSlots:[],ttSrc:null,remark:'',
   };
   C.push(c);sv();updStats();render();closeAddDirect();
 }
@@ -2728,6 +2774,7 @@ function openAdmin(){
   loadAdminCourseList();
   loadAdminHelpText();
   loadAdminReviews();
+  ttUploads=[]; ttDelArm=''; loadAdminTtList();
 }
 function closeAdmin(){ document.getElementById('adminOv').classList.remove('open'); }
 function closeAdminOut(e){ if(e.target===document.getElementById('adminOv')) closeAdmin(); }
@@ -3032,7 +3079,7 @@ async function adminAddCourse(){
           name, credits, dc:0, semester, category, prereq, prereqRec:'', remark,
           grade:'-', prevGrade:'-', expGrade:'-', status:'미수강',
           retake:false, retakePlan:false, retakePlanOf:null,
-          takeSem:'', planSem:'', ttSlots:[],
+          takeSem:'', planSem:'', ttSlots:[], ttSrc:null,
         };
         d.courses = [...(d.courses||[]), newCourse];
         const{error:updErr} = await sb.from('courses').update({data:d}).eq('id',row.id);
@@ -3449,13 +3496,21 @@ let ttSem=''; // 현재 선택된 예정학기 (빈값=미설정, buildTtSemOpti
 
 function openTimetable(){
   document.getElementById('ttOverlay').classList.add('open');
+  ttMsg='';
   buildTtSemOptions();
   renderTimetable();
+  initTtFinder();
 }
 function closeTimetable(){ document.getElementById('ttOverlay').classList.remove('open'); ttEditingId=null; }
 function closeTimetableOut(e){ if(e.target===document.getElementById('ttOverlay')) closeTimetable(); }
 
-// 수강예정 과목들의 planSem 목록을 모아 학기 선택 드롭다운을 채움
+// 수강예정이 하나도 없을 때 기본으로 보여줄 학기: 마지막으로 들은 학기의 다음 학기
+function ttNextSem(){
+  const last=Math.max(-1,...C.filter(c=>c.status==='수강완료'||c.status==='수강중').map(c=>SEMS.indexOf(c.takeSem)));
+  return SEMS[Math.min(last+1,SEMS.length-1)];
+}
+
+// 학기 선택 드롭다운: 과목이 있는 예정학기 + 아직 비어 있는 학기 전부
 function buildTtSemOptions(){
   const planned=C.filter(c=>c.status==='수강예정');
   const sems=[...new Set(planned.map(c=>c.planSem).filter(Boolean))].sort();
@@ -3469,18 +3524,19 @@ function buildTtSemOptions(){
   });
   if(noSemCnt>0) opts+=`<option value="__NONE__"${ttSem==='__NONE__'?' selected':''}>학기 미지정 (${noSemCnt}과목)</option>`;
 
-  if(!opts){ opts=`<option value="__NONE__">과목 없음</option>`; }
+  const emptySems=SEMS.filter(s=>!sems.includes(s));
+  emptySems.forEach(s=>{ opts+=`<option value="${s}">${s} (0과목)</option>`; });
   sel.innerHTML=opts;
 
   // 이전 선택값이 더 이상 존재하지 않으면 첫 번째 옵션으로
-  const validValues=[...sems, ...(noSemCnt>0?['__NONE__']:[])];
+  const validValues=[...sems, ...emptySems, ...(noSemCnt>0?['__NONE__']:[])];
   if(!validValues.includes(ttSem)){
-    ttSem = sems.length>0 ? sems[0] : '__NONE__';
+    ttSem = sems.length>0 ? sems[0] : noSemCnt>0 ? '__NONE__' : ttNextSem();
   }
   sel.value=ttSem;
 }
 
-function setTtSem(v){ ttSem=v; renderTimetable(); }
+function setTtSem(v){ ttSem=v; ttMsg=''; renderTimetable(); syncTtTerm(); }
 
 function timeToMin(t){ // "09:30" -> 570
   const [h,m]=(t||'00:00').split(':').map(Number);
@@ -3513,6 +3569,7 @@ function findConflicts(courses){
 }
 
 function renderTimetable(){
+  renderTtFinder();
   let planned=C.filter(c=>c.status==='수강예정');
   if(ttSem==='__NONE__') planned=planned.filter(c=>!c.planSem);
   else if(ttSem) planned=planned.filter(c=>c.planSem===ttSem);
@@ -3560,7 +3617,7 @@ function renderTimetable(){
         onlineByDay[dayIdx].push({name:c.name, colorClass:ttColorClass(idx)});
         return;
       }
-      const startMin=timeToMin(s.start), endMin=timeToMin(s.end);
+      const startMin=timeToMin(s.start), endMin=Math.min(timeToMin(s.end),TT_END_HOUR*60); // 22:30 종료 수업은 표 끝까지만 그림
       if(endMin<=startMin) return;
       const top = 28 + ((startMin - TT_START_HOUR*60)/60)*32;
       const height = ((endMin-startMin)/60)*32;
@@ -3599,7 +3656,7 @@ function renderTimetable(){
   // ── 과목별 시간 등록 목록 ──
   const listEl=document.getElementById('ttCourseList');
   if(planned.length===0){
-    listEl.innerHTML=`<div class="tt-empty">이 학기에 수강예정으로 표시된 과목이 없어요.<br>테이블에서 과목 상태를 '수강예정'으로 바꾸고 예정학기를 지정하면 여기에 나타나요.</div>`;
+    listEl.innerHTML=`<div class="tt-empty">이 학기에 수강예정 과목이 없어요.<br>과목 찾기에서 골라 넣거나, 과목 표에서 상태를 '수강예정'으로 바꾸고 예정학기를 지정해주세요.</div>`;
     return;
   }
   listEl.innerHTML=planned.map((c,idx)=>{
@@ -3610,7 +3667,9 @@ function renderTimetable(){
     return `<div class="tt-course-row" style="flex-wrap:wrap">
       <span class="tt-course-swatch ${ttColorClass(idx)}"></span>
       <span class="tt-course-name">${c.name}</span>
+      ${c.ttSrc?`<span class="tt-src">${ttEsc(ttTermLabel(c.ttSrc.term))} 기준 · ${ttEsc(c.ttSrc.sec)}분반${c.ttSrc.prof?' · '+ttEsc(c.ttSrc.prof):''}</span>`:''}
       ${slotsHtml}
+      <button class="tt-add-slot-btn" onclick="ttFindFor('${c.id}')">분반 찾기</button>
       <button class="tt-add-slot-btn" onclick="toggleTtForm('${c.id}')">${ttEditingId===c.id?'닫기':'+ 시간 추가'}</button>
       ${formHtml}
     </div>`;
@@ -3693,8 +3752,361 @@ function addTtSlot(id){
 function removeTtSlot(id, idx){
   const c=C.find(x=>x.id===id); if(!c) return;
   c.ttSlots.splice(idx,1);
+  if(!c.ttSlots.length) c.ttSrc=null;
   sv();
   renderTimetable();
+}
+
+// ── 시간표 자료 (관리자가 올린 학기별 개설 강좌) ──
+const TT_TERM_NAMES={'1':'1학기','2':'2학기','S':'여름학기','W':'겨울학기'};
+let ttTerms=null;        // [{term,course_count}] 최신순, null=아직 안 불러옴
+let ttTermErr='';
+let ttTerm='';           // 선택한 참고 시간표
+let ttTermManual=false;  // 사용자가 직접 골랐는지 (아니면 예정학기에 맞춰 자동 선택)
+let ttTermLoading=false;
+const ttTermCache={};    // term -> 강좌 배열
+let ttMsg='';
+let ttShown=[];          // 화면에 보이는 검색 결과 (버튼은 이 배열의 번호로 연결)
+const TT_MAX_RESULTS=60;
+
+function ttEsc(s){ return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function ttTermLabel(t){ const [y,s]=String(t||'').split('-'); return `${y}년 ${TT_TERM_NAMES[s]||s}`; }
+function ttNameKey(s){ return String(s||'').replace(/\s/g,'').replace(/[’‘`]/g,"'").toLowerCase(); }
+// 과목명은 표의 여러 버튼에 그대로 들어가므로, 화면을 깨뜨릴 수 있는 문자만 바꿔서 저장
+function ttSafeName(s){ return String(s||'').replace(/['`]/g,'’').replace(/["<>\\]/g,'').trim(); }
+
+// "월 수 13:30~15:00, 목 13:00~15:00" → 시간 칸 목록. 못 읽는 부분이 있으면 bad=true
+function ttParseTime(str){
+  const slots=[]; let bad=false;
+  String(str||'').split(',').map(s=>s.trim()).filter(Boolean).forEach(part=>{
+    const m=part.match(/^((?:[월화수목금토일]\s*)+)(\d{1,2}:\d{2})\s*~\s*(\d{1,2}:\d{2})$/);
+    if(!m || timeToMin(m[3])<=timeToMin(m[2])){ bad=true; return; }
+    m[1].replace(/\s/g,'').split('').forEach(day=>slots.push({day,start:m[2].padStart(5,'0'),end:m[3].padStart(5,'0')}));
+  });
+  return {slots,bad};
+}
+function ttSlotsOf(r){
+  const {slots}=ttParseTime(r.time);
+  if(slots.length===0 && r.cyber) return [{day:'월',online:true}]; // 기존 '온라인' 등록 방식과 동일
+  return slots;
+}
+function ttRowKey(r){ return `${r.dept}|${r.code}|${r.sec}`; } // 학수번호·분반이 같아도 학과가 다르면 다른 수업
+
+const TT_FIELDS=['dept','code','sec','name','cat','grade','credits','time','room','prof','cyber','type','note'];
+function ttUnpack(data){ return ((data&&data.rows)||[]).map(a=>Object.fromEntries(TT_FIELDS.map((f,i)=>[f,a[i]??'']))); }
+
+async function loadTtTerms(force){
+  if(ttTerms && !force) return;
+  ttTermErr='';
+  if(isOffline || !currentUser){ ttTerms=null; ttTermErr='로그인하면 시간표 자료에서 과목을 찾을 수 있어요.'; return; }
+  try{
+    const{data,error}=await sb.from('timetable_terms').select('term,course_count,source_file,updated_at');
+    if(error) throw error;
+    const ord={'1':0,'S':1,'2':2,'W':3};
+    ttTerms=(data||[]).sort((a,b)=>{ const [ay,as]=a.term.split('-'),[by,bs]=b.term.split('-'); return by-ay || ord[bs]-ord[as]; });
+  }catch(e){ ttTerms=null; ttTermErr='시간표 자료를 불러오지 못했어요. 잠시 후 다시 열어주세요.'; }
+}
+
+// 짜는 학기가 3-2면 가장 최근 2학기 자료를 기본으로
+function ttAutoTerm(){
+  if(!ttTerms || !ttTerms.length){ ttTerm=''; return; }
+  if(ttTermManual && ttTerms.some(t=>t.term===ttTerm)) return;
+  const m=String(ttSem).match(/^\d-([12])$/);
+  const want=m?m[1]:/여름/.test(ttSem)?'S':/겨울/.test(ttSem)?'W':'';
+  ttTerm=(ttTerms.find(t=>t.term.endsWith('-'+want))||ttTerms[0]).term;
+}
+
+async function initTtFinder(){
+  await loadTtTerms(true);
+  await syncTtTerm();
+}
+async function syncTtTerm(){
+  ttAutoTerm();
+  const sel=document.getElementById('ttTermSelect');
+  sel.innerHTML=(ttTerms||[]).map(t=>`<option value="${ttEsc(t.term)}">${ttEsc(ttTermLabel(t.term))}</option>`).join('')||'<option value="">자료 없음</option>';
+  sel.value=ttTerm;
+  await loadTtTermData();
+}
+function setTtTerm(v){ ttTerm=v; ttTermManual=true; ttMsg=''; loadTtTermData(); }
+
+async function loadTtTermData(){
+  const term=ttTerm;
+  if(term && !ttTermCache[term]){
+    ttTermLoading=true; renderTtFinder();
+    try{
+      const{data,error}=await sb.from('timetable_terms').select('data').eq('term',term).single();
+      if(error) throw error;
+      ttTermCache[term]=ttUnpack(data.data);
+      ttTermErr='';
+    }catch(e){ if(ttTerm===term) ttTermErr='시간표 자료를 불러오지 못했어요. 학기를 다시 골라주세요.'; }
+    if(ttTerm!==term) return; // 그 사이 다른 학기를 고름
+    ttTermLoading=false;
+  } else { ttTermLoading=false; if(term) ttTermErr=''; }
+  renderTtFinder();
+}
+
+function ttPlannedNow(){
+  return C.filter(c=>c.status==='수강예정' && (ttSem==='__NONE__' ? !c.planSem : c.planSem===ttSem));
+}
+function ttIsPicked(c,r){ return !!(c.ttSrc && c.ttSrc.term===ttTerm && c.ttSrc.key===ttRowKey(r)); }
+
+// 이 강좌를 넣으면 내 과목 목록에서 무엇이 바뀌는지 판단
+function ttPickPlan(r){
+  const key=ttNameKey(r.name), sem=ttSem==='__NONE__'?'':ttSem;
+  const same=C.filter(c=>c.status!=='학점포기' && ttNameKey(c.name)===key);
+  const planned=same.filter(c=>c.status==='수강예정');
+  const here=planned.find(c=>ttIsPicked(c,r)&&(c.planSem||'')===sem) || planned.find(c=>(c.planSem||'')===sem);
+  if(here) return ttIsPicked(here,r) ? {how:'picked',c:here,label:'✓ 넣음'} : {how:'slots',c:here,label:(here.ttSlots||[]).length?'이 시간으로 변경':'시간 채우기'};
+  const other=planned.find(c=>!c.planSem) || planned[0];
+  if(other) return {how:'move',c:other,label:other.planSem?`${other.planSem}에서 옮기기`:'넣기'};
+  const doing=same.find(c=>c.status==='수강중');
+  if(doing) return {how:'blocked',c:doing,label:'수강중'};
+  const done=same.filter(c=>c.status==='수강완료');
+  if(done.length) return {how:'retake',c:done.find(c=>!c.retake)||done[done.length-1],label:'재수강으로 넣기'};
+  const todo=same.find(c=>c.status==='미수강');
+  if(todo) return {how:'move',c:todo,label:'넣기'};
+  return {how:'new',c:null,label:'넣기'};
+}
+
+// 목록에 없던 과목의 분류. 타과 전공은 교양선택으로 넣고, 필요하면 표에서 직접 바꿀 수 있음
+function ttCategory(r){
+  const mine=r.dept==='건축공학과';
+  if(r.cat==='전공필수') return mine?'전필':'기타';
+  if(r.cat==='전공선택') return mine?'전선':'기타';
+  if(r.cat==='전공기초') return (mine||/건축공학/.test(r.note)) ? (Number(yr)>=2024?'전기':'학기초') : '기타';
+  return {'공통교양필수':'교필','균형교양필수':'교선','학문기초교양필수':'학기초'}[r.cat]||'기타';
+}
+
+function ttClick(i){
+  const r=ttShown[i]; if(!r) return;
+  const p=ttPickPlan(r), sem=ttSem==='__NONE__'?'':ttSem;
+  if(p.how==='blocked') return;
+  if(p.how==='picked'){ ttUnpick(p.c); return; }
+  let c=p.c, how=p.how, prev=null;
+  if(how==='new'){
+    c=mkC({name:ttSafeName(r.name),credits:Number(r.credits)||0,category:ttCategory(r),semester:'',prereq:'',remark:r.cyber||''},0);
+    c.id+=Math.random().toString(36).slice(2);
+    C.push(c);
+    ttMsg=`'${c.name}'을(를) 새 과목으로 넣었어요. 분류는 ${catLabel(c.category)}이고, 과목 표에서 바꿀 수 있어요.`;
+  } else if(how==='retake'){
+    // 재수강예정 버튼과 같은 방식: 원본은 두고 연결된 사본을 만든다
+    const orig=c; orig.retakePlan=true;
+    c={...orig,id:Date.now().toString()+Math.random().toString(36).slice(2),retakePlanOf:orig.id,retakePlan:true,retake:false,
+       grade:'-',expGrade:'-',prevGrade:'-',takeSem:'',planSem:'',ttSlots:[],ttSrc:null};
+    C.push(c);
+    ttMsg=`'${c.name}'은(는) 이미 들은 과목이라 재수강예정으로 넣었어요.`;
+  } else {
+    // 같은 학기에서 분반만 바꾸는 경우엔 처음 상태를 계속 기억해 둔다
+    if(c.ttSrc && c.ttSrc.cid===c.id && how==='slots'){ how=c.ttSrc.how; prev=c.ttSrc.prev; }
+    else prev={status:c.status,planSem:c.planSem||'',slots:(c.ttSlots||[]).map(s=>({...s}))};
+    ttMsg=`'${c.name}' ${r.sec}분반 시간을 넣었어요.`;
+  }
+  c.status='수강예정'; c.planSem=sem;
+  c.ttSlots=ttSlotsOf(r);
+  c.ttSrc={term:ttTerm,key:ttRowKey(r),sec:r.sec,prof:r.prof,room:r.room,how,prev,cid:c.id};
+  if(!c.ttSlots.length) ttMsg+=' 자료에 시간이 없는 과목이라 시간은 직접 추가해주세요.';
+  ttAfterChange();
+}
+
+// 넣기 전 상태로 되돌리기
+function ttUnpick(c){
+  const s=c.ttSrc||{}, own=s.cid===c.id, hasGrade=c.expGrade && c.expGrade!=='-';
+  if(own && (s.how==='new'||s.how==='retake') && !hasGrade){
+    C=C.filter(x=>x!==c);
+    selectedIds.delete(c.id);
+    const orig=c.retakePlanOf && C.find(x=>x.id===c.retakePlanOf);
+    if(orig && !C.some(x=>x.retakePlanOf===orig.id)) orig.retakePlan=false;
+    ttMsg=`'${c.name}'을(를) 뺐어요.`;
+  } else {
+    if(own && s.prev && !hasGrade){ c.status=s.prev.status; c.planSem=s.prev.planSem; }
+    c.ttSlots=own && s.prev ? s.prev.slots : [];
+    c.ttSrc=null;
+    ttMsg=hasGrade?`'${c.name}'은(는) 예상성적이 있어서 시간만 되돌렸어요.`:`'${c.name}'을(를) 넣기 전 상태로 되돌렸어요.`;
+  }
+  ttAfterChange();
+}
+function ttAfterChange(){
+  ttEditingId=null;
+  sv();updStats();render();
+  buildTtSemOptions();
+  renderTimetable();
+}
+
+function ttFindFor(id){
+  const c=C.find(x=>x.id===id); if(!c) return;
+  const inp=document.getElementById('ttSearch');
+  inp.value=c.name; ttMsg='';
+  renderTtFinder();
+  document.getElementById('ttFinder').scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+
+function ttOverlapNames(slots,exceptId){
+  const names=new Set();
+  ttPlannedNow().forEach(c=>{
+    if(c.id===exceptId) return;
+    (c.ttSlots||[]).forEach(a=>{ if(!a.online) slots.forEach(b=>{
+      if(!b.online && a.day===b.day && timeToMin(a.start)<timeToMin(b.end) && timeToMin(b.start)<timeToMin(a.end)) names.add(c.name);
+    }); });
+  });
+  return [...names];
+}
+
+function renderTtFinder(){
+  const box=document.getElementById('ttResults'), msg=document.getElementById('ttFindMsg');
+  msg.textContent=ttMsg; msg.style.display=ttMsg?'block':'none';
+  const rows=ttTermCache[ttTerm];
+  ttShown=[];
+  if(ttTermErr){ box.innerHTML=`<div class="tt-empty">${ttEsc(ttTermErr)}</div>`; return; }
+  if(ttTerms && !ttTerms.length){ box.innerHTML='<div class="tt-empty">아직 등록된 시간표 자료가 없어요.</div>'; return; }
+  if(ttTermLoading || !rows){ box.innerHTML='<div class="tt-empty">시간표 자료를 불러오는 중...</div>'; return; }
+  const words=document.getElementById('ttSearch').value.trim().split(/\s+/).filter(Boolean).map(ttNameKey);
+  const hit=words.length
+    ? rows.filter(r=>{ const h=ttNameKey(r.name+' '+r.prof+' '+r.code+' '+r.dept); return words.every(w=>h.includes(w)); })
+    : rows.filter(r=>r.dept==='건축공학과');
+  if(words.length){ // 과목명이 정확히 같은 것, 우리 과 과목 순으로 위에
+    const q=words.join('');
+    const rank=r=>(ttNameKey(r.name)===q?0:2)+(r.dept==='건축공학과'?0:1);
+    hit.sort((a,b)=>rank(a)-rank(b));
+  }
+  ttShown=hit.slice(0,TT_MAX_RESULTS);
+  const head=words.length?`검색 결과 ${hit.length}개${hit.length>TT_MAX_RESULTS?` 중 ${TT_MAX_RESULTS}개`:''}`:`건축공학과 과목 ${hit.length}개`;
+  box.innerHTML=`<div class="tt-find-count">${head}</div>`+(ttShown.length?ttShown.map((r,i)=>{
+    const p=ttPickPlan(r), slots=ttSlotsOf(r);
+    const over=p.how==='picked'?[]:ttOverlapNames(slots,p.c&&p.how!=='retake'?p.c.id:null);
+    const time=r.time||(r.cyber?'온라인':'시간 미정');
+    return `<div class="tt-find-row${p.how==='picked'?' picked':''}">
+      <div class="tt-find-info">
+        <div class="tt-find-name">${ttEsc(r.name)} <span>${ttEsc(r.sec)}분반 · ${ttEsc(Number(r.credits)||0)}학점</span></div>
+        <div class="tt-find-time">${ttEsc(time)}${over.length?` <b>${ttEsc(over.join(', '))}와(과) 겹침</b>`:''}</div>
+        <div class="tt-find-sub">${ttEsc([r.prof,r.room,r.dept,r.cat,r.grade?r.grade+'학년':'',r.type].filter(Boolean).join(' · '))}</div>
+        ${r.note?`<div class="tt-find-sub">${ttEsc(r.note)}</div>`:''}
+      </div>
+      <button class="tt-find-btn" onclick="ttClick(${i})"${p.how==='blocked'?' disabled':''}${p.how==='picked'?' title="누르면 넣기 전 상태로 되돌려요"':''}>${ttEsc(p.label)}</button>
+    </div>`;
+  }).join(''):'<div class="tt-empty">찾는 과목이 없어요.<br>다른 학기 자료에서 찾아보세요.</div>');
+}
+
+// ── 관리자: 시간표 자료 올리기 ──
+let ttUploads=[];
+let ttDelArm='';
+
+function loadXlsxLib(){
+  if(window.XLSX) return Promise.resolve();
+  return new Promise((ok,no)=>{
+    const s=document.createElement('script');
+    s.src='https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+    s.integrity='sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT';
+    s.crossOrigin='anonymous';
+    s.onload=()=>ok();
+    s.onerror=()=>{ s.remove(); no(new Error('엑셀 읽기 도구를 불러오지 못했어요. 인터넷 연결을 확인해주세요.')); };
+    document.head.appendChild(s);
+  });
+}
+
+// 엑셀 표(2차원 배열) → 강좌 목록. 해마다 열 순서가 달라서 열 이름으로 찾는다
+function ttParseSheet(rows){
+  const nk=s=>String(s??'').replace(/\s/g,'');
+  const want={dept:'개설학과전공',code:'학수번호',sec:'분반',name:'교과목명',cat:'이수구분',grade:'학년(학기)',credits:'학점',
+    time:'요일및강의시간',room:'강의실',prof:'메인교수명',cyber:'사이버강좌',type:'강좌유형',note:'수강대상및유의사항'};
+  const need=['dept','code','sec','name','cat','credits','time'];
+  let hi=-1, ix={};
+  for(let i=0;i<Math.min(rows.length,15);i++){
+    const h=(rows[i]||[]).map(nk);
+    if(h.includes(want.name) && h.includes(want.time)){ hi=i; Object.keys(want).forEach(k=>ix[k]=h.indexOf(want[k])); break; }
+  }
+  if(hi<0) throw new Error("'교과목명'과 '요일 및 강의시간' 열을 찾지 못했어요. 강의시간표 파일이 맞는지 확인해주세요.");
+  const miss=need.filter(k=>ix[k]<0);
+  if(miss.length) throw new Error(`필요한 열이 없어요: ${miss.map(k=>want[k]).join(', ')}`);
+  const out=[], bad=[]; let noTime=0;
+  rows.slice(hi+1).forEach(a=>{
+    const v=k=>ix[k]<0?'':String(a[ix[k]]??'').replace(/\s+/g,' ').trim();
+    if(!v('name')) return;
+    const r=TT_FIELDS.map(v);
+    const t=v('time');
+    if(!t) noTime++; else if(ttParseTime(t).bad) bad.push(`${v('name')} (${t})`);
+    out.push(r);
+  });
+  if(!out.length) throw new Error('과목이 하나도 없어요.');
+  return {rows:out,noTime,bad};
+}
+function ttGuessTerm(name){
+  const m=String(name).match(/(20\d{2})\s*[-_년.]\s*(1|2|여름|겨울)/);
+  return m ? {y:m[1],s:{'여름':'S','겨울':'W'}[m[2]]||m[2]} : {y:'',s:''};
+}
+
+async function adminTtFiles(e){
+  const files=[...e.target.files]; e.target.value='';
+  if(!files.length) return;
+  const box=document.getElementById('adminTtPreview');
+  box.innerHTML='<div style="font-size:12px;color:var(--muted)">파일을 읽는 중...</div>';
+  ttUploads=[];
+  try{ await loadXlsxLib(); }catch(err){ box.innerHTML=`<div style="font-size:12px;color:var(--red)">${ttEsc(err.message)}</div>`; return; }
+  for(const f of files){
+    const u={file:f.name,...ttGuessTerm(f.name),status:''};
+    try{
+      const wb=XLSX.read(await f.arrayBuffer());
+      Object.assign(u,ttParseSheet(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:false})));
+    }catch(err){ u.err=err.message; }
+    ttUploads.push(u);
+  }
+  renderAdminTtPreview();
+}
+function renderAdminTtPreview(){
+  const box=document.getElementById('adminTtPreview');
+  if(!ttUploads.length){ box.innerHTML=''; return; }
+  const exist=new Set((ttTerms||[]).map(t=>t.term));
+  box.innerHTML=ttUploads.map((u,i)=>{
+    const term=`${u.y}-${u.s}`;
+    return `<div class="adm-tt-row"><div style="flex:1;min-width:200px">
+      <div style="font-weight:700;word-break:break-all">${ttEsc(u.file)}</div>
+      ${u.err?`<div style="color:var(--red)">${ttEsc(u.err)}</div>`:`<div style="color:var(--text2)">${u.rows.length}과목 · 시간 없음 ${u.noTime}개 · 시간을 못 읽음 ${u.bad.length}개</div>
+      ${u.bad.length?`<div style="color:var(--red)">${ttEsc(u.bad.slice(0,5).join(', '))}${u.bad.length>5?' 외':''}</div>`:''}
+      ${exist.has(term)&&!u.done?`<div style="color:var(--orange)">이미 있는 ${ttEsc(ttTermLabel(term))} 자료를 교체해요.</div>`:''}`}
+      ${u.status?`<div style="font-weight:600;color:${u.done?'var(--green)':'var(--red)'}">${ttEsc(u.status)}</div>`:''}
+    </div>
+    ${u.err||u.done?'':`<input class="finp" style="width:80px" type="number" min="2020" max="2099" value="${ttEsc(u.y)}" placeholder="학년도" onchange="ttUploads[${i}].y=this.value;renderAdminTtPreview()">
+    <select class="finp" style="width:100px" onchange="ttUploads[${i}].s=this.value;renderAdminTtPreview()"><option value="">학기</option>${Object.entries(TT_TERM_NAMES).map(([k,v])=>`<option value="${k}"${u.s===k?' selected':''}>${v}</option>`).join('')}</select>`}
+    </div>`;
+  }).join('')+(ttUploads.some(u=>!u.err&&!u.done)?`<button class="btn btn-p" id="adminTtSaveBtn" style="width:100%;justify-content:center" onclick="adminSaveTt()">저장하고 모두에게 공개</button>`:'');
+}
+async function adminSaveTt(){
+  if(!isAdmin()) return;
+  const todo=ttUploads.filter(u=>!u.err&&!u.done);
+  const terms=todo.map(u=>`${u.y}-${u.s}`);
+  todo.forEach((u,i)=>{
+    u.status=!/^20\d{2}-(1|2|S|W)$/.test(terms[i]) ? '학년도와 학기를 골라주세요.'
+      : terms.indexOf(terms[i])!==terms.lastIndexOf(terms[i]) ? '같은 학기를 고른 파일이 두 개 이상이에요.' : '';
+  });
+  if(todo.some(u=>u.status)){ renderAdminTtPreview(); return; }
+  const btn=document.getElementById('adminTtSaveBtn'); if(btn){ btn.disabled=true; btn.textContent='저장 중...'; }
+  for(let i=0;i<todo.length;i++){
+    const u=todo[i];
+    try{
+      const{error}=await sb.from('timetable_terms').upsert({term:terms[i],source_file:u.file,course_count:u.rows.length,data:{v:1,rows:u.rows},updated_at:new Date().toISOString()},{onConflict:'term'});
+      if(error) throw error;
+      u.done=true; u.status=`✅ ${ttTermLabel(terms[i])} 저장 완료`;
+      delete ttTermCache[terms[i]];
+    }catch(e){ u.status='저장 실패: '+(e.message||e); }
+  }
+  await loadAdminTtList();
+}
+async function loadAdminTtList(){
+  const el=document.getElementById('adminTtList');
+  await loadTtTerms(true);
+  el.innerHTML=ttTermErr?`<div style="font-size:12px;color:var(--red)">${ttEsc(ttTermErr)}<br>처음이라면 Supabase에서 시간표 자료용 SQL을 먼저 실행해주세요.</div>`
+    :ttTerms.length?ttTerms.map(t=>`<div class="adm-tt-row"><div style="flex:1"><b>${ttEsc(ttTermLabel(t.term))}</b> <span style="color:var(--muted)">${t.course_count}과목 · ${ttEsc(t.source_file||'')}</span></div>
+      <button class="btn btn-d" style="padding:4px 10px;font-size:11px" onclick="adminDelTt('${ttEsc(t.term)}')">${ttDelArm===t.term?'한 번 더 누르면 삭제':'삭제'}</button></div>`).join('')
+    :'<div style="font-size:12px;color:var(--muted)">아직 올린 자료가 없어요.</div>';
+  renderAdminTtPreview();
+}
+async function adminDelTt(term){
+  if(!isAdmin()) return;
+  if(ttDelArm!==term){ ttDelArm=term; await loadAdminTtList(); return; }
+  ttDelArm='';
+  const{error}=await sb.from('timetable_terms').delete().eq('term',term);
+  delete ttTermCache[term];
+  await loadAdminTtList();
+  if(error) document.getElementById('adminTtList').insertAdjacentHTML('beforeend',`<div style="font-size:12px;color:var(--red)">삭제 실패: ${ttEsc(error.message)}</div>`);
 }
 
 // ── IMPORT / EXPORT ──
