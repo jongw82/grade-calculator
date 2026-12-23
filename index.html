@@ -611,6 +611,7 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
 .sem-sum-stats small{font-size:11px;color:var(--muted)}
 .sem-sum-stats small:empty{display:none}
 
+.row-info{display:none}
 /* ── 휴대폰: 옆으로 밀지 않고 보기 ── */
 @media(max-width:768px){
   .twrap{overflow-x:visible}
@@ -625,41 +626,43 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
   .sem-sum-stats div{display:block}
   .sem-sum-stats span,.sem-sum-stats b,.sem-sum-stats small{display:block}
 
-  /* 과목 한 줄 = 카드 하나 */
+  /* 과목 하나 = 얇은 한 줄 (분류·선수강·비고는 ⋯ 메뉴에서) */
   .course-tbl,.course-tbl thead,.course-tbl tbody{display:block}
-  .course-tbl thead tr{display:flex;align-items:center;gap:14px;padding:0 13px 8px}
-  .course-tbl thead th{display:none;border:none;padding:4px 0;font-size:12px}
-  .course-tbl thead th:nth-child(-n+3),.course-tbl thead th:nth-child(6),.course-tbl thead th:nth-child(7){display:block}
-  .course-tbl thead th.chk-col{width:auto}
-  .course-tbl tbody tr{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-bottom:7px;padding:10px 12px;border:1px solid var(--border);border-radius:12px}
-  .course-tbl tbody td{display:block;padding:0;border:none;border-radius:0;font-size:13px}
-  .course-tbl tbody td:empty{display:none}
-  .course-tbl input[type=checkbox]{width:18px;height:18px;margin:0;vertical-align:middle}
-  .course-tbl tbody td:nth-child(1){order:1;width:auto}
-  .course-tbl tbody td:nth-child(2){order:2;flex:1 1 0;min-width:0!important;font-size:15px;overflow-wrap:anywhere;line-height:1.35}
-  .course-tbl tbody td:nth-child(3){order:3;white-space:nowrap;font-size:13px;color:var(--text2)}
-  .course-tbl tbody td:nth-child(3)::after{content:'학점';font-weight:500;margin-left:1px}
-  .course-tbl tbody td:nth-child(11){order:4}
-  .course-tbl tbody tr::after{content:'';order:5;flex-basis:100%;height:0}
-  .course-tbl tbody td:nth-child(8){order:6}
-  .course-tbl tbody td:nth-child(7){order:7}
-  .course-tbl tbody td:nth-child(5){order:8}
-  .course-tbl tbody td:nth-child(4){order:8;display:none}
-  .course-tbl tbody tr:has(td:nth-child(5):empty) td:nth-child(4):not(:empty){display:block}
-  .course-tbl tbody td:nth-child(4)::before{content:'권장 '}
-  .course-tbl tbody td:nth-child(6){order:9;margin-left:auto}
-  .course-tbl tbody td:nth-child(9){order:10;flex-basis:100%}
-  .course-tbl tbody td:nth-child(10){order:11;flex-basis:100%;max-width:none!important;text-align:left}
+  .course-tbl tr{display:flex;align-items:center;gap:5px;padding:0 8px}
+  .course-tbl thead th,.course-tbl tbody td{display:block;flex:none;padding:0;border:none;border-radius:0;text-align:center}
+  .course-tbl thead th{font-size:10px;padding:6px 0;letter-spacing:-.3px;white-space:nowrap}
+  .course-tbl tbody tr{min-height:34px;border-bottom:1px solid var(--border)}
+  .course-tbl tbody td{font-size:12px}
+  .course-tbl tr>:nth-child(1){order:1;width:18px}
+  .course-tbl tr>:nth-child(2){order:2;flex:1 1 0;min-width:0!important;text-align:left}
+  .course-tbl tbody td:nth-child(2){padding:4px 0;font-size:12.5px;line-height:1.25;letter-spacing:-.3px;overflow-wrap:anywhere}
+  .course-tbl tr>:nth-child(3){order:3;width:20px}
+  .course-tbl tr>:nth-child(4),.course-tbl tr>:nth-child(5){order:4;width:36px}
+  .course-tbl tr>:nth-child(7){order:5;width:32px}
+  .course-tbl tr>:nth-child(8){order:6;width:56px}
+  .course-tbl tr>:nth-child(11){order:7;width:22px}
+  .course-tbl tr>:nth-child(4),.course-tbl tr>:nth-child(6),.course-tbl tr>:nth-child(9),.course-tbl tr>:nth-child(10){display:none}
+  .course-tbl tbody tr:has(td:nth-child(5):empty) td:nth-child(4){display:block;font-size:11px!important}
+  .course-tbl tbody tr:has(td:nth-child(5):empty) td:nth-child(5){display:none}
+  .course-tbl thead th:nth-child(5){font-size:0}
+  .course-tbl thead th:nth-child(5)::after{content:'학기';font-size:10px}
+  .course-tbl input[type=checkbox]{width:15px;height:15px;margin:0;vertical-align:middle}
   .course-tbl tbody td.req-td{box-shadow:none}
   .course-tbl tbody tr:has(.req-td){box-shadow:inset 3px 0 0 #f87171}
-  .course-tbl .gcell{flex-wrap:nowrap}
-  .course-tbl .status-select{width:80px;height:30px;font-size:12px}
-  .course-tbl .gchip{min-height:30px;font-size:13px}
-  .course-tbl .tsem-btn{min-height:30px;padding:3px 8px;font-size:12px}
+  .course-tbl .gcell{flex-direction:column;flex-wrap:nowrap;gap:1px}
+  .course-tbl .gchip{min-width:0;width:30px;min-height:24px;padding:0;font-size:11.5px;justify-content:center}
+  .course-tbl .gchip.gc-exp+span{display:none}
+  .course-tbl .prev-g{padding:0 2px;font-size:9px}
+  .course-tbl .status-select{width:56px;height:24px;padding:0;font-size:10.5px;letter-spacing:-.3px;text-align:center;text-align-last:center;background-image:none}
+  .course-tbl .tsem-btn{width:36px;min-height:24px;padding:0;justify-content:center;font-size:11px;letter-spacing:-.4px;border-width:1px}
   .course-tbl .tsem-btn .ti{display:none}
-  .course-tbl .cat-select{width:82px;height:24px;font-size:11px;padding:2px 4px}
-  .course-tbl .row-more{width:36px;height:32px;margin:-4px -8px -4px 0}
-  .course-tbl .prereq-wrap{flex-direction:row;flex-wrap:wrap}
+  .course-tbl .tsem-btn:not(.filled){font-size:0}
+  .course-tbl .tsem-btn:not(.filled) .ti{display:inline;font-size:12px}
+  .course-tbl .row-more{width:26px;height:30px;padding:0;margin:0 -4px 0 0}
+  .row-info{display:block;padding:8px 13px 10px;margin-bottom:4px;border-bottom:1px solid var(--border);font-size:12px;max-width:240px}
+  .row-info .cat-select{height:28px;width:auto}
+  .row-info .prereq-wrap{flex-direction:row;flex-wrap:wrap}
+  .row-info>div:not(:first-child){margin-top:6px}
 
   /* 시간표를 화면 폭에 맞춤 */
   .tt-grid{--tt-t:26px}
@@ -2509,7 +2512,9 @@ function openRowMenu(id,anchor){
   if(!c||again) return;
   rowMenuId=id;
   const m=$id('rowMenu');
-  m.innerHTML=rowMenuItems(c).map(([t,fn])=>`<button onclick="${fn}">${t}</button>`).join('')+`<hr><button class="danger" onclick="delC('${c.id}')">삭제</button>`;
+  // 휴대폰에서는 줄에 안 보이는 분류·선수강·비고를 메뉴 위쪽에 표시
+  const tr=anchor.closest('tr'), info=tr?[5,8,9].map(i=>tr.cells[i].innerHTML.trim()).filter(Boolean).map(x=>`<div>${x}</div>`).join(''):'';
+  m.innerHTML=(info?`<div class="row-info" onclick="event.stopPropagation()" onchange="closeMenus()">${info}</div>`:'')+rowMenuItems(c).map(([t,fn])=>`<button onclick="${fn}">${t}</button>`).join('')+`<hr><button class="danger" onclick="delC('${c.id}')">삭제</button>`;
   m.style.display='';
   const r=anchor.getBoundingClientRect(), up=r.bottom+m.offsetHeight+8>window.innerHeight;
   m.style.top=(up?r.top+window.scrollY-m.offsetHeight-4:r.bottom+window.scrollY+4)+'px';
