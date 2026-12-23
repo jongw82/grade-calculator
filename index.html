@@ -4402,7 +4402,7 @@ function renderTtFinder(){
     if(rs.length===1) return row(rs[0],false);
     const open=(groups.length===1||k===query)!==ttToggled.has('d'+k); // 과목을 콕 집어 찾았으면 펼친 상태가 기본
     const picked=rs.find(r=>ttPickPlan(r).how==='picked');
-    return ttGroupHead('d'+k,open,rs[0].name,picked?`✓ ${picked.sec}분반`:'')
+    return ttGroupHead('d'+k,open,rs[0].name,[[...new Set(rs.map(r=>Number(r.credits)||0))].join('·')+'학점',picked?`✓ ${picked.sec}분반`:''].filter(Boolean).join(' · '))
       +(open?`<div class="tt-group-body">${rs.map(r=>row(r,true)).join('')}</div>`:'');
   }).join('')||`<div class="tt-empty">${found.length?'이미 B0 이상 받은 과목이라 목록에서 뺐어요.':'찾는 과목이 없어요.'}</div>`);
 }
