@@ -182,12 +182,13 @@ body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:1
 .icon-btn:hover{background:var(--surface2);color:var(--text2)}
 
 /* SUMMARY */
-.sbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;padding:16px 28px;background:var(--surface);border-bottom:1px solid var(--border)}
+.sbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:16px 28px;background:var(--surface);border-bottom:1px solid var(--border)}
 .scard{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:13px 16px;transition:box-shadow .2s}
 .scard:hover{box-shadow:0 2px 8px rgba(74,108,247,.1);border-color:#c5cdee}
 .slabel{font-size:11px;color:var(--muted);margin-bottom:4px;font-weight:500}
 .sval{font-size:24px;font-weight:800;letter-spacing:-1px}
-.sval.gpa{color:var(--accent)}.sval.earn{color:var(--green)}.sval.rem{color:var(--orange)}
+.sval.gpa{color:var(--accent)}.sval .earn{color:var(--green)}
+.sval-of{font-size:14px;font-weight:600;letter-spacing:0;color:var(--muted);margin-left:5px;white-space:nowrap}
 /* 목표 학점 카드 (클릭해서 입력) */
 .sval.target{color:var(--purple)}
 .scard.target-card{cursor:pointer}
@@ -244,6 +245,13 @@ select:focus{border-color:var(--accent)}
 .sbox::placeholder{color:var(--muted)}
 .sbox{-webkit-appearance:none;appearance:none}
 .ftabs{display:flex;gap:4px}
+.filter-btn{white-space:nowrap}
+.filter-btn.on{border-color:var(--accent);color:var(--accent);background:var(--accent-light)}
+.filter-on{flex-basis:100%;display:flex;gap:5px;flex-wrap:wrap}
+.filter-panel{flex-basis:100%;min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:center;padding:4px 0}
+.filter-panel .ftabs{flex-wrap:wrap}
+.filter-lbl{font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap}
+.course-count{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap}
 .ftab{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--muted);transition:all .15s;font-family:var(--font)}
 .ftab.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .ftab:hover:not(.on){border-color:var(--accent);color:var(--accent)}
@@ -520,7 +528,7 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
 /* 넓은 화면 좌우 여백: 배경·구분선은 전체 폭 유지, 내용은 최대 1400px 가운데 정렬 (900px 이하는 기존 그대로) */
 @media(min-width:901px){.header,.sbar,.csec,.ctrl,.twrap,.catgpa-sec{padding-left:max(28px,calc((100% - 1400px) / 2));padding-right:max(28px,calc((100% - 1400px) / 2))}}
 /* 넓은 화면 숫자 요약 카드: 화면을 꽉 채우지 않고 내용에 맞는 일정한 폭으로 왼쪽부터 배치 (900px 이하는 기존 그대로) */
-@media(min-width:901px){.sbar{grid-template-columns:repeat(auto-fill,220px)}.sem-summary-cards{grid-template-columns:repeat(4,220px)!important}#catGPA{grid-template-columns:repeat(auto-fill,150px)!important}}
+@media(min-width:901px){.sem-summary-cards{grid-template-columns:repeat(4,220px)!important}#catGPA{grid-template-columns:repeat(auto-fill,150px)!important}}
 @media(max-width:1200px){.ccards{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:900px){.sbar,.csec,.ctrl{padding:12px 16px}.ccards{grid-template-columns:repeat(2,1fr)}.twrap{padding:0 16px 80px}.header{padding:0 16px}}
 
@@ -538,7 +546,7 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
   .timetable-btn{padding:5px 9px;font-size:11px}
   .icon-btn{padding:5px 6px}
 
-  .sbar{grid-template-columns:repeat(2,1fr);gap:8px}
+  .sbar{gap:8px}
   .scard{padding:11px 12px}
   .sval{font-size:21px}
 
@@ -548,10 +556,13 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
   #catGPA{grid-template-columns:repeat(2,1fr)!important}
 
   .ctrl{padding:10px 14px;gap:6px}
-  .ctrl > div[style*="flex:1"]{width:100%}
-  .sbox{min-width:100%;order:3}
+  .sbox{min-width:0;flex:1 1 0}
   .ftabs{overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;padding-bottom:2px}
   .ftab{white-space:nowrap;flex-shrink:0}
+  .sem-tab-row .ftabs{width:100%}
+  .course-count{margin-left:0;font-size:11px;white-space:normal}
+  .filter-panel{grid-template-columns:minmax(0,1fr)}
+  .sval-of{display:block;margin-left:0;font-size:12px}
   .yr-wrap{width:100%;justify-content:space-between}
   .yr-wrap select{flex:1}
 
@@ -581,7 +592,6 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
 
 /* ── 좁은 모바일 (480px 이하) ── */
 @media(max-width:480px){
-  .sbar{grid-template-columns:1fr 1fr}
   .ccards{grid-template-columns:1fr 1fr}
   #catGPA{grid-template-columns:1fr 1fr!important}
   .sval{font-size:19px}
@@ -675,9 +685,7 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
 
 <div class="sbar">
   <div class="scard"><div class="slabel">평균 학점 (GPA)</div><div class="sval gpa" id="sGPA">—</div><div class="ssub" id="sGPASub"></div></div>
-  <div class="scard"><div class="slabel">취득 학점</div><div class="sval earn" id="sEarn">0</div><div class="ssub" id="sEarnSub"></div></div>
-  <div class="scard"><div class="slabel">졸업까지 남은 학점</div><div class="sval rem" id="sRem">—</div><div class="ssub" id="sRemT"></div></div>
-  <div class="scard"><div class="slabel">등록 과목 수</div><div class="sval" id="sCnt">0</div><div class="ssub" id="sCntS">—</div></div>
+  <div class="scard"><div class="slabel">취득 학점</div><div class="sval"><span class="earn" id="sEarn">0</span><span class="sval-of" id="sEarnOf"></span></div><div class="ssub" id="sEarnSub"></div></div>
   <div class="scard target-card" onclick="startTargetEdit()" title="클릭해서 목표 학점 설정"><div class="slabel">목표 학점 ✏️</div><div class="sval target" id="sTarget">—</div><div class="ssub" id="sTargetSub">클릭해서 설정</div></div>
 </div>
 
@@ -718,36 +726,33 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
 <div class="ctrl" style="gap:6px">
   <button class="btn btn-p" onclick="openAdd()">+ 과목 추가</button>
   <input class="sbox" id="searchBox" type="search" name="course-search" autocomplete="off" placeholder="과목명 검색…" oninput="render()">
-  <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;flex:1">
-    <span style="font-size:11px;color:var(--muted);font-weight:600;white-space:nowrap">분류</span>
+  <button class="btn filter-btn" id="filterBtn" aria-expanded="false" aria-controls="filterPanel" onclick="toggleFilter()">필터</button>
+  <div class="filter-on" id="filterOn" style="display:none"></div>
+  <div class="filter-panel" id="filterPanel" style="display:none">
+    <span class="filter-lbl">분류</span>
     <div class="ftabs" id="catTabs">
-      <button class="ftab on" onclick="setF('전체',this)">전체</button>
-      <button class="ftab" onclick="setF('전필',this)">전공필수</button>
-      <button class="ftab" onclick="setF('전선',this)">전공선택</button>
-      <button class="ftab" onclick="setF('교필',this)">공통교필</button>
-      <button class="ftab" onclick="setF('학기초',this)">학문기초교필</button>
-      <button class="ftab" onclick="setF('전기',this)">전공기초</button>
-      <button class="ftab" onclick="setF('교선',this)">균형교필</button>
-      <button class="ftab" onclick="setF('기타',this)">교양선택</button>
+      <button class="ftab" data-f="전필" onclick="setF('전필')">전공필수</button>
+      <button class="ftab" data-f="전선" onclick="setF('전선')">전공선택</button>
+      <button class="ftab" data-f="교필" onclick="setF('교필')">공통교필</button>
+      <button class="ftab" data-f="학기초" onclick="setF('학기초')">학문기초교필</button>
+      <button class="ftab" data-f="전기" onclick="setF('전기')">전공기초</button>
+      <button class="ftab" data-f="교선" onclick="setF('교선')">균형교필</button>
+      <button class="ftab" data-f="기타" onclick="setF('기타')">교양선택</button>
     </div>
-  </div>
-</div>
-<div class="ctrl" style="gap:6px;border-top:none;padding-top:8px;padding-bottom:8px;background:var(--surface2)">
-  <span style="font-size:11px;color:var(--muted);font-weight:600;white-space:nowrap">수강 상태</span>
-  <div class="ftabs" id="statusTabs">
-    <button class="ftab on" onclick="setStatusF('전체',this)">전체</button>
-    <button class="ftab" onclick="setStatusF('수강완료',this)">수강완료</button>
-    <button class="ftab" onclick="setStatusF('수강중',this)">수강중</button>
-    <button class="ftab" onclick="setStatusF('수강예정',this)">수강예정</button>
-    <button class="ftab" onclick="setStatusF('재수강',this)">재수강</button>
-    <button class="ftab" onclick="setStatusF('미수강',this)">미수강</button>
+    <span class="filter-lbl">수강 상태</span>
+    <div class="ftabs" id="statusTabs">
+      <button class="ftab" data-f="수강완료" onclick="setStatusF('수강완료')">수강완료</button>
+      <button class="ftab" data-f="수강중" onclick="setStatusF('수강중')">수강중</button>
+      <button class="ftab" data-f="수강예정" onclick="setStatusF('수강예정')">수강예정</button>
+      <button class="ftab" data-f="재수강" onclick="setStatusF('재수강')">재수강</button>
+      <button class="ftab" data-f="미수강" onclick="setStatusF('미수강')">미수강</button>
+    </div>
   </div>
 </div>
 
 <!-- 학기별 탭 -->
 <div class="ctrl sem-tab-row" style="gap:6px;padding-top:8px;padding-bottom:8px;border-top:none">
-  <span style="font-size:11px;color:var(--muted);font-weight:600;white-space:nowrap;padding-right:4px">학기별 보기</span>
-  <div class="ftabs" id="semTabs">
+    <div class="ftabs" id="semTabs">
     <button class="ftab on" data-sem="전체" onclick="setSemF('전체',this)">전체 학기</button>
     <button class="ftab" data-sem="1-1" onclick="setSemF('1-1',this)">1-1</button>
     <button class="ftab" data-sem="1-2" onclick="setSemF('1-2',this)">1-2</button>
@@ -760,6 +765,7 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
     <button class="ftab" data-sem="계절" onclick="setSemF('계절',this)">계절학기</button>
     <button class="ftab" data-sem="미지정" onclick="setSemF('미지정',this)">미지정</button>
   </div>
+  <div class="course-count" id="courseCount"></div>
 </div>
 
 <div class="twrap">
@@ -1910,16 +1916,15 @@ function updStats(){
     setHTML('sEarnSub', showProjectedEarn
       ? `<span class="proj-badge" style="background:var(--green-light);color:var(--green);border-color:#86efac">전체반영</span>`
       : `<span class="proj-badge">예상</span>`);
-    setText('sRem', Math.max(0,req.total-earnDisplay));
   } else {
     setText('sEarn', earn);
-    setText('sEarnSub', '');
-    setText('sRem', Math.max(0,req.total-earn));
+    setText('sEarnSub', planEarn>0 ? `+${planEarn} 예정` : '');
   }
+  setText('sEarnOf', `/ ${req.total}`);
   const forfeitList=C.filter(c=>c.status==='학점포기');
   const forfeitCred=forfeitList.reduce((s,c)=>s+(c.credits||0),0);
-  setText('sCnt', C.length-forfeitList.length);
-  setHTML('sCntS', `완료 ${done.length} · 수강중 ${doing.length} · 미수강 ${C.filter(c=>c.status==='미수강').length}${forfeitList.length?`<br>포기 ${forfeitCred}학점`:''}`);
+  setText('courseCount', [['과목',C.length-forfeitList.length],['완료',done.length],['수강중',doing.length],['예정',planned.length],['미수강',C.filter(c=>c.status==='미수강').length]]
+    .filter(([,n],i)=>!i||n).map(([t,n])=>`${t} ${n}`).join(' · ')+(forfeitList.length?` · 포기 ${forfeitCred}학점`:''));
   setText('ytag', `${yr}학번`);
 
   // 분류별 GPA 카드 — 예상성적 반영 토글에 따라 실제/예상 값을 선택
@@ -1958,7 +1963,6 @@ function updStats(){
     {l:'균형교양필수',e:cat['교선']||0,p:catPlan['교선']||0,  n:req.균형,   ci:'c1'},
     {l:'교양선택',e:cat['기타']||0,p:catPlan['기타']||0,      n:etcMin,     ci:'c1'},
     ...(req.전기!=null?[{l:'전공기초',e:cat['전기']||0,p:catPlan['전기']||0,n:req.전기,ci:'c3'}]:[]),
-    {l:'총 취득 학점',e:earn,          p:planEarn,             n:req.total,  ci:'c4'},
   ];
   document.getElementById('ccards').innerHTML=defs.map(d=>{
     const pct    = d.n>0?Math.min(100,d.e/d.n*100):0;
@@ -2012,17 +2016,24 @@ function prereqList(c){
 }
 
 // ── RENDER TABLE ──
-function setF(f,el){
-  filt=f;
-  document.getElementById('catTabs').querySelectorAll('.ftab').forEach(t=>t.classList.remove('on'));
-  el.classList.add('on');
-  render();
+// 같은 항목을 다시 누르면 '전체'로 해제
+function setF(f){ filt=filt===f?'전체':f; updFilters(); render(); }
+function setStatusF(s){ statusFilt=statusFilt===s?'전체':s; updFilters(); render(); }
+function toggleFilter(){
+  const p=$id('filterPanel'), open=p.style.display==='none';
+  p.style.display=open?'':'none';
+  $id('filterBtn').setAttribute('aria-expanded',open);
+  updFilters();
 }
-function setStatusF(s,el){
-  statusFilt=s;
-  document.getElementById('statusTabs').querySelectorAll('.ftab').forEach(t=>t.classList.remove('on'));
-  el.classList.add('on');
-  render();
+function updFilters(){
+  const on=[];
+  if(filt!=='전체') on.push([catLabel(filt),`setF('${filt}')`]);
+  if(statusFilt!=='전체') on.push([statusFilt,`setStatusF('${statusFilt}')`]);
+  [['catTabs',filt],['statusTabs',statusFilt]].forEach(([id,v])=>$id(id).querySelectorAll('.ftab').forEach(t=>t.classList.toggle('on',t.dataset.f===v)));
+  setText('filterBtn',on.length?`필터 ${on.length}`:'필터');
+  $id('filterBtn').classList.toggle('on',on.length>0);
+  $id('filterOn').style.display=on.length&&$id('filterPanel').style.display==='none'?'':'none'; // 펼쳤을 때는 아래에서 보이므로 숨김
+  setHTML('filterOn',on.map(([t,fn])=>`<button class="ftab on" onclick="${fn}" aria-label="${t} 필터 해제">${t} ✕</button>`).join(''));
 }
 function setSemF(s,el){
   // '전체 학기'를 누르면 선택 해제, 학기 탭은 누를 때마다 선택/해제 (여러 개 동시 선택 가능)
