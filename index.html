@@ -918,6 +918,8 @@ tbody td.req-td{box-shadow:inset 2px 0 0 #fbb4b4}
 .tt-x{position:absolute;right:0;top:3px;width:28px;height:28px;border:none;border-radius:4px;background:none;color:var(--muted);font-size:13px;cursor:pointer}
 .tt-x:hover{background:var(--red-light);color:var(--red)}
 .tt-form-link{border:none;background:none;font-family:var(--font);font-size:12px;color:var(--text2);padding:6px 5px;cursor:pointer}
+.tt-top-sel{display:flex;gap:6px;min-width:0}
+.tt-top-sel select{min-width:0}
 .tt-form-link:hover{color:var(--accent)}.tt-form-link.del:hover{color:var(--red)}
 .tt-cell{height:auto}
 @media(max-width:768px){
@@ -1456,7 +1458,14 @@ tbody td.req-td{box-shadow:inset 2px 0 0 #fbb4b4}
         </div>
         <div class="tt-finder-top" id="ttTermRow">
           <label for="ttTermSelect">참고할 시간표</label>
-          <select id="ttTermSelect" onchange="setTtTerm(this.value)"></select>
+          <span class="tt-top-sel">
+            <select id="ttTermSelect" onchange="setTtTerm(this.value)"></select>
+            <select id="ttKindSelect" aria-label="강의 종류" onchange="setTtKind(this.value)">
+              <option value="">전체 강의</option>
+              <option value="el">e-러닝</option>
+              <option value="sc">세종사이버대 e-러닝</option>
+            </select>
+          </span>
         </div>
         <input class="finp" id="ttSearch" type="search" name="tt-course-search" autocomplete="off" placeholder="과목명, 교수명으로 검색" oninput="ttMsg='';ttToggled.clear();renderTtFinder()">
         <div class="tt-find-msg" id="ttFindMsg"></div>
@@ -4431,6 +4440,13 @@ async function syncTtTerm(){
   sel.value=ttTerm;
   await loadTtTermData();
 }
+// 강의 종류로 거르기 (엑셀의 '사이버강좌' 칸 기준)
+let ttKind='';
+function setTtKind(v){ ttKind=v; ttMsg=''; ttToggled.clear(); renderTtFinder(); }
+function ttKindOk(r){
+  const c=String(r.cyber||'');
+  return ttKind==='el' ? /^본교.*e-러닝/.test(c) : ttKind==='sc' ? c.includes('세종사이버') : true;
+}
 function setTtTerm(v){ ttToggled.clear(); ttTerm=v; ttTermManual=true; ttMsg=''; loadTtTermData(); }
 
 async function loadTtTermData(){
@@ -4747,9 +4763,10 @@ function renderTtFinder(){
   if(ttTerms && !ttTerms.length){ box.innerHTML='<div class="tt-empty">아직 등록된 시간표 자료가 없습니다.</div>'; return; }
   if(ttTermLoading || !rows){ box.innerHTML='<div class="tt-empty">시간표 자료를 불러오는 중...</div>'; return; }
   const words=document.getElementById('ttSearch').value.trim().split(/\s+/).filter(Boolean).map(ttNameKey);
+  const pool=ttKind?rows.filter(ttKindOk):rows;
   const found=words.length
-    ? rows.filter(r=>{ const h=ttNameKey(r.name+' '+r.prof+' '+r.code+' '+r.dept); return words.every(w=>h.includes(w)); })
-    : rows.filter(r=>r.dept==='건축공학과');
+    ? pool.filter(r=>{ const h=ttNameKey(r.name+' '+r.prof+' '+r.code+' '+r.dept); return words.every(w=>h.includes(w)); })
+    : ttKind ? pool : rows.filter(r=>r.dept==='건축공학과'); // 종류를 고르면 모든 학과에서
   // 이미 B0 이상(또는 P)을 받아 재수강할 수 없는 과목은 목록에서 뺀다
   const hideMemo={}, hidden=r=>{ const k=ttNameKey(r.name); if(!(k in hideMemo)){ const p=ttPickPlan(r); hideMemo[k]=p.how==='blocked' && p.c.status==='수강완료'; } return hideMemo[k]; };
   const hit=found.filter(r=>!hidden(r));
@@ -4785,7 +4802,7 @@ function renderTtFinder(){
     const picked=rs.find(r=>ttPickPlan(r).how==='picked');
     return ttGroupHead('d'+k,open,rs[0].name,[[...new Set(rs.map(r=>Number(r.credits)||0))].join('·')+'학점',picked?`✓ ${picked.sec}분반`:''].filter(Boolean).join(' · '))
       +(open?`<div class="tt-group-body">${rs.map(r=>row(r,true)).join('')}</div>`:'');
-  }).join('')||`<div class="tt-empty">${found.length?'이미 B0 이상 받은 과목이라 목록에서 뺐습니다.':'찾는 과목이 없습니다.'}</div>`);
+  }).join('')||`<div class="tt-empty">${found.length?'이미 B0 이상 받은 과목이라 목록에서 뺐습니다.':ttKind&&!words.length?'이 학기에는 해당 강의가 없습니다.':'찾는 과목이 없습니다.'}</div>`);
 }
 
 // ── 관리자: 시간표 자료 올리기 ──
