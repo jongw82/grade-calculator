@@ -105,7 +105,6 @@ body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:1
 .tt-group-body{display:flex;flex-direction:column;gap:6px;flex-shrink:0;padding-left:10px;border-left:2px solid var(--border2);margin-left:6px}
 .tt-finder-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:700}
 .tt-finder-top select{padding:5px 8px;border:1px solid var(--border);border-radius:8px;font-family:var(--font);font-size:12px;background:var(--surface);color:var(--text)}
-.tt-finder-note{font-size:11px;color:var(--muted);line-height:1.5}
 .tt-find-msg{display:none;font-size:12px;line-height:1.5;color:var(--accent);background:var(--accent-light);border-radius:8px;padding:7px 10px}
 .tt-results{overflow-y:auto;max-height:260px;display:flex;flex-direction:column;gap:6px}
 .tt-find-count{font-size:11px;color:var(--muted);font-weight:600}
@@ -117,6 +116,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:1
 .tt-find-time{font-size:12px;color:var(--text2)}
 .tt-find-time b{color:var(--red);font-weight:600}
 .tt-find-sub{font-size:11px;color:var(--muted)}
+.tt-find-note{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden}
 .tt-find-btn{flex-shrink:0;max-width:96px;background:var(--accent);color:#fff;border:1px solid var(--accent);border-radius:8px;padding:6px 10px;font-size:11px;font-weight:700;font-family:var(--font);cursor:pointer}
 .tt-find-row.picked .tt-find-btn{background:var(--surface);color:var(--accent)}
 .tt-find-btn:disabled{background:var(--surface2);border-color:var(--border);color:var(--muted);cursor:default}
@@ -179,7 +179,6 @@ body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:1
 .tt-day-btn{width:28px;height:26px;border-radius:6px;border:1px solid var(--border);background:var(--surface2);color:var(--text2);font-size:11px;font-weight:700;cursor:pointer;font-family:var(--font)}
 .tt-day-btn.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .tt-time-input{width:78px;padding:5px 6px;border:1px solid var(--border);border-radius:6px;font-size:12px;font-family:var(--font);background:var(--surface);color:var(--text);cursor:pointer}
-.tt-conflict-warn{background:var(--red-light);color:var(--red);border:1px solid #fca5a5;border-radius:8px;padding:8px 12px;font-size:12px;margin-bottom:14px;display:none}
 .icon-btn:hover{background:var(--surface2);color:var(--text2)}
 
 /* SUMMARY */
@@ -508,7 +507,6 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
 .trend-tip b{color:var(--text);font-size:13px;margin-right:3px}
 .trend-tip-h{font-weight:700;color:var(--text)}
 .trend-tip-s{font-size:11px;color:var(--muted)}
-.trend-note{font-size:11px;color:var(--muted);line-height:1.5}
 .trend-empty{padding:18px 0;font-size:13px;color:var(--muted)}
 .trend-tbl-wrap{overflow-x:auto;margin-bottom:6px}
 .trend-tbl{min-width:0;margin:0;font-variant-numeric:tabular-nums}
@@ -667,9 +665,9 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
 </header>
 
 <div class="sbar">
-  <div class="scard"><div class="slabel">평균 학점 (GPA)</div><div class="sval gpa" id="sGPA">—</div><div class="ssub" id="sGPASub">4.5 만점</div></div>
-  <div class="scard"><div class="slabel">취득 학점</div><div class="sval earn" id="sEarn">0</div><div class="ssub" id="sEarnSub">수강완료 기준</div></div>
-  <div class="scard"><div class="slabel">졸업까지 남은 학점</div><div class="sval rem" id="sRem">—</div><div class="ssub" id="sRemT">총 130학점 기준</div></div>
+  <div class="scard"><div class="slabel">평균 학점 (GPA)</div><div class="sval gpa" id="sGPA">—</div><div class="ssub" id="sGPASub"></div></div>
+  <div class="scard"><div class="slabel">취득 학점</div><div class="sval earn" id="sEarn">0</div><div class="ssub" id="sEarnSub"></div></div>
+  <div class="scard"><div class="slabel">졸업까지 남은 학점</div><div class="sval rem" id="sRem">—</div><div class="ssub" id="sRemT"></div></div>
   <div class="scard"><div class="slabel">등록 과목 수</div><div class="sval" id="sCnt">0</div><div class="ssub" id="sCntS">—</div></div>
   <div class="scard target-card" onclick="startTargetEdit()" title="클릭해서 목표 학점 설정"><div class="slabel">목표 학점 ✏️</div><div class="sval target" id="sTarget">—</div><div class="ssub" id="sTargetSub">클릭해서 설정</div></div>
 </div>
@@ -689,7 +687,6 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
   </div>
   <div id="trendWrap" style="display:none">
     <div class="trend-body" id="trendBody"></div>
-    <div class="trend-note" id="trendNote"></div>
   </div>
 </div>
 
@@ -1019,7 +1016,6 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
     <div id="ttSemCredits" style="font-size:12px;color:var(--text2);font-weight:600;margin-bottom:10px"></div>
     <div class="tt-body">
       <div class="tt-main">
-        <div class="tt-conflict-warn" id="ttConflictWarn"></div>
         <div class="tt-grid-wrap">
           <div class="tt-grid" id="ttGrid"></div>
         </div>
@@ -1035,7 +1031,6 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
           <select id="ttTermSelect" onchange="setTtTerm(this.value)"></select>
         </div>
         <input class="finp" id="ttSearch" type="search" name="tt-course-search" autocomplete="off" placeholder="과목명, 교수명으로 검색" oninput="ttMsg='';ttToggled.clear();renderTtFinder()">
-        <div class="tt-finder-note" id="ttFinderNote">지난 학기 자료로 짜는 예상 시간표예요. 실제 개설 여부와 시간은 달라질 수 있어요.</div>
         <div class="tt-find-msg" id="ttFindMsg"></div>
         <div class="tt-results" id="ttResults"></div>
       </div>
@@ -1748,10 +1743,10 @@ function updTarget(cur){
     return;
   }
   setText('sTarget', fmtGpa(targetGpa));
-  if(cur==null){ setText('sTargetSub','4.5 만점'); return; }
+  if(cur==null){ setText('sTargetSub',''); return; }
   const gap=Math.round((targetGpa-cur)*10000)/10000;
   setHTML('sTargetSub', gap>0
-    ? `현재보다 <b style="color:var(--purple)">+${fmtGpa(gap)}</b> 필요`
+    ? `<b style="color:var(--purple)">+${fmtGpa(gap)}</b> 필요`
     : `<b style="color:var(--green)">목표 달성 ✓</b>`);
 }
 function startTargetEdit(){
@@ -1899,25 +1894,24 @@ function updStats(){
 
   if(showProjected){
     setText('sGPA', projGPA);
-    setHTML('sGPASub', `4.5 만점 <span class="proj-badge">예상 ${projCount}과목 반영</span>`);
+    setHTML('sGPASub', `<span class="proj-badge">예상 ${projCount}과목 반영</span>`);
   } else {
     setText('sGPA', gc>0?(gs/gc).toFixed(4):'—');
-    setText('sGPASub', '4.5 만점');
+    setText('sGPASub', '');
   }
   updTarget(showProjected ? (projGC>0?projGS/projGC:null) : (gc>0?gs/gc:null));
 
   if(earnIsProjected){
     setText('sEarn', earnDisplay);
     setHTML('sEarnSub', showProjectedEarn
-      ? `수강완료+예정 <span class="proj-badge" style="background:var(--green-light);color:var(--green);border-color:#86efac">전체반영</span>`
-      : `수강완료+예정 <span class="proj-badge">예상</span>`);
+      ? `<span class="proj-badge" style="background:var(--green-light);color:var(--green);border-color:#86efac">전체반영</span>`
+      : `<span class="proj-badge">예상</span>`);
     setText('sRem', Math.max(0,req.total-earnDisplay));
   } else {
     setText('sEarn', earn);
-    setText('sEarnSub', '수강완료 기준');
+    setText('sEarnSub', '');
     setText('sRem', Math.max(0,req.total-earn));
   }
-  setText('sRemT', `총 ${req.total}학점 기준`);
   const forfeitList=C.filter(c=>c.status==='학점포기');
   const forfeitCred=forfeitList.reduce((s,c)=>s+(c.credits||0),0);
   setText('sCnt', C.length-forfeitList.length);
@@ -1948,7 +1942,7 @@ function updStats(){
     return`<div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 12px">
       <div style="font-size:10px;color:var(--muted);font-weight:600;margin-bottom:4px;text-transform:uppercase;letter-spacing:.4px">${d.label}${projTag}</div>
       <div style="font-size:20px;font-weight:800;letter-spacing:-1px;color:${d.gc>0?d.color:'var(--border2)'};">${gpa}</div>
-      <div style="font-size:10px;color:var(--muted);margin-top:2px">${d.gc>0?`${d.gc}학점 기준`:'이수 없음'}</div>
+      <div style="font-size:10px;color:var(--muted);margin-top:2px">${d.gc>0?`${d.gc}학점`:''}</div>
     </div>`;
   }).join('');
 
@@ -1981,7 +1975,7 @@ function updStats(){
       <div class="cc-st">${ok
         ? (d.e>d.n?`+${d.e-d.n}학점 초과 ✓`:'이수 완료 ✓')
         : hasplan
-          ? `${d.n-d.e}학점 남음 (예정 포함 시 ${Math.max(0,d.n-d.e-d.p)}학점)`
+          ? `${d.n-d.e}학점 남음`
           : `${d.n-d.e}학점 남음`
       }</div>
     </div>`;
@@ -2129,10 +2123,6 @@ function renderTrend(){
   setText('trendTableBtn',trendTable?'그래프로 보기':'표로 보기');
   $id('trendTableBtn').style.display=pts.length?'':'none';
   $id('trendLegend').style.display=pts.length&&!trendTable?'':'none';
-  const notes=[];
-  if(pts.some(p=>p.extra)) notes.push(`${pts.filter(p=>p.extra).map(p=>p.k==='계절'?'계절학기':'학기 미지정 과목').join('과 ')}은 들은 순서를 알 수 없어 맨 뒤에 표시했어요.`);
-  if(!trendTable && pts.some(p=>p.proj)) notes.push('속이 빈 점은 예상성적이 들어간 학기예요.');
-  setText('trendNote',notes.join(' '));
   if(!pts.length){ box.innerHTML='<div class="trend-empty">수강완료 과목에 성적과 이수학기를 입력하면 그래프가 나와요.</div>'; return; }
   if(trendTable){
     box.innerHTML=`<div class="trend-tbl-wrap"><table class="trend-tbl"><thead><tr><th>학기</th><th>학기 평균</th><th>누적 평균</th><th>평균에 든 학점</th></tr></thead><tbody>${
@@ -2245,8 +2235,8 @@ function render(){
     const useEarn = showProjected ? semProjEarn : semEarn;
     const useGPA  = showProjected ? semProjGPA  : (semGC>0?(semGS/semGC).toFixed(2):'—');
     const earnLabel = showProjected ? '이수+예정 학점' : '이수 학점';
-    const earnSub   = showProjected ? `수강완료+예정 <span class="proj-badge" style="margin-left:2px">예상</span>` : '수강완료 기준';
-    const gpaSub    = showProjected ? `4.5 만점 <span class="proj-badge" style="margin-left:2px">예상 ${semProjCount}과목</span>` : '4.5 만점';
+    const earnSub   = showProjected ? `<span class="proj-badge" style="margin-left:2px">예상</span>` : '';
+    const gpaSub    = showProjected ? `<span class="proj-badge" style="margin-left:2px">예상 ${semProjCount}과목</span>` : '';
 
     const SEM_ORDER=['1-1','1-2','2-1','2-2','3-1','3-2','4-1','4-2','계절','미지정'];
     const selKeys=SEM_ORDER.filter(k=>semSel.has(k));
@@ -2273,7 +2263,6 @@ function render(){
       <div style="background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:10px 14px">
         <div style="font-size:10px;color:var(--muted);font-weight:600;margin-bottom:4px">등록 학점</div>
         <div style="font-size:22px;font-weight:800;color:var(--text2)">${rows.filter(r=>r.status!=='학점포기' && !isRetakeExcluded(r) && !(r.retakePlan && rows.some(x=>x.retakePlanOf===r.id && x.status!=='학점포기'))).reduce((s,r)=>s+r.credits,0)}</div>
-        <div style="font-size:10px;color:var(--muted);margin-top:2px">재수강 중복 제외 합계</div>
       </div>`;
     sumEl.style.display='block';
   } else {
@@ -3748,6 +3737,23 @@ function findConflicts(courses){
   return conflicts;
 }
 
+// 시간이 겹치는 블록끼리 칸을 나눠 나란히 놓기: "과목번호|시간번호" -> {i:몇 번째, n:몇 등분}
+function ttLanes(list){
+  const out=new Map(), items=[];
+  list.forEach((c,ci)=>(c.ttSlots||[]).forEach((s,si)=>{ if(!s.online) items.push({k:`${ci}|${si}`,day:s.day,a:timeToMin(s.start),b:timeToMin(s.end)}); }));
+  TT_DAYS.forEach(day=>{
+    let group=[], ends=[], until=-1;
+    const flush=()=>{ group.forEach(x=>out.set(x.k,{i:x.i,n:ends.length})); group=[]; ends=[]; };
+    items.filter(x=>x.day===day).sort((x,y)=>x.a-y.a||y.b-x.b).forEach(x=>{
+      if(x.a>=until) flush();
+      let i=ends.findIndex(e=>e<=x.a); if(i<0) i=ends.length;
+      ends[i]=x.b; x.i=i; group.push(x); until=Math.max(until,x.b);
+    });
+    flush();
+  });
+  return out;
+}
+
 function renderTimetable(){
   renderTtFinder();
   renderTtApplyBar();
@@ -3785,10 +3791,11 @@ function renderTimetable(){
   const dayColWidth=`calc((100% - 52px) / 5)`;
   const onlineRowTop = 28 + totalHours*32; // 온라인 행 시작 y좌표
   let blocksHtml='';
+  const lanes=ttLanes(planned);
   // 온라인 슬롯은 같은 요일 칸에 여러 과목이 겹칠 수 있어 인덱스별로 살짝 겹쳐 표시
   const onlineByDay={};
   planned.forEach((c,idx)=>{
-    (c.ttSlots||[]).forEach(s=>{
+    (c.ttSlots||[]).forEach((s,si)=>{
       const dayIdx=TT_DAYS.indexOf(s.day);
       if(dayIdx<0) return;
       if(s.online){
@@ -3801,8 +3808,9 @@ function renderTimetable(){
       const top = 28 + ((startMin - TT_START_HOUR*60)/60)*32;
       const height = ((endMin-startMin)/60)*32;
       const isConflict = conflicts.has(`${c.id}|${s.day}|${startMin}`);
+      const lane=lanes.get(`${idx}|${si}`)||{i:0,n:1};
       blocksHtml+=`<div class="tt-block ${ttColorClass(idx)}${isConflict?' conflict':''}"
-        style="top:${top}px;height:${Math.max(height,18)}px;left:calc(52px + ${dayIdx} * ${dayColWidth} + 2px);width:calc(${dayColWidth} - 4px)"
+        style="top:${top}px;height:${Math.max(height,18)}px;left:calc(52px + ${dayIdx+lane.i/lane.n} * ${dayColWidth} + 2px);width:calc(${dayColWidth} / ${lane.n} - ${lane.n>1?3:4}px)"
         title="${c.name} ${s.start}~${s.end}${isConflict?' (시간 겹침!)':''}">
         ${c.name}<div class="tt-block-time">${s.start}~${s.end}</div>
       </div>`;
@@ -3823,19 +3831,10 @@ function renderTimetable(){
   gridEl.insertAdjacentHTML('beforeend', `<div style="position:absolute;inset:0;pointer-events:none">${blocksHtml}</div>`);
   gridEl.style.position='relative';
 
-  // ── 충돌 경고 배너 ──
-  const warnEl=document.getElementById('ttConflictWarn');
-  if(conflicts.size>0){
-    warnEl.style.display='block';
-    warnEl.textContent=`⚠️ 시간이 겹치는 과목이 있어요. 빨간 테두리로 표시된 블록을 확인해주세요.`;
-  } else {
-    warnEl.style.display='none';
-  }
-
   // ── 과목별 시간 등록 목록 ──
   const listEl=document.getElementById('ttCourseList');
   if(planned.length===0){
-    listEl.innerHTML=`<div class="tt-empty">아직 시간표에 넣은 과목이 없어요.<br>과목을 검색해서 넣어보세요. 과목 표에서 이 학기 수강예정으로 지정한 과목도 여기에 나타나요.</div>`;
+    listEl.innerHTML=`<div class="tt-empty">아직 넣은 과목이 없어요.</div>`;
     return;
   }
   listEl.innerHTML=planned.map((c,idx)=>{
@@ -3847,7 +3846,7 @@ function renderTimetable(){
       <span class="tt-course-swatch ${ttColorClass(idx)}"></span>
       <span class="tt-course-name">${c.name}</span>
       ${c.a?'<span class="tt-new-tag">반영 전</span>':''}
-      ${c.ttSrc?`<span class="tt-src">${ttEsc(ttTermLabel(c.ttSrc.term))} 기준 · ${ttEsc(c.ttSrc.sec)}분반${c.ttSrc.prof?' · '+ttEsc(c.ttSrc.prof):''}</span>`:''}
+      ${c.ttSrc?`<span class="tt-src">${ttEsc(c.ttSrc.sec)}분반${c.ttSrc.prof?' · '+ttEsc(c.ttSrc.prof):''}</span>`:''}
       ${slotsHtml}
       <button class="tt-add-slot-btn" onclick="ttFindFor('${c.id}')">분반 찾기</button>
       <button class="tt-add-slot-btn" onclick="toggleTtForm('${c.id}')">${ttEditingId===c.id?'닫기':'+ 시간 추가'}</button>
@@ -4128,7 +4127,7 @@ function ttClick(i){
   if(p.how==='blocked') return;
   if(p.how==='picked'){
     // 분반만 바꿨던 기존 과목은 원래 시간으로, 그 밖에는 시간표에서 뺀다
-    if(p.v.c && p.v.a){ ttDraftEdit().add=ttDraftOf().add.filter(a=>a!==p.v.a); ttMsg=`'${p.v.name}'을(를) 원래 시간으로 되돌렸어요.`; ttDraftSaved(); }
+    if(p.v.c && p.v.a){ ttDraftEdit().add=ttDraftOf().add.filter(a=>a!==p.v.a); ttMsg=''; ttDraftSaved(); }
     else ttDrop(p.v.id);
     return;
   }
@@ -4139,7 +4138,7 @@ function ttClick(i){
   const slots=ttSlotsOf(r), known=p.v||ttResolve(r.name,ttSem).c;
   d.add.push({id:ttNewId(),name:known?known.name:ttSafeName(r.name),credits:known?known.credits||0:Number(r.credits)||0,slots,
     src:{term:ttTerm,key:ttRowKey(r),sec:r.sec,prof:r.prof,room:r.room},dept:r.dept,cat:r.cat,note:r.note,cyber:r.cyber});
-  ttMsg=`'${known?known.name:ttSafeName(r.name)}' ${r.sec}분반을 시간표에 넣었어요.`+(slots.length?'':' 자료에 시간이 없는 과목이라 시간은 직접 추가해주세요.');
+  ttMsg=slots.length?'':'시간 정보가 없는 과목이에요. 직접 추가해주세요.';
   ttDraftSaved();
 }
 // 시간표에서 빼기 (과목 목록은 반영하기 전까지 그대로)
@@ -4149,13 +4148,13 @@ function ttDrop(id){
   if(v.a) d.add=d.add.filter(a=>a!==v.a);
   if(v.c) d.off.push(v.c.id);
   ttEditingId=null;
-  ttMsg=`'${v.name}'을(를) 시간표에서 뺐어요.`;
+  ttMsg='';
   ttDraftSaved();
 }
 function ttResetDraft(){
   delete ttDraft[ttSem];
   ttEditingId=null;
-  ttMsg='반영하지 않은 변경을 모두 지웠어요.';
+  ttMsg='';
   ttDraftSaved();
 }
 
@@ -4219,7 +4218,7 @@ function ttApply(){
   const blocked=all.filter(x=>x.how==='blocked').map(x=>x.a);
   if(blocked.length) ttDraft[sem]={add:blocked,off:[]}; else delete ttDraft[sem];
   ttEditingId=null;
-  ttMsg=`과목 목록에 ${todo.length}건을 반영했어요.`;
+  ttMsg='반영했어요.';
   updStats();render();
   ttDraftSaved();
 }
@@ -4228,10 +4227,11 @@ function setTtConfirm(on){ ttConfirm=on; renderTtApplyBar(); }
 function renderTtApplyBar(){
   const el=document.getElementById('ttApplyBar'), list=ttChanges(), n=list.filter(x=>x.how!=='blocked').length;
   if(!list.length) ttConfirm=false;
+  el.style.display=list.length?'':'none';
   const cnt=t=>list.filter(x=>x.type===t).length;
   const sum=[['add','추가'],['edit','시간 변경'],['off','빼기']].filter(([t])=>cnt(t)).map(([t,l])=>`${l} ${cnt(t)}`).join(' · ');
-  el.innerHTML=(ttConfirm?`<div class="tt-apply-list"><b>반영하면 과목 목록이 이렇게 바뀌어요</b>${list.map(x=>`<div><span>${ttEsc(x.name)}</span> ${ttEsc(x.text)}</div>`).join('')}</div>`:'')
-    +`<div class="tt-apply-row"><div class="tt-apply-msg">${list.length?`아직 반영하지 않은 변경이 있어요. ${sum}`:'과목 목록과 같은 상태예요. 여기서 바꿔도 반영하기 전에는 성적 계산에 영향이 없어요.'}</div>
+  el.innerHTML=(ttConfirm?`<div class="tt-apply-list">${list.map(x=>`<div><span>${ttEsc(x.name)}</span> ${ttEsc(x.text)}</div>`).join('')}</div>`:'')
+    +`<div class="tt-apply-row"><div class="tt-apply-msg">${sum}</div>
     ${ttConfirm?`<button class="btn" onclick="setTtConfirm(false)">취소</button><button class="btn btn-p" onclick="ttApply()"${n?'':' disabled'}>반영하기</button>`
       :`${list.length?'<button class="btn" onclick="ttResetDraft()">변경 지우기</button>':''}<button class="btn btn-p" onclick="setTtConfirm(true)"${n?'':' disabled'}>내 성적 계산기에 반영</button>`}</div>`;
 }
@@ -4272,14 +4272,13 @@ function ttImportOne({c,how}){
 function ttImport(i){
   const x=ttMineShown[i]; if(!x) return;
   ttImportOne(x);
-  const v=ttView().find(v=>ttNameKey(v.name)===ttNameKey(x.c.name));
-  ttMsg=`'${x.c.name}'을(를) 시간표로 가져왔어요.`+(v && !v.ttSlots.length?" 시간은 과목 옆의 '분반 찾기'나 '+ 시간 추가'로 채워주세요.":'');
+  ttMsg='';
   ttDraftSaved();
 }
 function ttImportSem(){
   const list=ttMineShown.filter(x=>x.g===2); if(!list.length) return;
   list.forEach(ttImportOne);
-  ttMsg=`${ttSem} 권장 과목 ${list.length}개를 시간표로 가져왔어요. 시간은 과목 옆의 '분반 찾기'로 채워주세요.`;
+  ttMsg='';
   ttDraftSaved();
 }
 function renderTtMine(box){
@@ -4290,16 +4289,16 @@ function renderTtMine(box){
   const groups=title.map((t,g)=>({t,g,items:ttMineShown.map((x,i)=>({...x,i})).filter(x=>x.g===g)})).filter(x=>x.items.length);
   box.innerHTML=groups.map(({t,g,items})=>{
     const key='m'+g, open=searching!==ttToggled.has(key); // 검색 중에는 펼친 상태가 기본
-    return ttGroupHead(key,open,t,`${items.length}과목`,g===2?'<button class="tt-add-slot-btn" onclick="ttImportSem()">모두 가져오기</button>':'')+(open?`<div class="tt-group-body">${items.map(({c,how,i})=>{
+    return ttGroupHead(key,open,t,`${items.length}`,g===2?'<button class="tt-add-slot-btn" onclick="ttImportSem()">모두 가져오기</button>':'')+(open?`<div class="tt-group-body">${items.map(({c,how,i})=>{
       const time=how==='retake'?'':(c.ttSlots||[]).map(s=>s.online?'온라인':`${s.day} ${s.start}~${s.end}`).join(', ');
-      const sub=[catLabel(c.category),g===1?`${c.planSem||'학기 미지정'} 예정`:'',c.semester?`권장 ${c.semester}`:'',how==='retake'&&c.grade&&c.grade!=='-'?`받은 성적 ${c.grade}`:''].filter(Boolean).join(' · ');
+      const sub=[g===1?`${c.planSem||'학기 미지정'} 예정`:'',g===3&&c.semester?`권장 ${c.semester}`:'',how==='retake'&&c.grade&&c.grade!=='-'?`받은 성적 ${c.grade}`:''].filter(Boolean).join(' · ');
       return `<div class="tt-find-row"><div class="tt-find-info">
         <div class="tt-find-name">${ttEsc(c.name)} <span>${ttEsc(c.credits||0)}학점</span></div>
         ${time?`<div class="tt-find-time">${ttEsc(time)}</div>`:''}
-        <div class="tt-find-sub">${ttEsc(sub)}</div>
+        ${sub?`<div class="tt-find-sub">${ttEsc(sub)}</div>`:''}
       </div><button class="tt-find-btn" onclick="ttImport(${i})">${how==='retake'?'재수강으로 가져오기':g===0?'다시 넣기':'가져오기'}</button></div>`;
     }).join('')}</div>`:'');
-  }).join('')||'<div class="tt-empty">가져올 과목이 없어요.<br>수강중이거나 B0 이상 받은 과목은 가져올 수 없어요.</div>';
+  }).join('')||'<div class="tt-empty">가져올 과목이 없어요.</div>';
 }
 
 function ttFindFor(id){
@@ -4328,8 +4327,7 @@ function renderTtFinder(){
   document.getElementById('ttTabData').classList.toggle('on',!mine);
   document.getElementById('ttTabMine').classList.toggle('on',mine);
   document.getElementById('ttTermRow').style.display=mine?'none':'';
-  document.getElementById('ttSearch').placeholder=mine?'내 과목 검색 (재수강할 과목은 검색하면 나와요)':'과목명, 교수명으로 검색';
-  setText('ttFinderNote',mine?'이 시간표에 없는 내 과목이에요. 가져와도 반영하기 전에는 과목 목록이 바뀌지 않아요.':'지난 학기 자료로 짜는 예상 시간표예요. 실제 개설 여부와 시간은 달라질 수 있어요.');
+  document.getElementById('ttSearch').placeholder=mine?'내 과목 검색':'과목명, 교수명으로 검색';
   const rows=ttTermCache[ttTerm];
   ttShown=[];
   if(mine){ renderTtMine(box); return; }
@@ -4354,29 +4352,28 @@ function renderTtFinder(){
   const all=[...map.entries()], groups=all.slice(0,TT_MAX_RESULTS), query=words.join('');
   ttShown=groups.flatMap(([,rs])=>rs);
   ttGroupKeys=[];
-  const cnt=`${all.length}과목 (강좌 ${hit.length}개)`;
-  const head=(words.length?`검색 결과 ${cnt}`:`건축공학과 ${cnt}`)+(all.length>TT_MAX_RESULTS?` 중 ${TT_MAX_RESULTS}과목만 표시`:'');
+  const head=all.length>TT_MAX_RESULTS?`${all.length}과목 중 ${TT_MAX_RESULTS}과목만 표시`:'';
   const row=(r,inGroup)=>{
     const i=ttShown.indexOf(r), p=ttPickPlan(r), slots=ttSlotsOf(r);
     const over=p.how==='picked'?[]:ttOverlapNames(slots,p.v?p.v.id:null);
     const time=r.time||(r.cyber?'온라인':'시간 미정');
     return `<div class="tt-find-row${p.how==='picked'?' picked':''}">
       <div class="tt-find-info">
-        <div class="tt-find-name">${inGroup?`${ttEsc(r.sec)}분반 <span>${ttEsc(r.prof)}</span>`:`${ttEsc(r.name)} <span>${ttEsc(r.sec)}분반 · ${ttEsc(Number(r.credits)||0)}학점</span>`}</div>
-        <div class="tt-find-time">${ttEsc(time)}${over.length?` <b>${ttEsc(over.join(', '))}와(과) 겹침</b>`:''}</div>
-        <div class="tt-find-sub">${ttEsc([inGroup?'':r.prof,r.room,r.dept,r.cat,r.grade?r.grade+'학년':'',r.type].filter(Boolean).join(' · '))}</div>
-        ${r.note?`<div class="tt-find-sub">${ttEsc(r.note)}</div>`:''}
+        <div class="tt-find-name">${inGroup?`${ttEsc(r.sec)}분반 <span>${ttEsc(r.prof)}</span>`:`${ttEsc(r.name)} <span>${ttEsc(Number(r.credits)||0)}학점</span>`}</div>
+        <div class="tt-find-time">${ttEsc(time)}${over.length?` <b title="${ttEsc(over.join(', '))}">겹침</b>`:''}</div>
+        <div class="tt-find-sub">${ttEsc([inGroup?'':r.prof,r.room,r.dept==='건축공학과'?'':r.dept].filter(Boolean).join(' · '))}</div>
+        ${r.note?`<div class="tt-find-sub tt-find-note" title="${ttEsc(r.note)}">${ttEsc(r.note)}</div>`:''}
       </div>
       <button class="tt-find-btn" onclick="ttClick(${i})"${p.how==='blocked'?' disabled title="지금 수강중인 과목이에요"':''}${p.how==='picked'?' title="누르면 시간표에서 빼요"':''}>${ttEsc(p.label)}</button>
     </div>`;
   };
-  box.innerHTML=`<div class="tt-find-count">${head}</div>`+(groups.map(([k,rs])=>{
+  box.innerHTML=(head?`<div class="tt-find-count">${head}</div>`:'')+(groups.map(([k,rs])=>{
     if(rs.length===1) return row(rs[0],false);
     const open=(groups.length===1||k===query)!==ttToggled.has('d'+k); // 과목을 콕 집어 찾았으면 펼친 상태가 기본
-    const picked=rs.find(r=>ttPickPlan(r).how==='picked'), creds=[...new Set(rs.map(r=>Number(r.credits)||0))];
-    return ttGroupHead('d'+k,open,rs[0].name,`${creds.length===1?creds[0]+'학점 · ':''}분반 ${rs.length}개${picked?` · ✓ ${picked.sec}분반 넣음`:''}`)
+    const picked=rs.find(r=>ttPickPlan(r).how==='picked');
+    return ttGroupHead('d'+k,open,rs[0].name,picked?`✓ ${picked.sec}분반`:'')
       +(open?`<div class="tt-group-body">${rs.map(r=>row(r,true)).join('')}</div>`:'');
-  }).join('')||`<div class="tt-empty">${found.length?'이미 B0 이상 받은 과목이라 목록에서 뺐어요.':'찾는 과목이 없어요.<br>다른 학기 자료에서 찾아보세요.'}</div>`);
+  }).join('')||`<div class="tt-empty">${found.length?'이미 B0 이상 받은 과목이라 목록에서 뺐어요.':'찾는 과목이 없어요.'}</div>`);
 }
 
 // ── 관리자: 시간표 자료 올리기 ──
