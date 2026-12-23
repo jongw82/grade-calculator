@@ -268,8 +268,7 @@ tbody td:last-child{border-right:1px solid var(--border);border-radius:0 10px 10
 /* INLINE GRADE CHIPS — clearly clickable button style */
 .gcell{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 tbody td:nth-child(7) .gcell{justify-content:center}
-tbody td:nth-child(8),tbody td:nth-child(10),tbody td:nth-child(12){text-align:center}
-tbody td:nth-child(11) .retake-cell{justify-content:center}
+tbody td:nth-child(8),tbody td:nth-child(10),tbody td:nth-child(11){text-align:center}
 .gchip{
   display:inline-flex;align-items:center;justify-content:center;
   padding:4px 9px;border-radius:7px;font-size:12px;font-weight:700;
@@ -364,14 +363,10 @@ tbody td.req-td{box-shadow:inset 3px 0 0 #f87171}
 .tsem-btn .ti{font-size:11px}
 
 /* retake cell */
-.retake-cell{display:flex;align-items:center;gap:5px;white-space:nowrap;flex-wrap:wrap}
 .cb{width:15px;height:15px;border:1.5px solid var(--border2);border-radius:4px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s;flex-shrink:0;background:var(--surface)}
 .cb.on{background:var(--orange);border-color:var(--orange)}
 .cb.on::after{content:'✓';color:#fff;font-size:9px;font-weight:700}
 /* 재수강예정 태그 */
-.retake-plan-btn{padding:2px 7px;border-radius:5px;font-size:10px;font-weight:700;cursor:pointer;border:1.5px solid #c4b5fd;background:#f5f3ff;color:var(--purple);font-family:var(--font);transition:all .12s}
-.retake-plan-btn.on{background:var(--purple);border-color:var(--purple);color:#fff}
-.retake-plan-btn:hover{background:var(--purple);color:#fff}
 /* 재수강예정 행 강조 */
 tbody tr.retake-plan-row td{border-top-color:#ddd6fe;border-bottom-color:#ddd6fe}
 tbody tr.retake-plan-row{background:#faf5ff}
@@ -393,9 +388,6 @@ tbody tr.retake-plan-row{background:#faf5ff}
 .badge-기타{background:var(--surface2);color:var(--muted);border:1px solid var(--border)}
 
 .del-btn{background:none;border:none;cursor:pointer;color:var(--muted);font-size:13px;padding:3px 5px;border-radius:5px;transition:all .15s}
-.review-btn{background:var(--accent-light);color:var(--accent);border:1px solid #c5d0fb;cursor:pointer;font-size:10px;font-weight:600;padding:2px 7px;border-radius:999px;margin-left:5px;vertical-align:middle;white-space:nowrap;transition:all .15s;font-family:var(--font)}
-.review-btn:hover{background:var(--accent);color:#fff}
-.review-btn.has-reviews{opacity:1}
 
 /* ── 강의 후기 모달 ── */
 .rv-overlay{position:fixed;inset:0;background:rgba(15,20,50,.4);backdrop-filter:blur(2px);z-index:420;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
@@ -441,9 +433,20 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
 .undo-x:hover{opacity:1}
 @media(max-width:700px){.undo-toast{left:12px;right:12px;transform:none;bottom:16px}.undo-toast .undo-msg{flex:1}.undo-toast.raised{bottom:120px}}
 
-.fab{position:fixed;bottom:24px;right:24px;display:flex;flex-direction:column;gap:7px;align-items:flex-end;z-index:50}
-.fab-btn{background:var(--surface);color:var(--text2);border:1px solid var(--border);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font);box-shadow:0 2px 8px rgba(0,0,0,.09);display:flex;align-items:center;gap:4px;opacity:.6;transition:all .15s}
-.fab-btn:hover{opacity:1;border-color:var(--accent);color:var(--accent)}
+.menu{position:absolute;min-width:150px;padding:5px;background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:200}
+.menu button{display:block;width:100%;padding:8px 11px;border:none;border-radius:6px;background:none;color:var(--text);font-size:13px;font-family:var(--font);text-align:left;white-space:nowrap;cursor:pointer}
+.menu button:hover,.menu button:focus-visible{background:var(--surface2)}
+.menu button.danger{color:var(--red)}
+.menu hr{border:none;border-top:1px solid var(--border);margin:5px 0}
+.row-more{width:30px;height:28px;border:none;border-radius:6px;background:none;color:var(--muted);font-size:18px;line-height:1;cursor:pointer;font-family:var(--font)}
+.row-more:hover{background:var(--surface2);color:var(--text)}
+.row-tag{font-size:9px;border-radius:4px;padding:1px 4px;margin-left:4px;font-weight:600;vertical-align:middle;white-space:nowrap}
+.tag-retake{background:var(--orange-light,#fff7ed);color:var(--orange)}
+.tag-plan{background:#ede9fe;color:var(--purple)}
+.acct{position:relative}
+.acct-btn{display:flex;align-items:center;gap:10px;padding:4px 6px;border:none;border-radius:10px;background:none;color:inherit;font-family:var(--font);cursor:pointer}
+.acct-btn:hover{background:var(--surface2)}
+.acct .menu{top:calc(100% + 6px);right:0}
 
 /* ADD MODAL (only for new courses) */
 .overlay{position:fixed;inset:0;background:rgba(15,20,50,.35);backdrop-filter:blur(2px);z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
@@ -534,7 +537,6 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
   .uavatar{order:2;width:26px;height:26px;font-size:11px}
   .timetable-btn{padding:5px 9px;font-size:11px}
   .icon-btn{padding:5px 6px}
-  .logout-btn{padding:4px 8px;font-size:11px}
 
   .sbar{grid-template-columns:repeat(2,1fr);gap:8px}
   .scard{padding:11px 12px}
@@ -569,8 +571,6 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
   .sp,.gpick{gap:5px}
   .spb,.gpick .gchip{font-size:12px;padding:6px 10px}
 
-  .fab{bottom:16px;right:12px}
-  .fab-btn{font-size:11px;padding:6px 11px}
   .bulk-bar{padding:8px 12px 8px 14px;gap:8px}
   .bulk-actions{gap:4px}
   .bulk-btn{padding:5px 9px;font-size:11px}
@@ -607,8 +607,6 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
 .login-btn:hover{border-color:var(--accent);background:var(--accent-light);color:var(--accent)}
 .login-input{width:100%;margin-top:6px;padding:10px 12px;border:1px solid var(--border);border-radius:9px;font-size:14px;font-family:var(--font);color:var(--text);background:var(--bg);outline:none;transition:border-color .2s}
 .login-input:focus{border-color:var(--accent);background:var(--surface)}
-.logout-btn{background:none;border:1px solid var(--border);border-radius:7px;padding:4px 10px;font-size:12px;color:var(--muted);cursor:pointer;font-family:var(--font);transition:all .15s}
-.logout-btn:hover{border-color:var(--red);color:var(--red)}
 </style>
 </head>
 <body>
@@ -656,11 +654,22 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
     <button class="icon-btn timetable-btn abeek-btn" onclick="openAbeek()" title="공학인증(ABEEK) 요건 충족 여부 확인">🎓 공학인증</button>
     <button class="icon-btn timetable-btn" onclick="openTimetable()" title="수강예정 과목 시간표 보기">🗓️ 시간표</button>
     <button class="icon-btn timetable-btn help-btn" onclick="openHelp()" title="도움말 보기">❓ 도움말</button>
-    <div class="utext"><div class="uname" id="hName">—</div><div class="umeta" id="hMeta">—</div></div>
-    <div class="uavatar" id="hAv">?</div>
-    <button class="icon-btn" onclick="openOnboard(true)">✏️</button>
-    <button class="icon-btn" onclick="openAccount()" title="계정 설정">🔐</button>
-    <button class="logout-btn" onclick="logout()">로그아웃</button>
+    <div class="acct">
+      <button class="acct-btn" id="acctBtn" onclick="toggleAcctMenu()" aria-haspopup="menu" aria-expanded="false" aria-label="내 메뉴">
+        <span class="utext"><span class="uname" id="hName" style="display:block">—</span><span class="umeta" id="hMeta" style="display:block">—</span></span>
+        <span class="uavatar" id="hAv">?</span>
+      </button>
+      <div class="menu" id="acctMenu" style="display:none" onclick="closeMenus()">
+        <button onclick="openOnboard(true)">이름·학번 수정</button>
+        <button onclick="openAccount()">계정 설정</button>
+        <hr>
+        <button onclick="exportData()">내보내기</button>
+        <button onclick="document.getElementById('importFile').click()">불러오기</button>
+        <button id="adminFabBtn" onclick="openAdmin()" style="display:none">관리자 모드</button>
+        <hr>
+        <button onclick="logout()">로그아웃</button>
+      </div>
+    </div>
   </div>
 </header>
 
@@ -773,7 +782,6 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
       <th>수강 상태</th>
       <th>선수강 <span style="font-size:9px;font-weight:400;color:var(--muted);font-style:normal;letter-spacing:0">(<span style="color:#1d4ed8;font-weight:700">굵</span>=필수 <span style="font-style:italic;color:var(--gray)">기</span>=권장)</span></th>
       <th>비고</th>
-      <th>재수강</th>
       <th></th>
     </tr></thead>
     <tbody id="tBody"></tbody>
@@ -803,12 +811,8 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
   <button class="undo-x" onclick="hideUndoToast()" title="닫기">✕</button>
 </div>
 
-<div class="fab">
-  <button class="fab-btn admin-fab-btn" id="adminFabBtn" onclick="openAdmin()" style="display:none">⚙️ 관리자 모드</button>
-  <button class="fab-btn" onclick="exportData()">💾 내보내기</button>
-  <button class="fab-btn" onclick="document.getElementById('importFile').click()">📂 불러오기</button>
-  <input type="file" id="importFile" accept=".json" style="display:none" onchange="loadFile(event)">
-</div>
+<input type="file" id="importFile" accept=".json" style="display:none" onchange="loadFile(event)">
+<div class="menu" id="rowMenu" style="display:none" onclick="closeMenus()"></div>
 
 <!-- 강의 후기 모달 -->
 <div class="rv-overlay" id="rvOverlay" onclick="closeReviewOut(event)">
@@ -2309,7 +2313,7 @@ function render(){
     } else {
       gradeCell = isForfeit && c.grade && c.grade!=='-'
         ? `<span class="gchip gc- disabled" title="학점포기 전 성적 (수강완료로 되돌리면 복구)">${c.grade}</span>`
-        : `<span class="gchip gc- disabled" title="수강완료 후 성적 입력 가능">—</span>`;
+        : '';
     }
 
     // status buttons
@@ -2331,12 +2335,12 @@ function render(){
       const psFill=!!c.planSem;
       semCell=`<button class="tsem-btn${psFill?' filled':''}" style="border-color:${psFill?'#c4b5fd':'var(--border2)'};background:${psFill?'#f5f3ff':'var(--surface2)'};color:${psFill?'var(--purple)':'var(--muted)'}" onclick="openSemPop('${c.id}','plan',this)" title="수강 예정 학기 설정"><span class="ti">${psFill?'🗓️':'＋'}</span>${psDisp}</button>`;
     } else {
-      semCell=`<span style="font-size:11px;color:var(--border2);user-select:none">—</span>`;
+      semCell='';
     }
 
     // prereq — required (bold/blue) vs recommended (italic/gray), both go green when done
     const plist=prereqList(c);
-    let prereqCell='<span style="color:var(--muted);font-size:11px">—</span>';
+    let prereqCell='';
     if(plist.length){
       prereqCell=`<div class="prereq-wrap">${plist.map(p=>{
         const nm=p.name.length>9?p.name.slice(0,9)+'…':p.name;
@@ -2346,17 +2350,6 @@ function render(){
         return`<span class="${baseCls}${okCls}" title="${p.name}${p.isReq?' (필수선수)':' (권장선수)'}"><span class="pr-dot ${dotCls}"></span><span class="pr-name">${nm}</span>${p.ok?'✓':''}</span>`;
       }).join('')}</div>`;
     }
-
-    // retake cell: 체크박스 + 재수강예정 버튼 (원본/사본 구분 표시)
-    const isRetakeCopy = !!c.retakePlanOf;
-    const hasLinkedPlan = !!c.retakePlan; // 원본에 사본이 연결되어 있음
-    const retakePlanBtnLabel = isRetakeCopy ? '재수강예정 사본 ✓' : (hasLinkedPlan ? '재수강예정 ✓' : '재수강예정');
-    const retakePlanBtnTitle = isRetakeCopy ? '클릭하면 이 재수강예정 사본을 삭제해요' : (hasLinkedPlan ? '클릭하면 재수강예정을 취소해요' : '클릭하면 재수강예정 과목을 새로 만들어요 (원본 성적은 유지)');
-    const retakeCell=`<div class="retake-cell">
-      <div class="cb${c.retake?' on':''}" onclick="toggleRetake('${c.id}')" title="${c.retake?'재수강 해제':'재수강 표시'}"></div>
-      ${c.retake?`<span style="font-size:11px;color:var(--orange);font-weight:600">재수강</span>`:''}
-      <button class="retake-plan-btn${(isRetakeCopy||hasLinkedPlan)?' on':''}" onclick="toggleRetakePlan('${c.id}')" title="${retakePlanBtnTitle}">${retakePlanBtnLabel}</button>
-    </div>`;
 
     // category cell: 클릭하면 인라인 select로 변경 가능
     const catCell=`<select class="cat-select badge badge-${c.category}" onchange="setCategory('${c.id}',this.value)" title="클릭해서 분류 변경">
@@ -2371,17 +2364,16 @@ function render(){
 
     return`<tr class="${rowCls}">
       <td class="chk-col"><input type="checkbox" class="rchk" data-id="${c.id}" ${selectedIds.has(c.id)?'checked':''} onchange="toggleRowSelect('${c.id}',this.checked)"></td>
-      <td class="${isReqCat?'req-td':''}" title="${isReqCat?'필수 과목':''}" style="font-weight:600;min-width:120px;${isExcluded?'color:var(--muted)':''}">${c.name}<button class="review-btn" onclick="openReview('${c.name.replace(/'/g,"\\'")}')" title="강의 후기 보기/작성">강의후기</button>${isExcluded?`<span style="font-size:9px;background:#fee2e2;color:var(--red);border-radius:4px;padding:1px 4px;margin-left:4px;font-weight:600;vertical-align:middle">계산제외</span>`:''}${c.retakePlanOf?'<span style="font-size:9px;background:#ede9fe;color:var(--purple);border-radius:4px;padding:1px 4px;margin-left:4px;font-weight:600;vertical-align:middle">재수강예정 사본</span>':''}</td>
+      <td class="${isReqCat?'req-td':''}" title="${isReqCat?'필수 과목':''}" style="font-weight:600;min-width:120px;${isExcluded?'color:var(--muted)':''}">${c.name}${c.retake?'<span class="row-tag tag-retake">재수강</span>':''}${isExcluded?`<span style="font-size:9px;background:#fee2e2;color:var(--red);border-radius:4px;padding:1px 4px;margin-left:4px;font-weight:600;vertical-align:middle">계산제외</span>`:''}${c.retakePlanOf?'<span style="font-size:9px;background:#ede9fe;color:var(--purple);border-radius:4px;padding:1px 4px;margin-left:4px;font-weight:600;vertical-align:middle">재수강예정 사본</span>':c.retakePlan?'<span class="row-tag tag-plan">재수강예정</span>':''}</td>
       <td style="font-weight:700;text-align:center;${isExcluded?'color:var(--muted)':''}">${c.credits}</td>
-      <td style="color:var(--muted);text-align:center;font-size:12px">${c.semester||'—'}</td>
+      <td style="color:var(--muted);text-align:center;font-size:12px">${c.semester||''}</td>
       <td style="text-align:center">${semCell}</td>
       <td style="text-align:center">${catCell}</td>
       <td>${gradeCell}</td>
       <td>${statusCell}</td>
       <td>${prereqCell}</td>
-      <td style="max-width:120px">${c.remark?`<span style="font-size:11px;color:var(--text2);word-break:break-all">${c.remark}</span>`:`<span style="font-size:11px;color:var(--border2)">—</span>`}</td>
-      <td>${retakeCell}</td>
-      <td><button class="del-btn" onclick="delC('${c.id}')" title="삭제">🗑️</button></td>
+      <td style="max-width:120px">${c.remark?`<span style="font-size:11px;color:var(--text2);word-break:break-all">${c.remark}</span>`:''}</td>
+      <td><button class="row-more" onclick="openRowMenu('${c.id}',this)" aria-haspopup="menu" aria-label="${c.name} 메뉴">⋯</button></td>
     </tr>`;
   }).join('');
   updBulkBar();
@@ -2425,6 +2417,45 @@ function setStatus(id,status){
 // ── RETAKE ──
 // 재수강 체크 → 학기 선택 팝업 → 새 과목(재수강본) 추가
 let retakePickId=null;
+
+// ── 과목 줄 ⋯ 메뉴 / 내 메뉴 ──
+let rowMenuId=null;
+function closeMenus(){
+  rowMenuId=null;
+  $id('rowMenu').style.display='none';
+  $id('acctMenu').style.display='none';
+  $id('acctBtn').setAttribute('aria-expanded','false');
+}
+function toggleAcctMenu(){
+  const open=$id('acctMenu').style.display==='none';
+  closeMenus();
+  if(open){ $id('acctMenu').style.display=''; $id('acctBtn').setAttribute('aria-expanded','true'); }
+}
+function rowMenuItems(c){
+  const items=[['강의 후기',`openRowReview('${c.id}')`]];
+  const isDone=c.status==='수강완료';
+  if(c.retake) items.push(['재수강 표시 해제',`toggleRetake('${c.id}')`]);
+  else if(isDone) items.push(['재수강 표시',`toggleRetake('${c.id}')`]);
+  if(c.retakePlanOf||c.retakePlan){
+    // 취소하면 사본이 지워지므로, 이미 수강한 사본은 '삭제'로만 지울 수 있게 함
+    const copies=c.retakePlanOf?[c]:C.filter(x=>x.retakePlanOf===c.id);
+    if(!copies.some(x=>x.status==='수강완료'||x.status==='수강중')) items.push(['재수강예정 취소',`toggleRetakePlan('${c.id}')`]);
+  } else if(isDone) items.push(['재수강예정 추가',`toggleRetakePlan('${c.id}')`]);
+  return items;
+}
+function openRowReview(id){ const c=C.find(x=>x.id===id); if(c) openReview(c.name); }
+function openRowMenu(id,anchor){
+  const c=C.find(x=>x.id===id), again=rowMenuId===id;
+  closeMenus();
+  if(!c||again) return;
+  rowMenuId=id;
+  const m=$id('rowMenu');
+  m.innerHTML=rowMenuItems(c).map(([t,fn])=>`<button onclick="${fn}">${t}</button>`).join('')+`<hr><button class="danger" onclick="delC('${c.id}')">삭제</button>`;
+  m.style.display='';
+  const r=anchor.getBoundingClientRect(), up=r.bottom+m.offsetHeight+8>window.innerHeight;
+  m.style.top=(up?r.top+window.scrollY-m.offsetHeight-4:r.bottom+window.scrollY+4)+'px';
+  m.style.left=Math.max(8,r.right+window.scrollX-m.offsetWidth)+'px';
+}
 
 function toggleRetake(id){
   const c=C.find(x=>x.id===id);if(!c)return;
@@ -2928,7 +2959,7 @@ function clearAll(){C=[];selectedIds.clear();sv();updStats();render();}
 function updAdminBtn(){
   const btn=document.getElementById('adminFabBtn');
   if(!btn) return;
-  btn.style.display = isAdmin() ? 'flex' : 'none';
+  btn.style.display = isAdmin() ? 'block' : 'none';
 }
 
 function getCheckedYears(){
@@ -4515,11 +4546,12 @@ function loadFile(e){
 document.addEventListener('click',e=>{
   const gp=document.getElementById('gradePopup');
   const sp=document.getElementById('semPopup');
+  if(!e.target.closest('.menu,.row-more,.acct-btn')) closeMenus();
   if(gp.style.display==='flex'&&!gp.contains(e.target)&&!e.target.closest('.gchip'))gp.style.display='none';
   if(sp.style.display==='block'&&!sp.contains(e.target)&&!e.target.closest('[onclick*="openSemPop"]'))sp.style.display='none';
 },{capture:true});
 
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.getElementById('gradePopup').style.display='none';document.getElementById('semPopup').style.display='none';closeAddDirect();closeTimetable();closeAbeek();closeAdmin();closeAccount();closeHelp();closeReview();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenus();document.getElementById('gradePopup').style.display='none';document.getElementById('semPopup').style.display='none';closeAddDirect();closeTimetable();closeAbeek();closeAdmin();closeAccount();closeHelp();closeReview();}});
 
 // ── INIT ──
 (async()=>{
