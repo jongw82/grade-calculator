@@ -8,6 +8,7 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root {
@@ -183,10 +184,8 @@ body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:1
 .icon-btn:hover{background:var(--surface2);color:var(--text2)}
 
 /* SUMMARY */
-.sbar{display:grid;grid-template-columns:repeat(3,minmax(150px,1fr)) minmax(0,5.6fr);gap:10px;padding:12px 28px;background:var(--surface);border-bottom:1px solid var(--border)}
+.sbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:12px 28px;background:var(--surface);border-bottom:1px solid var(--border)}
 .scard{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:10px 14px;transition:box-shadow .2s}
-.avg-card{display:flex;flex-direction:column}
-.avg-card #catGPA{flex:1;align-content:center;display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px 10px}
 #catGPA span{display:block;font-size:11px;color:var(--muted);white-space:nowrap}
 #catGPA b{font-size:22px;line-height:1.25;font-weight:800;letter-spacing:-.8px}
 .scard:hover{box-shadow:0 2px 8px rgba(74,108,247,.1);border-color:#c5cdee}
@@ -533,7 +532,7 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
 
 /* 넓은 화면 좌우 여백: 배경·구분선은 전체 폭 유지, 내용은 최대 1400px 가운데 정렬 (900px 이하는 기존 그대로) */
 @media(min-width:901px){.header,.sbar,.csec,.ctrl,.twrap,.catgpa-sec{padding-left:max(28px,calc((100% - 1400px) / 2));padding-right:max(28px,calc((100% - 1400px) / 2))}}
-@media(max-width:1200px){.sbar{grid-template-columns:repeat(3,minmax(0,1fr))}.avg-card{grid-column:1/-1}.ccards{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:1200px){.sbar{grid-template-columns:repeat(3,minmax(0,1fr))}.ccards{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:900px){.sbar,.csec,.ctrl{padding:12px 16px}.ccards{grid-template-columns:repeat(2,1fr)}.twrap{padding:0 16px 80px}.header{padding:0 16px}}
 
 /* ── 모바일 대응 (768px 이하) ── */
@@ -554,8 +553,6 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
 
   .ccards{grid-template-columns:repeat(2,1fr);gap:8px}
   .cc-e{font-size:20px}
-
-  .avg-card #catGPA{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 6px}
 
   .ctrl{padding:10px 14px;gap:6px}
   .sbox{min-width:0;flex:1 1 0}
@@ -632,7 +629,6 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
   /* 학점 요약 한 줄 */
   .sbar{grid-template-columns:auto auto auto auto;justify-content:space-between;align-items:center;gap:6px;padding:9px 14px}
   .scard,.scard:hover{padding:0;border:none;background:none;box-shadow:none;border-radius:0}
-  .avg-card{display:none}
   .slabel{font-size:10px;margin-bottom:1px;line-height:1.3}
   .sval{font-size:18px;line-height:1.25;letter-spacing:-.6px}
   .sval-of{display:inline;font-size:11px;margin-left:3px}
@@ -757,6 +753,251 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
 .login-btn:hover{border-color:var(--accent);background:var(--accent-light);color:var(--accent)}
 .login-input{width:100%;margin-top:6px;padding:10px 12px;border:1px solid var(--border);border-radius:9px;font-size:14px;font-family:var(--font);color:var(--text);background:var(--bg);outline:none;transition:border-color .2s}
 .login-input:focus{border-color:var(--accent);background:var(--surface)}
+/* ══ 문서형 디자인 ══
+   흰 바탕 한 장에 회색 선으로만 구역을 나눈다. 테두리 상자·그림자·알약 모양은 쓰지 않고,
+   누르는 것만 살짝 둥글게(4px). 위쪽 기본 스타일을 덮어쓰므로 항상 <style> 맨 아래에 둘 것. */
+:root{--bg:#fff;--surface2:#eef0f5;--border:#e6e9f1;--border2:#b9c0d2;--rule:#d5d9e4;--muted:#717a99;--font:'Pretendard','Noto Sans KR','Malgun Gothic',sans-serif}
+
+/* 머리줄·요약 */
+.header{border-color:var(--rule);box-shadow:none}
+.logo{border:none;background:none;border-radius:0}
+.logo img{width:100%!important;height:100%!important}
+.uavatar{border:none}
+.acct-btn,.icon-btn,.btn,select,.sbox,.finp,.sbtn,.trend-btn,.tt-time-input,.spb,.sp-btn,.sea-btn,.sea-yr,.sem-clear,.undo-btn,.bulk-btn,.row-more,.del-btn,.target-input,.login-btn,.login-input,.rv-textarea,.tt-find-btn,.tt-day-btn{border-radius:4px}
+.timetable-btn,.timetable-btn:hover{border:none;background:none;color:var(--accent)}
+.abeek-btn,.abeek-btn:hover{color:var(--purple)}
+.help-btn,.help-btn:hover{color:var(--yellow)}
+.timetable-btn:hover{background:#f3f4f8}
+.sbar,.csec,.ctrl{border-color:var(--rule)}
+.scard,.scard:hover{padding:0;border:none;border-radius:0;box-shadow:none}
+.proj-badge{border:none;border-radius:3px}.ssub .proj-badge{margin-left:0!important}
+.grade-popup{width:190px}
+.ytag{background:none;color:var(--muted);padding:0;font-size:12px;font-weight:400}
+
+/* 영역별 이수 */
+.csec-title{text-transform:none;letter-spacing:0}
+.proj-toggle{border:none;border-radius:4px;padding:5px 10px;background:var(--surface2);color:var(--text2)}
+.proj-toggle:not(.on):hover{background:#e3e7f0}
+.proj-dot{display:none}
+.ccard,.ccard.done{border:none;border-radius:0;background:none}
+.cc-lbl{text-transform:none;letter-spacing:0;font-weight:400}
+.ccard.done .cc-lbl{color:inherit}
+.cc-bar,.cc-fill{border-radius:0}
+.c4{background:var(--accent)}
+
+/* 버튼·입력칸 */
+.btn,.btn-g,.btn-d{border:none}
+.btn:not(.btn-p):not(.btn-d):not(.on){background:var(--surface2);color:var(--text2)}
+.btn:not(.btn-p):not(.btn-d):not(.on):hover{background:#e3e7f0}
+.btn-d{background:var(--red-light)}.btn-d:hover{background:#fecaca}
+.filter-btn.on,#semBtn.on{background:var(--accent-light);color:var(--accent)}
+.sbox,.finp,.login-input,.rv-textarea,.sea-yr,.tt-time-input,.tt-finder-top select,.yr-wrap select{border:none;border-radius:4px;background:var(--surface2)}
+.sbox:focus,.finp:focus,.login-input:focus,.rv-textarea:focus,.sea-yr:focus{background:var(--surface2);outline:2px solid var(--accent);outline-offset:-1px}
+.flbl{text-transform:none;letter-spacing:0;font-size:12px;color:var(--text2)}
+.ftab,.spb,.sp-btn,.sea-btn,.tt-day-btn{border:none;border-radius:4px;background:var(--surface2);color:var(--text2)}
+.ftab.on,.spb.on,.sp-btn.on,.sea-btn.on,.tt-day-btn.on{background:var(--accent);color:#fff}
+.sem-popup-title,.rt-sec-title{text-transform:none;letter-spacing:0;font-size:12px}
+.gpick .gchip.cur,.grade-popup .gchip.cur{outline-offset:0}
+
+/* 과목 목록 */
+table{border-spacing:0}
+thead th{text-transform:none;letter-spacing:0;border-bottom:1px solid var(--border2)}
+tbody tr:hover{box-shadow:none}
+tbody tr.doner{background:#fafefb}
+tbody tr.doing{background:#fffdf8}
+tbody tr.planning,tbody tr.retake-plan-row{background:#fdfbff}
+tbody tr.retake-plan-row td{border-color:var(--border)}
+tbody tr.forfeit-row,tbody tr.forfeit-row.retake-plan-row{background:#fafbfc}
+tbody td,tbody td:first-child,tbody td:last-child{border:none;border-bottom:1px solid var(--border);border-radius:0}
+tbody td.req-td{box-shadow:inset 2px 0 0 #fbb4b4}
+.gchip,.gchip:hover,.gchip:active{border:none;border-radius:4px;box-shadow:none;transform:none}
+.gchip:not(.disabled):hover{filter:brightness(.95)}
+.gc-,.gc-exp.gc-{background:var(--surface2);color:var(--muted)}
+.gc-exp{background:var(--purple-light);color:var(--purple)}
+.prev-g{border:none;border-radius:3px}
+/* 학기·분류·수강 상태는 색 글자만. 올리면 바탕이 나타난다 */
+.tsem-btn,.tsem-btn.filled,.cat-select,.status-select,.status-select[class*=st-]{border:none;border-radius:4px;background-color:transparent;box-shadow:none}
+.tsem-btn:hover,.tsem-btn.filled:hover,.cat-select:hover,.status-select:hover,.status-select[class*=st-]:hover{background-color:#e9ecf6;box-shadow:none}
+.cat-select:focus-visible,.status-select:focus-visible,.tsem-btn:focus-visible{outline:2px solid var(--accent);box-shadow:none}
+.tsem-btn.filled{color:var(--accent)}.tsem-btn.plan.filled{color:var(--purple)}
+.badge{border:none;border-radius:0;background:none;padding-left:0;padding-right:0}
+.prereq-pill,.pr-req.pr-ok,.pr-rec.pr-ok{border:none;border-radius:0;background:none;padding:0}
+.pr-dot{display:none}
+.pr-req{font-weight:700;color:var(--text2)}.pr-req.pr-ok,.pr-rec.pr-ok{color:var(--green)}
+.tag-out,.tag-copy,.row-tag{font-size:10px;border-radius:3px;padding:1px 4px;margin-left:5px;font-weight:600;vertical-align:middle;white-space:nowrap}
+.tag-out{background:var(--red-light);color:var(--red)}.tag-copy{background:var(--purple-light);color:var(--purple)}
+.empty-state{padding:60px 20px}
+.sem-sum{border:none;border-radius:0;padding:4px 0 12px}
+
+/* 떠 있는 것 */
+.menu,.sem-popup,.grade-popup,.trend-tip{border-color:var(--rule);border-radius:6px;box-shadow:0 6px 20px rgba(30,34,53,.13)}
+.menu button{border-radius:4px}
+.bulk-bar,.undo-toast{border-radius:6px;box-shadow:0 6px 20px rgba(30,34,53,.2)}
+
+/* 창 */
+.overlay,.ab-overlay,.tt-overlay,.rv-overlay{background:rgba(30,34,53,.42);backdrop-filter:none}
+#retakeSemBg{backdrop-filter:none!important}
+.modal,.ab-modal,.tt-modal,.rv-modal{border:none;border-radius:4px;padding-top:0;box-shadow:0 10px 36px rgba(30,34,53,.18)}
+.mhdr,.ab-hdr,.tt-hdr,.rv-hdr{position:sticky;top:0;z-index:6;gap:10px;margin-bottom:14px;padding:18px 0 12px;background:#fff;border-bottom:1px solid var(--border2)}
+.mtitle,.ab-title,.tt-title,.rv-title{font-size:17px;font-weight:800;letter-spacing:-.3px}
+.ab-sub,.rv-sub{font-size:12px}
+.mfooter{border-top:1px solid var(--rule);padding-top:14px}
+.ob-modal{padding-top:24px}.ob-modal .mfooter{border:none;padding:0}
+.blk{border-top:1px solid var(--border2);margin-top:20px;padding-top:14px}
+.blk:first-child{border:none;margin:0;padding:0}
+.blk-t{font-size:13px;font-weight:700;margin-bottom:8px}.blk-t span{font-weight:400;color:var(--muted);font-size:12px}
+.line-row{border-bottom:1px solid var(--border);padding:9px 0;font-size:12px}
+.edit-box{border-left:2px solid var(--accent);padding:10px 0 12px 12px;margin:6px 0}
+.adm-tt-row{border:none;border-bottom:1px solid var(--border);border-radius:0;padding:8px 0}
+.action-btn{background:none;border:none;border-radius:4px;padding:3px 6px;color:var(--accent);font:600 11px var(--font);cursor:pointer}
+.action-btn:hover{background:var(--accent-light)}
+.line-row .del-btn{font-size:11px}
+.rt-sec{border:none;border-radius:4px}
+.rv-item{border:none;border-bottom:1px solid var(--border);border-radius:0;padding:10px 0}
+.rv-write-box{border-top:1px solid var(--rule)}
+
+/* 공학인증 */
+.ab-summary{display:block;padding:0;border-radius:0;margin-bottom:20px}
+.ab-summary.ok,.ab-summary.no{border:none;background:none}
+.ab-summary-text{font-size:15px}.ab-summary.ok .ab-summary-text{color:var(--green)}.ab-summary.no .ab-summary-text{color:var(--red)}
+.ab-summary-sub{font-size:13px}
+.ab-section{border:none;border-top:1px solid var(--border2);border-radius:0;padding:12px 0 18px;margin:0}
+.ab-section-hdr{margin-bottom:2px}.ab-section-title{font-size:14px}
+.ab-status-pill,.ab-status-pill.ok,.ab-status-pill.no{background:none;padding:0;font-size:12px}
+.ab-bar{height:4px;border-radius:0;margin-bottom:6px}.ab-bar-fill{border-radius:0}
+.ab-detail-list{gap:0}
+.ab-item{min-height:30px;padding:4px 0;font-size:13px;border-bottom:1px solid var(--border)}
+.ab-item .dot,.ab-item.ok .dot,.ab-item.no .dot,.ab-item.warn .dot{width:14px;height:auto;border-radius:0;background:none;font-weight:700}
+.ab-item.ok .dot::before{content:'✓';color:var(--green)}.ab-item.warn .dot::before{content:'!';color:var(--yellow)}
+.ab-item.no .name{color:var(--muted)}.ab-item .tag{font-size:12px}
+.ab-note{background:none;border-radius:0;padding:4px 0;font-size:12px}
+
+/* 시간표 */
+.tt-grid-wrap{border:none;border-bottom:1px solid var(--border2);border-radius:0}
+.tt-corner,.tt-day-head,.tt-hour-label,.tt-cell,.tt-online-label,.tt-online-cell,.tt-cell:last-child{background:none;border:none;border-bottom:1px solid #eceff6;border-left:1px solid #eceff6}
+.tt-corner,.tt-day-head{border-left:none;border-bottom-color:var(--border2)}
+.tt-day-head{padding:5px 4px}
+.tt-hour-label,.tt-online-label{border-left:none}
+.tt-online-label{color:var(--muted);font-weight:400}
+.tt-block{border-radius:3px;box-shadow:none}
+.tt-block.conflict{outline:none;box-shadow:inset 0 0 0 2px var(--red)}
+.tt-finder{border:none;border-radius:0;padding:0}
+.tt-tabs{background:none;border-radius:0;padding:0;gap:0;border-bottom:1px solid var(--rule)}
+.tt-tabs button,.tt-tabs button.on{border-radius:0;box-shadow:none;border-bottom:2px solid transparent;margin-bottom:-1px;font-weight:400;color:var(--muted);background:none}
+.tt-tabs button.on{border-color:var(--accent);color:var(--accent);font-weight:700}
+.tt-group-head,.tt-group-head.open{border:none;border-bottom:1px solid var(--border2);border-radius:0;background:none;padding-right:0}
+.tt-group-btn{padding-left:0}
+.tt-group-body{gap:0;border:none;margin:0}
+.tt-results{gap:0}
+.tt-find-row{border:none;border-bottom:1px solid var(--border);border-radius:0;padding:9px 0 9px 8px}
+.tt-find-row.picked{border-color:var(--border);background:#f5f7ff;box-shadow:inset 2px 0 0 var(--accent);padding-right:8px}
+.tt-find-btn{border:none}.tt-find-btn:disabled{background:var(--surface2)}
+.tt-find-row.picked .tt-find-btn{background:none}
+.tt-find-msg{border-radius:4px}
+.tt-course-list{gap:0}
+.tt-course-row{border:none;border-bottom:1px solid var(--border);border-radius:0;padding:7px 0}
+.tt-course-swatch{border-radius:0}
+.tt-slot-tag{background:none;border:none;padding:0;font-size:12px}
+.tt-new-tag{border-radius:3px}
+.tt-add-slot-btn,.tt-add-slot-btn:hover{border:none;border-radius:4px;background:none;color:var(--accent);padding:4px 5px;white-space:nowrap}
+.tt-add-slot-btn:hover{background:var(--accent-light)}
+.tt-drop-btn{color:var(--muted)}.tt-drop-btn:hover{background:var(--red-light);color:var(--red)}
+.tt-time-form{border:none;padding:4px 0 6px;margin:0}
+.tt-apply,.tt-apply-list{border:none;border-top:1px solid var(--border2);border-radius:0;box-shadow:none}
+.tt-apply{padding:12px 0}
+.tt-apply-list{border-top:none;border-bottom:1px solid var(--border)}
+
+/* 로그인 */
+.login-box{border:none;border-radius:0;box-shadow:none}
+.login-logo{border:none;background:none;border-radius:0;width:56px;height:56px}.login-logo img{width:100%!important;height:100%!important}
+.login-input{padding:12px}
+.login-btn,.login-btn:hover{border:none}
+#loginBtn{background:var(--accent);color:#fff}#loginBtn:hover{background:#3a5ce8}
+#signupBtn{background:var(--accent-light);color:var(--accent)}#signupBtn:hover{background:#dfe5fd}
+.offline-btn,.offline-btn:hover{background:var(--surface2);color:var(--text2)}.offline-btn:hover{background:#e3e7f0}
+
+/* PC */
+@media(min-width:769px){
+  .timetable-btn{font-size:13px}
+  .sbar{grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding-top:18px;padding-bottom:18px}
+  .scard+.scard{border-left:1px solid var(--rule);padding-left:20px}
+  .slabel{font-size:12px;margin-bottom:2px}
+  .sval{font-size:30px;line-height:1.2}
+  .ssub{font-size:12px}
+  .target-input{max-width:180px;font-size:24px}
+  .avg-sec{padding:16px 28px 18px;border-bottom:1px solid var(--rule)}
+  .avg-sec summary{display:flex;align-items:center;gap:6px;width:max-content;font-size:13px;font-weight:700;list-style:none;cursor:pointer}
+  .avg-sec summary::-webkit-details-marker{display:none}
+  .avg-sec summary .trend-arrow{color:var(--muted)}
+  .avg-sec[open] summary .trend-arrow{transform:rotate(90deg)}
+  .avg-sec:not([open]){padding-top:11px;padding-bottom:11px}
+  #catGPA{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;margin-top:10px}
+  #catGPA span{font-size:12px}
+  #catGPA b{font-size:20px;letter-spacing:-.6px}
+  .trend-toggle{font-size:13px;font-weight:700;letter-spacing:0;color:var(--text)}
+  .trend-toggle .trend-arrow{color:var(--muted)}
+  .csec{padding-top:16px;padding-bottom:18px}
+  .csec-title{font-size:13px;font-weight:700;color:var(--text);margin-bottom:14px}
+  .proj-toggle{font-size:12px}
+  /* 줄이 바뀌어도 각 줄 첫 칸의 세로선은 보이지 않게 왼쪽을 잘라낸다 */
+  .ccards{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px 0;margin-left:-19px;clip-path:inset(0 0 0 19px)}
+  .ccard,.ccard.done{padding:0 18px;border-left:1px solid var(--rule)}
+  .cc-lbl{font-size:12px;margin-bottom:3px;white-space:nowrap}
+  .cc-n{white-space:nowrap}
+  .cc-e{font-size:20px}
+  .cc-bar{height:4px}.cc-st{font-size:12px}
+  .ctrl{border:none;padding-top:18px;padding-bottom:6px}
+  .ctrl .btn,.sbox{height:32px}
+  .sem-tabs{gap:0}
+  .sem-tabs .ftab,.sem-tabs .ftab.on{border-radius:0;background:none;border-bottom:2px solid transparent;padding:6px 9px;font-size:13px;font-weight:400;color:var(--muted)}
+  .sem-tabs .ftab:hover{color:var(--accent)}
+  .sem-tabs .ftab.on{border-color:var(--accent);color:var(--accent);font-weight:700}
+  .filter-lbl{font-size:12px}
+  .twrap{padding-bottom:90px}
+  .course-tbl{margin-top:6px}
+  .course-tbl thead th{font-size:12px;font-weight:400}
+  .course-tbl tbody td{height:40px;padding:5px 8px;font-size:13px}
+  .course-tbl tbody tr:hover{background:#f2f4fb}
+  .course-tbl .cn{font-size:14px}
+  .gchip{width:38px;height:24px;padding:0}
+  .tsem-btn,.cat-select,.status-select{height:26px;font-size:13px}
+  .tsem-btn{padding:0 7px}
+  .cat-select{width:98px;padding:0 4px}
+  .prereq-pill{font-size:12px}
+  .course-tbl .gcell{flex-wrap:nowrap}
+  .tt-hour-label{padding-top:3px}
+}
+@media(min-width:901px){.avg-sec{padding-left:max(28px,calc((100% - 1400px) / 2));padding-right:max(28px,calc((100% - 1400px) / 2))}}
+@media(min-width:769px) and (max-width:1000px){.course-tbl tbody td,.course-tbl thead th{padding-left:3px;padding-right:3px}.cat-select{width:82px;padding:0}.status-select{width:64px;padding:0}.prereq-wrap{min-width:80px}.course-tbl tr>:nth-child(2){padding-left:8px}}
+@media(min-width:769px) and (max-width:900px){.avg-sec,.catgpa-sec{padding-left:16px!important;padding-right:16px!important}}
+@media(min-width:1100px){.tt-body{gap:28px}.tt-finder{top:62px}}
+
+/* 휴대폰 */
+@media(max-width:768px){
+  .header{border-bottom:1px solid var(--rule)}
+  .timetable-btn{padding:5px 6px}
+  .scard+.scard{border-left:1px solid var(--rule);padding-left:11px}
+  #semBtn{border:none}#semBtn:not(.on){background:var(--surface2)}
+  .sem-tabs .ftab.on{background:var(--accent)}
+  .ccards .ccard:last-child{border:none}
+  .sem-tabs.open{border-color:var(--rule);border-radius:6px}
+  .course-tbl{margin-top:2px}
+  .course-tbl thead tr{border-bottom:1px solid var(--border2)}
+  .course-tbl thead th{font-weight:400}
+  .course-tbl tbody tr:has(.req-td){box-shadow:inset 2px 0 0 #fbb4b4}
+  .course-tbl tbody td.req-td{box-shadow:none}
+  .course-tbl tbody td:nth-child(n){border:none}
+  .course-tbl .gchip{width:28px;min-height:22px}
+  .course-tbl .status-select,.course-tbl .tsem-btn{font-size:11px}
+  .twrap{padding-left:0;padding-right:0}
+  .course-tbl tr{padding:0 10px 0 14px}
+  .sem-sum{margin:0;padding:8px 14px;border-bottom:1px solid var(--border)}
+  .modal,.tt-modal,.ab-modal,.rv-modal{padding-top:0}
+  .mhdr,.ab-hdr,.tt-hdr,.rv-hdr{padding:13px 0 10px}
+  .mtitle,.ab-title,.tt-title,.rv-title{font-size:15px}
+  .ob-modal{padding-top:20px}
+  .tt-tabs button{font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -766,9 +1007,9 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
   <div class="login-box">
     <div class="login-logo"><img src="favicon.svg" alt="세종대학교" style="width:60%;height:60%;object-fit:contain"></div>
     <div class="login-title">세종대 건축공학과<br>학점 계산기</div>
-    <div class="login-sub" id="loginSub">학번과 비밀번호로 로그인하세요.<br>어느 기기에서도 데이터가 동기화돼요.</div>
+    <div class="login-sub" id="loginSub">학번과 비밀번호로 로그인하십시오.<br>어느 기기에서도 데이터가 동기화됩니다.</div>
 
-    <div id="loginMsg" style="font-size:12px;padding:8px 12px;border-radius:8px;margin-bottom:12px;display:none"></div>
+    <div id="loginMsg" style="font-size:12px;padding:8px 12px;border-radius:4px;margin-bottom:12px;display:none"></div>
 
     <div style="text-align:left;margin-bottom:10px">
       <label style="font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px">학번</label>
@@ -780,16 +1021,16 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
     </div>
 
     <button class="login-btn" id="loginBtn" onclick="doLogin()">로그인</button>
-    <div style="font-size:12px;color:var(--muted);margin:8px 0">처음 사용하시나요?</div>
-    <button class="login-btn" id="signupBtn" onclick="doSignup()" style="background:var(--accent-light);color:var(--accent);border-color:#c5d0fb">회원가입</button>
+    <div style="font-size:12px;color:var(--muted);margin:8px 0">처음 사용하십니까?</div>
+    <button class="login-btn" id="signupBtn" onclick="doSignup()">회원가입</button>
 
     <div style="display:flex;align-items:center;gap:8px;margin:16px 0 12px">
       <div style="flex:1;height:1px;background:var(--border)"></div>
       <span style="font-size:11px;color:var(--muted)">또는</span>
       <div style="flex:1;height:1px;background:var(--border)"></div>
     </div>
-    <button class="login-btn" onclick="continueOffline()" style="background:var(--surface2);color:var(--text2);border-color:var(--border)">📴 오프라인으로 계속하기</button>
-    <div style="font-size:10px;color:var(--muted);margin-top:6px;line-height:1.5">이 기기에만 데이터가 저장돼요.<br>다른 기기와 자동 동기화되지 않아요.</div>
+    <button class="login-btn offline-btn" onclick="continueOffline()">오프라인으로 계속하기</button>
+    <div style="font-size:10px;color:var(--muted);margin-top:6px;line-height:1.5">이 기기에만 데이터가 저장됩니다.<br>다른 기기와 자동 동기화되지 않습니다.</div>
 
     <div style="font-size:11px;color:var(--muted);margin-top:16px">Sejong University · Architectural Engineering</div>
   </div>
@@ -801,9 +1042,9 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
     <div><div class="h-title"><span class="pc">세종대 건축공학과 </span>학점 계산기</div><div class="h-sub">Sejong University · Architectural Engineering</div></div>
   </div>
   <div class="uchip">
-    <button class="icon-btn timetable-btn abeek-btn" onclick="openAbeek()" title="공학인증(ABEEK) 요건 충족 여부 확인"><span class="pc">🎓 </span>공학인증</button>
-    <button class="icon-btn timetable-btn" onclick="openTimetable()" title="수강예정 과목 시간표 보기"><span class="pc">🗓️ </span>시간표</button>
-    <button class="icon-btn timetable-btn help-btn" onclick="openHelp()" title="도움말 보기">❓ 도움말</button>
+    <button class="icon-btn timetable-btn abeek-btn" onclick="openAbeek()" title="공학인증(ABEEK) 요건 충족 여부 확인">공학인증</button>
+    <button class="icon-btn timetable-btn" onclick="openTimetable()" title="수강예정 과목 시간표 보기">시간표</button>
+    <button class="icon-btn timetable-btn help-btn" onclick="openHelp()" title="도움말 보기">도움말</button>
     <div class="acct">
       <button class="acct-btn" id="acctBtn" onclick="toggleAcctMenu()" aria-haspopup="menu" aria-expanded="false" aria-label="내 메뉴">
         <span class="utext"><span class="uname" id="hName" style="display:block">—</span><span class="umeta" id="hMeta" style="display:block">—</span></span>
@@ -827,14 +1068,19 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
 <div class="sbar">
   <div class="scard"><div class="slabel">평균 학점 (GPA)</div><div class="sval gpa" id="sGPA">—</div><div class="ssub" id="sGPASub"></div></div>
   <div class="scard"><div class="slabel">취득 학점</div><div class="sval"><span class="earn" id="sEarn">0</span><span class="sval-of" id="sEarnOf"></span></div><div class="ssub" id="sEarnSub"></div></div>
-  <div class="scard target-card" onclick="startTargetEdit()" title="클릭해서 목표 학점 설정"><div class="slabel">목표 학점 ✏️</div><div class="sval target" id="sTarget">—</div><div class="ssub" id="sTargetSub">클릭해서 설정</div></div>
-  <div class="scard avg-card"><div class="slabel">분류별 평균 학점<span id="catGPATag"></span></div><div id="catGPA"></div></div>
+  <div class="scard target-card" onclick="startTargetEdit()" title="클릭해서 목표 학점 설정"><div class="slabel">목표 학점</div><div class="sval target" id="sTarget">—</div><div class="ssub" id="sTargetSub">클릭해서 설정</div></div>
   <button class="mo more-btn" id="moreBtn" aria-expanded="false" aria-controls="sumDetail" onclick="toggleMore()">자세히 <span class="more-arrow">▾</span></button>
 </div>
 
+<!-- 분류별 평균 학점 (기본 펼침) -->
+<details class="avg-sec pc" open>
+  <summary><span class="trend-arrow">▸</span>분류별 평균 학점<span id="catGPATag"></span></summary>
+  <div id="catGPA"></div>
+</details>
+
 <div class="sum-detail" id="sumDetail">
 <!-- 학기별 성적 추이 -->
-<div class="catgpa-sec" style="padding-top:12px;padding-bottom:12px;background:var(--surface);border-bottom:1px solid var(--border)">
+<div class="catgpa-sec" style="padding-top:12px;padding-bottom:12px;border-bottom:1px solid var(--rule)">
   <div class="trend-head">
     <button class="trend-toggle" id="trendToggle" aria-expanded="false" aria-controls="trendWrap" onclick="toggleTrend()"><span class="trend-arrow">▸</span>학기별 성적 추이</button>
     <div class="trend-legend" id="trendLegend" style="display:none"><span><i style="background:var(--accent)"></i>누적 평균</span><span><i style="background:var(--orange)"></i>학기 평균</span></div>
@@ -849,10 +1095,10 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
   <div class="csec-title">
     <span style="display:flex;align-items:center;gap:8px">
       <span class="pc">영역별 이수 현황</span>
-      <button class="proj-toggle" id="projToggle" onclick="toggleProjected()" title="성적을 입력한 수강예정/수강중 과목만 평균학점·취득학점에 반영해요">
+      <button class="proj-toggle" id="projToggle" onclick="toggleProjected()" title="성적을 입력한 수강예정/수강중 과목만 평균학점·취득학점에 반영합니다">
         <span class="proj-dot"></span>예상성적 반영
       </button>
-      <button class="proj-toggle proj-toggle-earn" id="projEarnToggle" onclick="toggleProjectedEarn()" title="성적 입력 여부와 상관없이 수강예정/수강중 과목 전부를 취득학점에만 반영해요 (평균학점에는 영향 없음)">
+      <button class="proj-toggle proj-toggle-earn" id="projEarnToggle" onclick="toggleProjectedEarn()" title="성적 입력 여부와 상관없이 수강예정/수강중 과목 전부를 취득학점에만 반영합니다 (평균학점에는 영향 없음)">
         <span class="proj-dot"></span>예상 취득학점 반영
       </button>
     </span>
@@ -924,14 +1170,14 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
       <th onclick="sortBy('category')">분류</th>
       <th onclick="sortBy('grade')">성적</th>
       <th>수강 상태</th>
-      <th>선수강 <span style="font-size:9px;font-weight:400;color:var(--muted);font-style:normal;letter-spacing:0">(<span style="color:#1d4ed8;font-weight:700">굵</span>=필수 <span style="font-style:italic;color:var(--gray)">기</span>=권장)</span></th>
+      <th>선수강 <span style="font-size:11px;font-weight:400;color:var(--muted);font-style:normal;letter-spacing:0">(<span style="color:#1d4ed8;font-weight:700">굵</span>=필수 <span style="font-style:italic;color:var(--gray)">기</span>=권장)</span></th>
       <th>비고</th>
       <th></th>
     </tr></thead>
     <tbody id="tBody"></tbody>
   </table>
   <div id="empty" class="empty-state" style="display:none">
-    <div class="icon">📚</div><p>+ 과목 추가 버튼으로 과목을 등록하세요.</p>
+    <p>+ 과목 추가 버튼으로 과목을 등록하십시오.</p>
   </div>
 </div>
 
@@ -962,10 +1208,10 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
 <div class="rv-overlay" id="rvOverlay" onclick="closeReviewOut(event)">
   <div class="rv-modal">
     <div class="rv-hdr">
-      <div class="rv-title">💬 <span id="rvCourseName">—</span> 후기</div>
+      <div class="rv-title"><span id="rvCourseName">—</span> 후기</div>
       <button class="mclose" onclick="closeReview()">×</button>
     </div>
-    <div class="rv-sub">모든 후기는 익명으로 표시돼요. 작성자 정보는 관리자만 확인할 수 있어요.</div>
+    <div class="rv-sub">모든 후기는 익명으로 표시됩니다. 작성자 정보는 관리자만 확인할 수 있습니다.</div>
     <div class="rv-list" id="rvList"><div class="rv-empty">불러오는 중...</div></div>
     <div class="rv-write-box" id="rvWriteBox"></div>
   </div>
@@ -975,7 +1221,7 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
 <div class="overlay" id="helpOv" onclick="closeHelpOut(event)">
   <div class="modal" style="width:480px">
     <div class="mhdr">
-      <div class="mtitle">❓ 도움말</div>
+      <div class="mtitle">도움말</div>
       <button class="mclose" onclick="closeHelp()">×</button>
     </div>
     <div id="helpContent" style="font-size:13px;line-height:1.7;color:var(--text2);white-space:pre-wrap;max-height:60vh;overflow-y:auto">불러오는 중...</div>
@@ -986,17 +1232,17 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
 <div class="overlay" id="accountOv" onclick="closeAccountOut(event)">
   <div class="modal" style="width:420px">
     <div class="mhdr">
-      <div class="mtitle">🔐 계정 설정</div>
+      <div class="mtitle">계정 설정</div>
       <button class="mclose" onclick="closeAccount()">×</button>
     </div>
 
-    <div id="accountOfflineNote" style="display:none;font-size:12px;color:var(--muted);background:var(--bg);border-radius:8px;padding:10px;margin-bottom:12px">
-      오프라인 모드에서는 계정 설정을 사용할 수 없어요. 로그인 후 이용해주세요.
+    <div id="accountOfflineNote" style="display:none;font-size:12px;color:var(--muted);margin-bottom:12px">
+      오프라인 모드에서는 계정 설정을 사용할 수 없습니다. 로그인 후 이용해 주십시오.
     </div>
 
     <div id="accountBody">
       <!-- 비밀번호 변경 -->
-      <div style="border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:14px">
+      <div class="blk">
         <div style="font-size:13px;font-weight:700;margin-bottom:10px">비밀번호 변경</div>
         <div class="ob-field"><label class="flbl">새 비밀번호</label><input class="finp" id="newPw1" type="password" placeholder="6자리 이상"></div>
         <div class="ob-field" style="margin-top:8px"><label class="flbl">새 비밀번호 확인</label><input class="finp" id="newPw2" type="password" placeholder="다시 입력"></div>
@@ -1005,11 +1251,11 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
       </div>
 
       <!-- 회원탈퇴 -->
-      <div style="border:1px solid #fca5a5;border-radius:10px;padding:14px;background:var(--red-light)">
+      <div class="blk">
         <div style="font-size:13px;font-weight:700;margin-bottom:6px;color:var(--red)">회원탈퇴</div>
         <div style="font-size:11px;color:var(--text2);line-height:1.6;margin-bottom:10px">
-          탈퇴하면 저장된 학점 데이터(과목, 성적, 시간표 등)가 모두 삭제돼요.<br>
-          계정 자체는 남아있어서, <b>같은 학번+비밀번호로 다시 로그인하면</b> 새 계정처럼 처음부터 시작할 수 있어요.
+          탈퇴하면 저장된 학점 데이터(과목, 성적, 시간표 등)가 모두 삭제됩니다.<br>
+          계정 자체는 남아있어서, <b>같은 학번+비밀번호로 다시 로그인하면</b> 새 계정처럼 처음부터 시작할 수 있습니다.
         </div>
         <button class="btn btn-d" style="width:100%;justify-content:center" onclick="deleteAccount()">회원탈퇴 (데이터 전체 삭제)</button>
       </div>
@@ -1022,16 +1268,16 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
 <div class="overlay" id="adminOv" onclick="closeAdminOut(event)">
   <div class="modal" style="width:640px">
     <div class="mhdr">
-      <div class="mtitle">⚙️ 관리자 모드 — 교과과정 관리</div>
+      <div class="mtitle">관리자 모드 — 교과과정 관리</div>
       <button class="mclose" onclick="closeAdmin()">×</button>
     </div>
     <div style="font-size:11px;color:var(--muted);margin-bottom:14px;line-height:1.6">
-      여기서 추가/삭제하면 <b>신규 가입자</b>는 물론, <b>이미 가입한 사용자</b>에게도 반영돼요.<br>
-      추가: 체크된 학번들에게 과목을 미수강 상태로 추가해요. (이미 있으면 건너뜀)<br>
-      삭제/수정: 체크된 학번들 중 <b>미수강 상태인 사람만</b> 반영돼요. 성적이 있거나 수강중/예정인 사람은 보호돼요.
+      여기서 추가/삭제하면 <b>신규 가입자</b>는 물론, <b>이미 가입한 사용자</b>에게도 반영됩니다.<br>
+      추가: 체크된 학번들에게 과목을 미수강 상태로 추가합니다. (이미 있으면 건너뜀)<br>
+      삭제/수정: 체크된 학번들 중 <b>미수강 상태인 사람만</b> 반영됩니다. 성적이 있거나 수강중/예정인 사람은 보호됩니다.
     </div>
     <div style="margin-bottom:14px">
-      <label style="font-size:11px;color:var(--muted);font-weight:600;display:block;margin-bottom:6px">대상 학번 (체크한 학번끼리 겹치는 과목만 아래 목록에 표시돼요)</label>
+      <label style="font-size:11px;color:var(--muted);font-weight:600;display:block;margin-bottom:6px">대상 학번 (체크한 학번끼리 겹치는 과목만 아래 목록에 표시됩니다)</label>
       <div id="adminYearChecks" style="display:flex;gap:10px;flex-wrap:wrap">
         <label style="display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer"><input type="checkbox" class="admin-yr-chk" value="2022" checked onchange="loadAdminCourseList()">2022학번</label>
         <label style="display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer"><input type="checkbox" class="admin-yr-chk" value="2023" checked onchange="loadAdminCourseList()">2023학번</label>
@@ -1041,8 +1287,8 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
       </div>
     </div>
 
-    <div style="border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:14px">
-      <div style="font-size:12px;font-weight:700;margin-bottom:8px">+ 새 과목 추가</div>
+    <div class="blk" style="margin-bottom:20px">
+      <div class="blk-t">+ 새 과목 추가</div>
       <div class="fgrid">
         <div class="fg full"><label class="flbl">강의명 *</label><input class="finp" id="adminName" type="text" placeholder="예: 신설과목"></div>
         <div class="fg"><label class="flbl">학점</label><input class="finp" id="adminCredits" type="number" min="1" max="6" value="3"></div>
@@ -1061,27 +1307,27 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
       <button class="btn btn-p" style="margin-top:10px;width:100%;justify-content:center" onclick="adminAddCourse()">이 학번 전체에 추가</button>
     </div>
 
-    <div style="font-size:12px;font-weight:700;margin-bottom:8px">현재 교과과정 목록 <span style="font-weight:400;color:var(--muted);font-size:11px">(✏️ 클릭해서 수정 — 수정 시 기존 가입자에게도 반영돼요)</span></div>
+    <div class="blk-t">현재 교과과정 목록 <span>(수정하면 기존 가입자에게도 반영됩니다)</span></div>
     <div id="adminCourseList" style="max-height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:5px"></div>
-    <div id="adminResultMsg" style="font-size:12px;margin-top:10px;padding:8px 10px;border-radius:8px;display:none"></div>
+    <div id="adminResultMsg" style="font-size:12px;margin-top:10px;padding:8px 10px;border-radius:4px;display:none"></div>
 
-    <div style="border-top:1px dashed var(--border);margin-top:18px;padding-top:16px">
-      <div style="font-size:12px;font-weight:700;margin-bottom:8px">🗓️ 시간표 자료 <span style="font-weight:400;color:var(--muted);font-size:11px">(강의시간표 엑셀을 올리면 모든 사용자가 시간표에서 골라 쓸 수 있어요. 여러 개를 한 번에 올려도 돼요)</span></div>
+    <div class="blk">
+      <div class="blk-t">시간표 자료 <span>(강의시간표 엑셀을 올리면 모든 사용자가 시간표에서 골라 쓸 수 있습니다. 여러 개를 한 번에 올려도 됩니다)</span></div>
       <div id="adminTtList" style="display:flex;flex-direction:column;gap:5px;margin-bottom:8px"></div>
       <input id="adminTtFile" type="file" accept=".xlsx,.xls" multiple style="display:none" onchange="adminTtFiles(event)">
-      <button class="btn" style="width:100%;justify-content:center;border:1px dashed var(--border2);margin-bottom:8px" onclick="document.getElementById('adminTtFile').click()">+ 엑셀 파일 고르기</button>
+      <button class="btn" style="width:100%;justify-content:center;margin-bottom:8px" onclick="document.getElementById('adminTtFile').click()">+ 엑셀 파일 고르기</button>
       <div id="adminTtPreview" style="display:flex;flex-direction:column;gap:5px"></div>
     </div>
 
-    <div style="border-top:1px dashed var(--border);margin-top:18px;padding-top:16px">
-      <div style="font-size:12px;font-weight:700;margin-bottom:8px">❓ 도움말 내용 편집 <span style="font-weight:400;color:var(--muted);font-size:11px">(회원가입 직후 자동으로 뜨고, 도움말 버튼으로도 언제든 볼 수 있어요)</span></div>
-      <textarea id="adminHelpText" rows="6" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;font-size:13px;font-family:var(--font);resize:vertical" placeholder="자유롭게 작성해주세요..."></textarea>
+    <div class="blk">
+      <div class="blk-t">도움말 내용 편집 <span>(회원가입 직후 자동으로 뜨고, 도움말 버튼으로도 언제든 볼 수 있습니다)</span></div>
+      <textarea id="adminHelpText" class="rv-textarea" rows="6" placeholder="자유롭게 작성해 주십시오..."></textarea>
       <button class="btn btn-p" style="margin-top:8px;width:100%;justify-content:center" onclick="adminSaveHelp()">도움말 저장</button>
       <div id="adminHelpMsg" style="font-size:12px;margin-top:8px;display:none"></div>
     </div>
 
-    <div style="border-top:1px dashed var(--border);margin-top:18px;padding-top:16px">
-      <div style="font-size:12px;font-weight:700;margin-bottom:8px">💬 강의 후기 관리 <span style="font-weight:400;color:var(--muted);font-size:11px">(작성자 정보는 관리자만 볼 수 있어요)</span></div>
+    <div class="blk">
+      <div class="blk-t">강의 후기 관리 <span>(작성자 정보는 관리자만 볼 수 있습니다)</span></div>
       <input class="finp" id="adminReviewSearch" type="text" placeholder="과목명으로 검색..." oninput="loadAdminReviews()" style="margin-bottom:8px">
       <div id="adminReviewList" style="max-height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:6px"></div>
     </div>
@@ -1109,7 +1355,7 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
       <div class="sp" id="aRecSP"></div>
     </div>
     <div class="fg full">
-      <label class="flbl">이수 학기 <span style="font-size:10px;color:var(--accent);font-weight:400">(수강완료 기준 — 미선택 시 권장학기로 자동 설정)</span></label>
+      <label class="flbl">이수 학기 <span style="color:var(--muted);font-weight:400">비우면 권장 학기로 설정</span></label>
       <div class="sp" id="aTakeSP"></div>
       <div class="sea-row2" style="margin-top:5px">
         <span style="font-size:11px;color:var(--muted)">계절:</span>
@@ -1129,7 +1375,7 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
 <!-- 이전 성적 수정 미니 모달 -->
 <div class="overlay" id="prevGOv" onclick="closePrevG(event)">
  <div class="modal" style="width:300px;padding:20px">
-  <div class="mhdr"><div class="mtitle" style="font-size:14px">↩ 재수강 전 성적</div><button class="mclose" onclick="closePrevGDirect()">×</button></div>
+  <div class="mhdr"><div class="mtitle" style="font-size:14px">재수강 전 성적</div><button class="mclose" onclick="closePrevGDirect()">×</button></div>
   <div class="gpick" id="prevGPick" style="margin-bottom:14px"></div>
   <div class="mfooter"><button class="btn btn-p" style="width:100%;justify-content:center" onclick="savePrevG()">저장</button></div>
  </div>
@@ -1139,10 +1385,10 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
 <div class="ab-overlay" id="abOverlay" onclick="closeAbeekOut(event)">
   <div class="ab-modal">
     <div class="ab-hdr">
-      <div class="ab-title">🎓 공학인증(ABEEK) 요건 체크</div>
+      <div class="ab-title">공학인증(ABEEK) 요건 체크</div>
       <button class="ab-close" onclick="closeAbeek()">×</button>
     </div>
-    <div class="ab-sub">실제 수강완료(합격) 과목 기준으로 계산돼요. 예상성적은 반영되지 않아요.</div>
+    <div class="ab-sub">실제 수강완료(합격) 과목 기준으로 계산됩니다. 예상성적은 반영되지 않습니다.</div>
     <div id="abContent"></div>
   </div>
 </div>
@@ -1152,7 +1398,7 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
 <div class="tt-overlay" id="ttOverlay" onclick="closeTimetableOut(event)">
   <div class="tt-modal">
     <div class="tt-hdr">
-      <div class="tt-title">🗓️ 수강예정 시간표</div>
+      <div class="tt-title">수강예정 시간표</div>
       <div style="display:flex;align-items:center;gap:10px">
         <div class="yr-wrap">
           <label for="ttSemSelect">예정학기</label>
@@ -1191,7 +1437,7 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
 
 <div class="overlay" id="obOv">
  <div class="modal ob-modal">
-  <div class="ob-title" id="obTit">👋 처음 오셨군요!</div>
+  <div class="ob-title" id="obTit">환영합니다</div>
   <div class="ob-sub" id="obSub">이름과 입학년도를 입력하면 교과과정이 자동으로 설정됩니다.</div>
   <div class="ob-f"><label class="flbl">이름 *</label><input class="finp" id="obN" type="text" placeholder="홍길동"></div>
   <div class="ob-f"><label class="flbl">입학년도 *</label>
@@ -1669,7 +1915,6 @@ function showMsg(msg,isErr=true){
   el.style.display='block';
   el.style.background=isErr?'var(--red-light)':'var(--green-light)';
   el.style.color=isErr?'var(--red)':'var(--green)';
-  el.style.border=`1px solid ${isErr?'#fca5a5':'#86efac'}`;
 }
 
 // 학번을 이메일 형식으로 변환 (Supabase는 이메일 형식 필요)
@@ -1678,11 +1923,11 @@ function toEmail(id){ return `${id.trim()}@sejong.ac.kr`; }
 async function doLogin(){
   const id=document.getElementById('authId').value.trim();
   const pw=document.getElementById('authPw').value;
-  if(!id||!pw){showMsg('학번과 비밀번호를 입력해주세요.');return;}
+  if(!id||!pw){showMsg('학번과 비밀번호를 입력해 주십시오.');return;}
   document.getElementById('loginBtn').textContent='로그인 중...';
   const{data,error}=await sb.auth.signInWithPassword({email:toEmail(id),password:pw});
   document.getElementById('loginBtn').textContent='로그인';
-  if(error){showMsg('학번 또는 비밀번호가 틀렸어요.');return;}
+  if(error){showMsg('학번 또는 비밀번호가 올바르지 않습니다.');return;}
   currentUser=data.user;
   await afterLogin();
 }
@@ -1690,12 +1935,12 @@ async function doLogin(){
 async function doSignup(){
   const id=document.getElementById('authId').value.trim();
   const pw=document.getElementById('authPw').value;
-  if(!id||!pw){showMsg('학번과 비밀번호를 입력해주세요.');return;}
-  if(pw.length<6){showMsg('비밀번호는 6자리 이상이어야 해요.');return;}
+  if(!id||!pw){showMsg('학번과 비밀번호를 입력해 주십시오.');return;}
+  if(pw.length<6){showMsg('비밀번호는 6자리 이상이어야 합니다.');return;}
   document.getElementById('signupBtn').textContent='가입 중...';
   const{data,error}=await sb.auth.signUp({email:toEmail(id),password:pw});
   document.getElementById('signupBtn').textContent='회원가입';
-  if(error){showMsg('이미 가입된 학번이에요. 로그인을 시도해보세요.');return;}
+  if(error){showMsg('이미 가입된 학번입니다. 로그인해 주십시오.');return;}
   currentUser=data.user;
   showMsg('가입 완료! 잠시 후 시작됩니다.', false);
   setTimeout(async()=>{ await afterLogin(); },1000);
@@ -1759,22 +2004,22 @@ function showPwMsg(msg, isErr=true){
 async function changePassword(){
   const p1=document.getElementById('newPw1').value;
   const p2=document.getElementById('newPw2').value;
-  if(!p1||!p2){ showPwMsg('비밀번호를 입력해주세요.'); return; }
-  if(p1.length<6){ showPwMsg('비밀번호는 6자리 이상이어야 해요.'); return; }
-  if(p1!==p2){ showPwMsg('비밀번호가 서로 달라요.'); return; }
+  if(!p1||!p2){ showPwMsg('비밀번호를 입력해 주십시오.'); return; }
+  if(p1.length<6){ showPwMsg('비밀번호는 6자리 이상이어야 합니다.'); return; }
+  if(p1!==p2){ showPwMsg('비밀번호가 서로 다릅니다.'); return; }
   const{error}=await sb.auth.updateUser({password:p1});
   if(error){ showPwMsg('변경 실패: '+error.message); return; }
-  showPwMsg('✅ 비밀번호가 변경됐어요.', false);
+  showPwMsg('비밀번호가 변경되었습니다.', false);
   document.getElementById('newPw1').value='';
   document.getElementById('newPw2').value='';
 }
 
 async function deleteAccount(){
   if(!currentUser) return;
-  if(!confirm('정말 탈퇴하시겠어요?\n\n저장된 학점 데이터(과목, 성적, 시간표 등)가 모두 삭제돼요.\n계정 자체는 남아있어서, 같은 학번+비밀번호로 다시 로그인하면 새 계정처럼 시작할 수 있어요.\n\n계속할까요?')) return;
+  if(!confirm('정말 탈퇴하시겠습니까?\n\n저장된 학점 데이터(과목, 성적, 시간표 등)가 모두 삭제됩니다.\n계정 자체는 남아있어서, 같은 학번+비밀번호로 다시 로그인하면 새 계정처럼 시작할 수 있습니다.\n\n계속하시겠습니까?')) return;
   const{error}=await sb.from('courses').delete().eq('user_id',currentUser.id);
   if(error){ alert('삭제 실패: '+error.message); return; }
-  alert('탈퇴 처리됐어요. 그동안 이용해주셔서 감사해요.');
+  alert('탈퇴 처리되었습니다. 그동안 이용해 주셔서 감사합니다.');
   closeAccount();
   await logout();
 }
@@ -1801,7 +2046,7 @@ async function loadCurriculumFromCloud(y){
 }
 
 function openOnboard(edit=false){
-  document.getElementById('obTit').textContent=edit?'✏️ 정보 수정':'👋 처음 오셨군요!';
+  document.getElementById('obTit').textContent=edit?'정보 수정':'환영합니다';
   document.getElementById('obSub').style.display=edit?'none':'block';
   if(edit){document.getElementById('obN').value=uname;document.getElementById('obY').value=yr;}
   else{document.getElementById('obN').value='';document.getElementById('obY').value='2022';}
@@ -1817,7 +2062,7 @@ async function saveOnboard(){
     yr=y;const _ay=document.getElementById('admYear');if(_ay)_ay.value=y;
     const preset = await loadCurriculumFromCloud(y);
     if(preset){
-      if(!first&&C.length>0&&!confirm(`${y}학번 교과과정으로 초기화합니다. 계속할까요?`)){document.getElementById('obOv').classList.remove('open');return;}
+      if(!first&&C.length>0&&!confirm(`${y}학번 교과과정으로 초기화합니다. 계속하시겠습니까?`)){document.getElementById('obOv').classList.remove('open');return;}
       C=preset.map((p,i)=>mkC(p,i));
     } else if(first) C=[];
   }
@@ -1828,13 +2073,13 @@ async function saveOnboard(){
 function updH(){
   document.getElementById('hAv').textContent=uname?uname[0]:'?';
   document.getElementById('hName').textContent=uname||'—';
-  const offlineTag = isOffline ? ' · 📴 오프라인' : '';
+  const offlineTag = isOffline ? ' · 오프라인' : '';
   document.getElementById('hMeta').textContent=yr?`${yr}학번 · 건축공학과${offlineTag}`:'—';
 }
 async function setAdmYear(y){
   const ny=parseInt(y);if(ny===yr)return;
   const willReset = !isOffline || !!PRESETS[ny];
-  if(!confirm(willReset?`${ny}학번으로 변경하면 교과과정이 초기화됩니다. 계속할까요?`:`${ny}학번으로 변경합니다. 계속할까요?`)){const _ay=document.getElementById('admYear');if(_ay)_ay.value=yr;return;}
+  if(!confirm(willReset?`${ny}학번으로 변경하면 교과과정이 초기화됩니다. 계속하시겠습니까?`:`${ny}학번으로 변경합니다. 계속하시겠습니까?`)){const _ay=document.getElementById('admYear');if(_ay)_ay.value=yr;return;}
   yr=ny;
   const preset = await loadCurriculumFromCloud(ny);
   if(preset) C=preset.map((p,i)=>mkC(p,i));
@@ -1920,7 +2165,7 @@ function finishTargetEdit(save){
     if(raw===''){ targetGpa=null; }
     else{
       const v=parseTarget(raw);
-      if(v==null){ inp.classList.add('bad'); setText('sTargetSub','0 ~ 4.5 사이로 입력하세요'); inp.focus(); return; }
+      if(v==null){ inp.classList.add('bad'); setText('sTargetSub','0 ~ 4.5 사이로 입력하십시오'); inp.focus(); return; }
       targetGpa=v;
     }
     targetEditing=false;
@@ -2294,7 +2539,7 @@ function renderTrend(){
   setText('trendTableBtn',trendTable?'그래프로 보기':'표로 보기');
   $id('trendTableBtn').style.display=pts.length?'':'none';
   $id('trendLegend').style.display=pts.length&&!trendTable?'':'none';
-  if(!pts.length){ box.innerHTML='<div class="trend-empty">수강완료 과목에 성적과 이수학기를 입력하면 그래프가 나와요.</div>'; return; }
+  if(!pts.length){ box.innerHTML='<div class="trend-empty">수강완료 과목에 성적과 이수학기를 입력하면 그래프가 나옵니다.</div>'; return; }
   if(trendTable){
     box.innerHTML=`<div class="trend-tbl-wrap"><table class="trend-tbl"><thead><tr><th>학기</th><th>학기 평균</th><th>누적 평균</th><th>평균에 든 학점</th></tr></thead><tbody>${
       pts.map(p=>`<tr><td>${trendName(p)}${p.proj?' <span class="proj-badge">예상</span>':''}</td><td>${p.sem.toFixed(2)}</td><td>${p.cum.toFixed(2)}</td><td>${p.cred}</td></tr>`).join('')
@@ -2322,7 +2567,7 @@ function renderTrend(){
   const last=pts.length-1;
   s+=`<text x="${n(X(last)+10)}" y="${n(Y(pts[last].cum)+4)}" class="trend-strong">${pts[last].cum.toFixed(2)}</text>`;
   pts.forEach((p,i)=>{ s+=`<text x="${n(X(i))}" y="${H-10}" text-anchor="middle">${p.k}</text>`; });
-  box.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" tabindex="0" role="img" aria-label="학기별 성적 추이 그래프. 누적 평균 ${pts[last].cum.toFixed(2)}. 표로 보기 버튼으로 모든 값을 볼 수 있어요."
+  box.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" tabindex="0" role="img" aria-label="학기별 성적 추이 그래프. 누적 평균 ${pts[last].cum.toFixed(2)}. 표로 보기 버튼으로 모든 값을 볼 수 있습니다."
     onpointermove="trendMove(event)" onpointerdown="trendMove(event)" onpointerleave="hideTrendTip()" onblur="hideTrendTip()" onkeydown="trendKey(event)">${s}</svg><div class="trend-tip" id="trendTip"></div>`;
 }
 function trendMove(e){
@@ -2483,11 +2728,11 @@ function render(){
 
     let semCell;
     if(canTakeSem){
-      semCell=`<button class="tsem-btn${tsFill?' filled':''}" onclick="openSemPop('${c.id}','take',this)" title="이수학기 설정"><span class="ti">${tsFill?'📅':'＋'}</span>${tsDisp}</button>`;
+      semCell=`<button class="tsem-btn${tsFill?' filled':''}" onclick="openSemPop('${c.id}','take',this)" title="이수학기 설정"><span class="ti">${tsFill?'':'＋'}</span>${tsDisp}</button>`;
     } else if(isPlan){
       const psDisp=c.planSem||'예정학기 선택';
       const psFill=!!c.planSem;
-      semCell=`<button class="tsem-btn${psFill?' filled':''}" style="border-color:${psFill?'#c4b5fd':'var(--border2)'};background:${psFill?'#f5f3ff':'var(--surface2)'};color:${psFill?'var(--purple)':'var(--muted)'}" onclick="openSemPop('${c.id}','plan',this)" title="수강 예정 학기 설정"><span class="ti">${psFill?'🗓️':'＋'}</span>${psDisp}</button>`;
+      semCell=`<button class="tsem-btn plan${psFill?' filled':''}" onclick="openSemPop('${c.id}','plan',this)" title="수강 예정 학기 설정"><span class="ti">${psFill?'':'＋'}</span>${psDisp}</button>`;
     } else {
       semCell='';
     }
@@ -2518,7 +2763,7 @@ function render(){
 
     return`<tr class="${rowCls}">
       <td class="chk-col"><input type="checkbox" class="rchk" data-id="${c.id}" ${selectedIds.has(c.id)?'checked':''} onchange="toggleRowSelect('${c.id}',this.checked)"></td>
-      <td class="${isReqCat?'req-td':''}" title="${isReqCat?'필수 과목':''}" style="font-weight:600;min-width:120px;${isExcluded?'color:var(--muted)':''}"><span class="cn">${c.name}</span>${c.retake?'<span class="row-tag tag-retake">재수강</span>':''}${isExcluded?`<span class="tag-out" style="font-size:9px;background:#fee2e2;color:var(--red);border-radius:4px;padding:1px 4px;margin-left:4px;font-weight:600;vertical-align:middle">계산제외</span>`:''}${c.retakePlanOf?'<span class="tag-copy" style="font-size:9px;background:#ede9fe;color:var(--purple);border-radius:4px;padding:1px 4px;margin-left:4px;font-weight:600;vertical-align:middle">재수강예정 사본</span>':c.retakePlan?'<span class="row-tag tag-plan">재수강예정</span>':''}</td>
+      <td class="${isReqCat?'req-td':''}" title="${isReqCat?'필수 과목':''}" style="font-weight:600;min-width:120px;${isExcluded?'color:var(--muted)':''}"><span class="cn">${c.name}</span>${c.retake?'<span class="row-tag tag-retake">재수강</span>':''}${isExcluded?`<span class="tag-out">계산제외</span>`:''}${c.retakePlanOf?'<span class="tag-copy">재수강예정 사본</span>':c.retakePlan?'<span class="row-tag tag-plan">재수강예정</span>':''}</td>
       <td style="font-weight:700;text-align:center;${isExcluded?'color:var(--muted)':''}">${c.credits}</td>
       <td style="color:var(--muted);text-align:center;font-size:12px">${c.semester||''}</td>
       <td style="text-align:center">${semCell}</td>
@@ -2633,7 +2878,7 @@ function openRetakeSemPop(id){
   const c=C.find(x=>x.id===id);
   const pop=document.getElementById('retakeSemPopup');
   pop.innerHTML=`
-    <div style="font-size:12px;font-weight:700;color:var(--orange);margin-bottom:8px">↩ '${c.name}' 재수강 학기 선택</div>
+    <div style="font-size:12px;font-weight:700;color:var(--orange);margin-bottom:8px">'${c.name}' 재수강 학기 선택</div>
     <div style="font-size:11px;color:var(--muted);margin-bottom:8px">재수강한 학기를 선택하면 같은 과목이 재수강본으로 자동 추가됩니다.</div>
     <div class="sem-grid" style="margin-bottom:6px">${SEMS.map(s=>`<button class="sp-btn" onclick="addRetakeCourse('${id}','${s}')">${s}</button>`).join('')}</div>
     <div class="sea-row" style="margin-bottom:8px">
@@ -2753,7 +2998,7 @@ function openRetakePlanSemPop(id){
   const c=C.find(x=>x.id===id);
   const pop=document.getElementById('retakeSemPopup');
   pop.innerHTML=`
-    <div style="font-size:12px;font-weight:700;color:var(--purple);margin-bottom:8px">🗓️ '${c.name}' 재수강 예정 학기</div>
+    <div style="font-size:12px;font-weight:700;color:var(--purple);margin-bottom:8px">'${c.name}' 재수강 예정 학기</div>
     <div style="font-size:11px;color:var(--muted);margin-bottom:8px">수강 예정 학기를 선택하면 예정학기에 표시됩니다.</div>
     <div class="sem-grid" style="margin-bottom:6px">${SEMS.map(s=>`<button class="sp-btn" onclick="setRetakePlanSem('${id}','${s}')">${s}</button>`).join('')}</div>
     <div class="sea-row" style="margin-bottom:8px">
@@ -2788,7 +3033,7 @@ function isRetakeCopy(c){
   return !!c && (!!c.retakePlanOf || (!c.retake && !!c.prevGrade && c.prevGrade!=='-'));
 }
 function gradesFor(c){ return isRetakeCopy(c) ? GRADES.filter(g=>g!=='A+') : GRADES; }
-const RETAKE_NOTE=`<div style="width:100%;font-size:10px;color:var(--muted);margin-bottom:4px">재수강 과목은 A0까지 선택할 수 있어요</div>`;
+const RETAKE_NOTE=`<div style="width:100%;font-size:10px;color:var(--muted);margin-bottom:4px">재수강 과목은 A0까지 선택할 수 있습니다</div>`;
 
 function openGradePop(id,anchor){
   popGId=id;
@@ -2948,7 +3193,7 @@ function buildSP(id,cur,cb){
 function closeAdd(e){if(e.target===document.getElementById('addOv'))closeAddDirect();}
 function closeAddDirect(){document.getElementById('addOv').classList.remove('open');}
 function saveAdd(){
-  const n=document.getElementById('aN').value.trim();if(!n){alert('강의명을 입력해주세요.');return;}
+  const n=document.getElementById('aN').value.trim();if(!n){alert('강의명을 입력해 주십시오.');return;}
   const recSem=aRecSem_;
   const takeSem=aTakeSem_||(recSem||''); // 미선택 시 권장학기로 자동
   const c={
@@ -3106,7 +3351,7 @@ function bulkSetGrade(g){
   }
   sv();updStats();render();
   const pop=$id('gradePopup'); if(pop){ pop.style.display='none'; pop.style.bottom=''; pop.style.transform=''; }
-  if(skipCount>0) alert(`성적은 수강완료/수강중/수강예정 과목에만 적용돼요.\n적용됨: ${doneCount+expCount}개 · 건너뜀: ${skipCount}개`);
+  if(skipCount>0) alert(`성적은 수강완료/수강중/수강예정 과목에만 적용됩니다.\n적용됨: ${doneCount+expCount}개 · 건너뜀: ${skipCount}개`);
 }
 
 function clearAll(){C=[];selectedIds.clear();sv();updStats();render();}
@@ -3123,7 +3368,7 @@ function getCheckedYears(){
 }
 
 function openAdmin(){
-  if(!isAdmin()){ alert('관리자만 접근할 수 있어요.'); return; }
+  if(!isAdmin()){ alert('관리자만 접근할 수 있습니다.'); return; }
   document.getElementById('adminOv').classList.add('open');
   document.getElementById('adminResultMsg').style.display='none';
   document.getElementById('adminHelpMsg').style.display='none';
@@ -3140,7 +3385,7 @@ let rvCurrentCourse = null;
 let rvMyReview = null; // 내가 쓴 리뷰 (있으면)
 
 async function openReview(courseName){
-  if(isOffline){ alert('오프라인 모드에서는 후기 기능을 사용할 수 없어요. 로그인 후 이용해주세요.'); return; }
+  if(isOffline){ alert('오프라인 모드에서는 후기 기능을 사용할 수 없습니다. 로그인 후 이용해 주십시오.'); return; }
   rvCurrentCourse = courseName;
   document.getElementById('rvCourseName').textContent = courseName;
   document.getElementById('rvList').innerHTML = '<div class="rv-empty">불러오는 중...</div>';
@@ -3149,7 +3394,7 @@ async function openReview(courseName){
   try{
     await loadReviews();
   }catch(e){
-    document.getElementById('rvList').innerHTML = `<div class="rv-empty">불러오기 중 오류가 발생했어요: ${e.message}</div>`;
+    document.getElementById('rvList').innerHTML = `<div class="rv-empty">불러오기 중 오류가 발생했습니다: ${e.message}</div>`;
   }
 }
 function closeReview(){ document.getElementById('rvOverlay').classList.remove('open'); rvCurrentCourse=null; }
@@ -3163,7 +3408,7 @@ async function loadReviews(){
   if(pubErr){
     listEl.innerHTML = `<div class="rv-empty">불러오기 실패: ${pubErr.message}</div>`;
   } else if(!pubData || pubData.length===0){
-    listEl.innerHTML = '<div class="rv-empty">아직 후기가 없어요. 첫 후기를 남겨보세요!</div>';
+    listEl.innerHTML = '<div class="rv-empty">아직 후기가 없습니다. 첫 후기를 남겨 주십시오!</div>';
   } else {
     listEl.innerHTML = pubData.map(r=>{
       const isMine = rvMyReview && rvMyReview.id===r.id;
@@ -3193,15 +3438,15 @@ function renderReviewWriteBox(){
   } else {
     box.innerHTML = `
       <div style="font-size:11px;color:var(--muted);font-weight:600;margin-bottom:6px">후기 작성하기</div>
-      <textarea class="rv-textarea" id="rvTextarea" placeholder="이 강의에 대한 솔직한 후기를 남겨주세요. 익명으로 표시돼요."></textarea>
+      <textarea class="rv-textarea" id="rvTextarea" placeholder="이 강의에 대한 솔직한 후기를 남겨 주십시오. 익명으로 표시됩니다."></textarea>
       <button class="btn btn-p" style="width:100%;justify-content:center;margin-top:8px" onclick="saveReview()">등록</button>`;
   }
 }
 
 async function saveReview(){
   const content = document.getElementById('rvTextarea').value.trim();
-  if(!content){ alert('내용을 입력해주세요.'); return; }
-  if(!currentUser){ alert('로그인이 필요해요.'); return; }
+  if(!content){ alert('내용을 입력해 주십시오.'); return; }
+  if(!currentUser){ alert('로그인이 필요합니다.'); return; }
 
   if(rvMyReview){
     const{error} = await sb.from('course_reviews').update({content}).eq('id',rvMyReview.id);
@@ -3217,7 +3462,7 @@ async function saveReview(){
 
 async function deleteMyReview(){
   if(!rvMyReview) return;
-  if(!confirm('내 후기를 삭제할까요?')) return;
+  if(!confirm('내 후기를 삭제하시겠습니까?')) return;
   const{error} = await sb.from('course_reviews').delete().eq('id',rvMyReview.id);
   if(error){ alert('삭제 실패: '+error.message); return; }
   rvMyReview = null;
@@ -3228,10 +3473,10 @@ async function deleteMyReview(){
 async function fetchHelpContent(){
   try{
     const{data,error} = await sb.from('app_content').select('content').eq('key','help').single();
-    if(error || !data) return '아직 작성된 도움말이 없어요.';
-    return data.content || '아직 작성된 도움말이 없어요.';
+    if(error || !data) return '아직 작성된 도움말이 없습니다.';
+    return data.content || '아직 작성된 도움말이 없습니다.';
   }catch(e){
-    return '도움말을 불러오지 못했어요.';
+    return '도움말을 불러오지 못했습니다.';
   }
 }
 
@@ -3253,7 +3498,7 @@ async function showHelpOnFirstJoin(){
 
 async function loadAdminHelpText(){
   const content = await fetchHelpContent();
-  document.getElementById('adminHelpText').value = content==='아직 작성된 도움말이 없어요.' ? '' : content;
+  document.getElementById('adminHelpText').value = content==='아직 작성된 도움말이 없습니다.' ? '' : content;
 }
 
 async function adminSaveHelp(){
@@ -3265,7 +3510,7 @@ async function adminSaveHelp(){
     el.textContent = '저장 실패: '+error.message;
     el.style.color='var(--red)';
   } else {
-    el.textContent = '✅ 도움말이 저장됐어요.';
+    el.textContent = '도움말이 저장되었습니다.';
     el.style.color='var(--green)';
   }
 }
@@ -3279,14 +3524,14 @@ async function loadAdminReviews(){
   if(q) query = query.ilike('course_name', `%${q}%`);
   const{data,error} = await query;
   if(error){ listEl.innerHTML = `<div style="font-size:12px;color:var(--red)">불러오기 실패: ${error.message}</div>`; return; }
-  if(!data || data.length===0){ listEl.innerHTML = '<div style="font-size:12px;color:var(--muted);text-align:center;padding:12px">후기가 없어요.</div>'; return; }
+  if(!data || data.length===0){ listEl.innerHTML = '<div style="font-size:12px;color:var(--muted);text-align:center;padding:12px">후기가 없습니다.</div>'; return; }
   listEl.innerHTML = data.map(r=>{
     const date = new Date(r.created_at).toLocaleDateString('ko-KR');
-    return `<div style="border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:12px">
+    return `<div class="line-row">
       <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">
         <span style="font-weight:700;color:var(--accent)">${r.course_name}</span>
         <span style="color:var(--muted);font-size:11px">· ${r.uname||'이름없음'}(${r.yr||'?'}학번) · ${date}</span>
-        <button class="del-btn" style="margin-left:auto" onclick="adminDeleteReview('${r.id}')" title="삭제">🗑️</button>
+        <button class="del-btn" style="margin-left:auto" onclick="adminDeleteReview('${r.id}')" title="삭제">삭제</button>
       </div>
       <div style="color:var(--text2);line-height:1.5">${r.content}</div>
     </div>`;
@@ -3294,7 +3539,7 @@ async function loadAdminReviews(){
 }
 
 async function adminDeleteReview(id){
-  if(!confirm('이 후기를 삭제할까요? (작성자에게 알림 없이 즉시 삭제돼요)')) return;
+  if(!confirm('이 후기를 삭제하시겠습니까? (작성자에게 알림 없이 즉시 삭제됩니다)')) return;
   const{error} = await sb.from('course_reviews').delete().eq('id',id);
   if(error){ alert('삭제 실패: '+error.message); return; }
   loadAdminReviews();
@@ -3303,7 +3548,7 @@ async function adminDeleteReview(id){
 async function loadAdminCourseList(){
   const years = getCheckedYears();
   const listEl = document.getElementById('adminCourseList');
-  if(years.length===0){ listEl.innerHTML = '<div style="font-size:12px;color:var(--muted);text-align:center;padding:12px">학번을 하나 이상 체크해주세요.</div>'; return; }
+  if(years.length===0){ listEl.innerHTML = '<div style="font-size:12px;color:var(--muted);text-align:center;padding:12px">학번을 하나 이상 체크해 주십시오.</div>'; return; }
   listEl.innerHTML = '<div style="font-size:12px;color:var(--muted);text-align:center;padding:12px">불러오는 중...</div>';
   const{data,error} = await sb.from('curriculum_templates').select('*').in('year',years).order('name');
   if(error){ listEl.innerHTML = '<div style="font-size:12px;color:var(--red)">불러오기 실패</div>'; return; }
@@ -3319,7 +3564,7 @@ async function loadAdminCourseList(){
   adminCourseCache = data; // 인라인 수정 폼에서 참조 (id로 조회)
 
   if(groupNames.length===0){
-    listEl.innerHTML = `<div style="font-size:12px;color:var(--muted);text-align:center;padding:12px">체크된 ${years.join(', ')}학번 전부에 공통으로 있는 과목이 없어요.</div>`;
+    listEl.innerHTML = `<div style="font-size:12px;color:var(--muted);text-align:center;padding:12px">체크된 ${years.join(', ')}학번 전부에 공통으로 있는 과목이 없습니다.</div>`;
     return;
   }
 
@@ -3327,23 +3572,23 @@ async function loadAdminCourseList(){
     const rows = byName[name].filter(r=>years.includes(r.year)).sort((a,b)=>a.year-b.year);
     const hasRemark = rows.some(r=>r.remark);
     const subRows = rows.map(c=>`
-      <div id="adminRow-${c.id}" style="padding-left:14px;border-left:2px solid var(--border);margin-top:4px">
+      <div id="adminRow-${c.id}" style="padding-left:14px">
         <div style="display:flex;align-items:center;gap:8px;padding:5px 8px;font-size:11px">
           <span style="color:var(--accent);font-weight:700;width:44px">${c.year}</span>
           <span style="color:var(--muted)">${c.credits}학점</span>
           <span class="badge badge-${c.category}" style="font-size:10px">${catLabel(c.category)}</span>
           <span style="color:var(--muted);width:36px;text-align:center">${c.semester||'—'}</span>
           <span style="flex:1;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.remark||''}</span>
-          <button class="action-btn" onclick="toggleAdminEdit('${c.id}')" title="이 학번만 수정">✏️</button>
-          <button class="del-btn" onclick="adminDeleteCourse('${c.id}','${c.name.replace(/'/g,"\\'")}',${c.year})" title="이 학번에서만 삭제">🗑️</button>
+          <button class="action-btn" onclick="toggleAdminEdit('${c.id}')" title="이 학번만 수정">수정</button>
+          <button class="del-btn" onclick="adminDeleteCourse('${c.id}','${c.name.replace(/'/g,"\\'")}',${c.year})" title="이 학번에서만 삭제">삭제</button>
         </div>
         <div id="adminEditForm-${c.id}"></div>
       </div>`).join('');
-    return `<div style="border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin-bottom:4px">
+    return `<div class="line-row">
       <div style="display:flex;align-items:center;gap:8px;font-size:12px">
-        <span style="font-weight:700;flex:1">${name}${hasRemark?'<span style="font-size:10px;color:var(--accent);margin-left:5px">📝</span>':''}</span>
-        <span style="font-size:10px;color:var(--muted);background:var(--surface2);border-radius:999px;padding:2px 8px">${rows.length}개 학번</span>
-        <button class="btn btn-g" style="padding:3px 9px;font-size:11px" onclick="toggleBulkRemark('${name.replace(/'/g,"\\'")}')">📝 비고 일괄 수정</button>
+        <span style="font-weight:700;flex:1">${name}${hasRemark?'<span style="font-size:10px;color:var(--accent);margin-left:5px">비고</span>':''}</span>
+        <span style="font-size:10px;color:var(--muted);white-space:nowrap">${rows.length}개 학번</span>
+        <button class="btn btn-g" style="padding:3px 9px;font-size:11px" onclick="toggleBulkRemark('${name.replace(/'/g,"\\'")}')">비고 일괄 수정</button>
         <button class="btn btn-d" style="padding:3px 9px;font-size:11px" onclick="adminBulkDelete('${name.replace(/'/g,"\\'")}',[${rows.map(r=>r.year).join(',')}])">체크된 학번 전체 삭제</button>
       </div>
       <div id="bulkRemarkForm-${name.replace(/[^a-zA-Z0-9가-힣]/g,'')}"></div>
@@ -3361,7 +3606,7 @@ function toggleAdminEdit(id){
   const c = adminCourseCache.find(x=>x.id===id);
   if(!c) return;
   el.innerHTML = `
-    <div style="border:1px solid var(--accent);border-radius:8px;padding:10px;margin:4px 0;background:var(--accent-light)">
+    <div class="edit-box">
       <div class="fgrid">
         <div class="fg"><label class="flbl">학점</label><input class="finp" id="ed-credits-${id}" type="number" min="1" max="6" value="${c.credits}"></div>
         <div class="fg"><label class="flbl">분류</label>
@@ -3392,15 +3637,14 @@ function showAdminResult(msg, isErr=false){
   el.style.display='block';
   el.style.background = isErr ? 'var(--red-light)' : 'var(--green-light)';
   el.style.color = isErr ? 'var(--red)' : 'var(--green)';
-  el.style.border = `1px solid ${isErr?'#fca5a5':'#86efac'}`;
 }
 
 // 새 과목을 원본 테이블 + 해당 학번 전체 사용자에게 추가
 async function adminAddCourse(){
   const years = getCheckedYears();
-  if(years.length===0){ alert('추가할 학번을 하나 이상 체크해주세요.'); return; }
+  if(years.length===0){ alert('추가할 학번을 하나 이상 체크해 주십시오.'); return; }
   const name = document.getElementById('adminName').value.trim();
-  if(!name){ alert('강의명을 입력해주세요.'); return; }
+  if(!name){ alert('강의명을 입력해 주십시오.'); return; }
   const credits = parseInt(document.getElementById('adminCredits').value)||3;
   const category = document.getElementById('adminCategory').value;
   const semester = document.getElementById('adminSemester').value.trim();
@@ -3447,7 +3691,7 @@ async function adminAddCourse(){
       // 한 학번에서 예외가 나도 다음 학번은 계속 진행
     }
   }
-  showAdminResult(`✅ '${name}' 처리 완료 — ${yearResults.join(' · ')}`);
+  showAdminResult(`'${name}' 처리 완료 — ${yearResults.join(' · ')}`);
   loadAdminCourseList();
   // 새 과목 입력 폼 초기화
   document.getElementById('adminName').value='';
@@ -3486,7 +3730,7 @@ async function adminSaveEdit(templateId, y){
     const{error:updErr2} = await sb.from('courses').update({data:d}).eq('id',row.id);
     if(!updErr2) synced++;
   }
-  showAdminResult(`✅ '${name}' 수정 완료 — ${y}학번 ${synced}명에게 반영됨 (성적·진행상태는 그대로 유지)`);
+  showAdminResult(`'${name}' 수정 완료 — ${y}학번 ${synced}명에게 반영됨 (성적·진행상태는 그대로 유지)`);
   toggleAdminEdit(templateId);
   loadAdminCourseList();
 }
@@ -3515,17 +3759,17 @@ async function deleteCourseCore(templateId, name, y){
 
 // 원본 테이블에서 삭제 + 해당 학번 사용자 중 '미수강' 상태인 사람만 제거 (단일 학번)
 async function adminDeleteCourse(templateId, name, y){
-  if(!confirm(`'${name}' 과목을 ${y}학번에서 삭제할까요?\n\n- 원본 교과과정에서 제거돼요 (앞으로 신규 가입자는 안 보임)\n- 이미 가입한 사용자 중 '미수강' 상태인 사람은 자동으로 제거돼요\n- 성적이 있거나 수강중/수강예정인 사람은 보호되어 그대로 유지돼요`)) return;
+  if(!confirm(`'${name}' 과목을 ${y}학번에서 삭제하시겠습니까?\n\n- 원본 교과과정에서 제거됩니다 (앞으로 신규 가입자는 안 보임)\n- 이미 가입한 사용자 중 '미수강' 상태인 사람은 자동으로 제거됩니다\n- 성적이 있거나 수강중/수강예정인 사람은 보호되어 그대로 유지됩니다`)) return;
 
   const r = await deleteCourseCore(templateId, name, y);
   if(r.error){ showAdminResult('삭제 실패: '+r.error, true); return; }
-  showAdminResult(`✅ '${name}' 삭제 완료 — ${y}학번 ${r.removed}명에게서 제거됨 (${r.protectedCount}명은 수강 기록이 있어 보호됨)`);
+  showAdminResult(`'${name}' 삭제 완료 — ${y}학번 ${r.removed}명에게서 제거됨 (${r.protectedCount}명은 수강 기록이 있어 보호됨)`);
   loadAdminCourseList();
 }
 
 // 체크된 학번 전체에서 한 번에 삭제
 async function adminBulkDelete(name, years){
-  if(!confirm(`'${name}' 과목을 아래 학번 전체에서 삭제할까요?\n\n대상: ${years.join(', ')}학번\n\n- 각 학번 원본 교과과정에서 제거돼요\n- 이미 가입한 사용자 중 '미수강' 상태인 사람만 자동 제거돼요\n- 성적이 있거나 수강중/수강예정인 사람은 보호돼요`)) return;
+  if(!confirm(`'${name}' 과목을 아래 학번 전체에서 삭제하시겠습니까?\n\n대상: ${years.join(', ')}학번\n\n- 각 학번 원본 교과과정에서 제거됩니다\n- 이미 가입한 사용자 중 '미수강' 상태인 사람만 자동 제거됩니다\n- 성적이 있거나 수강중/수강예정인 사람은 보호됩니다`)) return;
 
   let totalRemoved=0, totalProtected=0, results=[];
   for(const y of years){
@@ -3536,7 +3780,7 @@ async function adminBulkDelete(name, years){
     totalRemoved += r.removed; totalProtected += r.protectedCount;
     results.push(`${y}학번: ${r.removed}명 제거`);
   }
-  showAdminResult(`✅ '${name}' 일괄 삭제 완료 — ${results.join(' · ')} (보호됨 총 ${totalProtected}명)`);
+  showAdminResult(`'${name}' 일괄 삭제 완료 — ${results.join(' · ')} (보호됨 총 ${totalProtected}명)`);
   loadAdminCourseList();
 }
 
@@ -3551,8 +3795,8 @@ function toggleBulkRemark(name){
   const matched = adminCourseCache.filter(c=>c.name===name);
   const existing = matched.find(c=>c.remark)?.remark || '';
   el.innerHTML = `
-    <div style="border:1px solid var(--accent);border-radius:8px;padding:10px;margin:6px 0;background:var(--accent-light)">
-      <label class="flbl" style="display:block;margin-bottom:5px">비고 내용 (체크된 학번 전체에 동일하게 적용돼요)</label>
+    <div class="edit-box">
+      <label class="flbl" style="display:block;margin-bottom:5px">비고 내용 (체크된 학번 전체에 동일하게 적용됩니다)</label>
       <input class="finp" id="bulkRemarkInput" type="text" value="${existing.replace(/"/g,'&quot;')}" placeholder="예: 본교 e-러닝강의" style="width:100%">
       <div style="display:flex;gap:6px;margin-top:8px">
         <button class="btn btn-g" style="flex:1;justify-content:center;padding:6px" onclick="toggleBulkRemark('${name.replace(/'/g,"\\'")}')">취소</button>
@@ -3598,7 +3842,7 @@ async function adminSaveBulkRemark(name){
       results.push(`${y}학번: 처리 중 오류 — ${e.message}`);
     }
   }
-  showAdminResult(`✅ '${name}' 비고 일괄 수정 완료 — ${results.join(' · ')} (총 ${totalSynced}명, 성적 여부 무관하게 전원 반영)`);
+  showAdminResult(`'${name}' 비고 일괄 수정 완료 — ${results.join(' · ')} (총 ${totalSynced}명, 성적 여부 무관하게 전원 반영)`);
   loadAdminCourseList();
 }
 
@@ -3772,15 +4016,14 @@ function openAbeek(){
   const r = checkAbeek();
   const content = document.getElementById('abContent');
   if(!r){
-    content.innerHTML = `<div class="ab-note">${yr}학번의 공학인증 요건 데이터가 아직 없어요.</div>`;
+    content.innerHTML = `<div class="ab-note">${yr}학번의 공학인증 요건 데이터가 아직 없습니다.</div>`;
     document.getElementById('abOverlay').classList.add('open');
     return;
   }
 
   const summaryHtml = `<div class="ab-summary ${r.totalOk?'ok':'no'}">
-    <div class="ab-summary-icon">${r.totalOk?'✅':'⚠️'}</div>
     <div>
-      <div class="ab-summary-text">${r.totalOk?'현재까지 공학인증 요건을 모두 충족했어요':'아직 미충족 항목이 있어요'}</div>
+      <div class="ab-summary-text">${r.totalOk?'모든 요건 충족':'미충족 항목 있음'}</div>
       <div class="ab-summary-sub">인정학점 ${r.totalRecognized} / 최소 ${r.req.totalMin}학점 (${yr}학번 기준)</div>
     </div>
   </div>`;
@@ -3792,7 +4035,7 @@ function openAbeek(){
 
   // 1. 전문교양
   const libHtml = `<div class="ab-section">
-    <div class="ab-section-hdr"><div class="ab-section-title">📘 전문교양</div>${pill(r.libOk)}</div>
+    <div class="ab-section-hdr"><div class="ab-section-title">전문교양</div>${pill(r.libOk)}</div>
     <div class="ab-progress">${r.libCredits} / ${r.req.liberalTotalMin}학점 · 인증필수 ${r.libReqOkCount}/${r.req.liberalRequired.length} · 인증필수선택 ${r.libElecOkCount}/${r.req.liberalElectiveMin}(이상)</div>
     <div class="ab-bar"><div class="ab-bar-fill ${r.libOk?'ok':''}" style="width:${Math.min(100,r.libCredits/r.req.liberalTotalMin*100)}%"></div></div>
     <div class="ab-detail-list">
@@ -3803,7 +4046,7 @@ function openAbeek(){
 
   // 2. MSC
   const mscHtml = `<div class="ab-section">
-    <div class="ab-section-hdr"><div class="ab-section-title">🧮 MSC (학문기초교필)</div>${pill(r.mscOk)}</div>
+    <div class="ab-section-hdr"><div class="ab-section-title">MSC (학문기초교필)</div>${pill(r.mscOk)}</div>
     <div class="ab-progress">${r.mscCredits} / ${r.req.mscMin}학점 · 필수 ${r.mscOkCount}/${r.req.mscRequired.length}과목${r.mscBonusFound.length?` · 인증선택 이수 시 +${r.mscBonusCredits}학점 별도 가산`:''}</div>
     <div class="ab-bar"><div class="ab-bar-fill ${r.mscOk?'ok':''}" style="width:${Math.min(100,r.mscCredits/r.req.mscMin*100)}%"></div></div>
     <div class="ab-detail-list">
@@ -3824,7 +4067,7 @@ function openAbeek(){
   }).join('');
 
   const majorHtml = `<div class="ab-section">
-    <div class="ab-section-hdr"><div class="ab-section-title">🏗️ 전공 (설계 포함)</div>${pill(r.majorOk)}</div>
+    <div class="ab-section-hdr"><div class="ab-section-title">전공 (설계 포함)</div>${pill(r.majorOk)}</div>
     <div class="ab-progress">전공 이수학점 ${r.majorCredits} / ${r.req.majorMin}학점 · 설계학점 ${r.designTotal} / ${r.req.designMin}학점</div>
     <div class="ab-bar"><div class="ab-bar-fill ${r.majorCredits>=r.req.majorMin?'ok':''}" style="width:${Math.min(100,r.majorCredits/r.req.majorMin*100)}%"></div></div>
     <div class="ab-bar"><div class="ab-bar-fill ${r.designTotal>=r.req.designMin?'ok':''}" style="width:${Math.min(100,r.designTotal/r.req.designMin*100)}%"></div></div>
@@ -3833,7 +4076,7 @@ function openAbeek(){
       ${elHtml}
       ${capstoneNames}
     </div>
-    <div class="ab-note">설계 이수순서: 기초설계(또는 병행) → 요소설계 → 종합설계. 기초설계 이전이나 종합설계 이후에 이수한 요소설계는 설계학점으로 미인정돼요. <span style="color:var(--text);font-weight:700">공학설계A·B는 모두 이수해도 설계학점은 3학점만 인정돼요.</span> '학기확인불가'는 이수학기가 계절학기 등으로 기록돼 순서를 판정할 수 없어 일단 인정한 항목이에요.</div>
+    <div class="ab-note">설계 이수순서: 기초설계(또는 병행) → 요소설계 → 종합설계. 기초설계 이전이나 종합설계 이후에 이수한 요소설계는 설계학점으로 미인정됩니다. <span style="color:var(--text);font-weight:700">공학설계A·B는 모두 이수해도 설계학점은 3학점만 인정됩니다.</span> '학기확인불가'는 이수학기가 계절학기 등으로 기록돼 순서를 판정할 수 없어 일단 인정한 항목입니다.</div>
   </div>`;
 
   content.innerHTML = summaryHtml + libHtml + mscHtml + majorHtml;
@@ -4021,12 +4264,12 @@ function renderTimetable(){
   // ── 과목별 시간 등록 목록 ──
   const listEl=document.getElementById('ttCourseList');
   if(planned.length===0){
-    listEl.innerHTML=`<div class="tt-empty">아직 넣은 과목이 없어요.</div>`;
+    listEl.innerHTML=`<div class="tt-empty">아직 넣은 과목이 없습니다.</div>`;
     return;
   }
   listEl.innerHTML=planned.map((c,idx)=>{
     const slotsHtml=(c.ttSlots||[]).map((s,si)=>
-      `<span class="tt-slot-tag">${s.online?'💻 온라인':`${s.day} ${s.start}~${s.end}`}<button onclick="removeTtSlot('${c.id}',${si})" title="삭제">✕</button></span>`
+      `<span class="tt-slot-tag">${s.online?'온라인':`${s.day} ${s.start}~${s.end}`}<button onclick="removeTtSlot('${c.id}',${si})" title="삭제">✕</button></span>`
     ).join('');
     const formHtml = ttEditingId===c.id ? renderTtForm(c.id) : '';
     return `<div class="tt-course-row" style="flex-wrap:wrap">
@@ -4065,7 +4308,7 @@ function ttTimeOptions(selected){
 
 function renderTtForm(id){
   const dayBtns = TT_DAYS.map(d=>`<button type="button" class="tt-day-btn${ttFormDays.has(d)?' on':''}" onclick="toggleTtFormDay('${d}',this)">${d}</button>`).join('');
-  const onlineBtn = `<button type="button" class="tt-day-btn${ttFormOnline?' on':''}" style="width:auto;padding:0 8px" onclick="toggleTtFormOnline(this)" title="온라인 강의로 등록">💻 온라인</button>`;
+  const onlineBtn = `<button type="button" class="tt-day-btn${ttFormOnline?' on':''}" style="width:auto;padding:0 8px" onclick="toggleTtFormOnline(this)" title="온라인 강의로 등록">온라인</button>`;
   return `<div class="tt-time-form" style="width:100%">
     <div class="tt-day-select">${dayBtns}${onlineBtn}</div>
     <select class="tt-time-input" id="ttStart-${id}" ${ttFormOnline?'disabled':''}>${ttTimeOptions('09:00')}</select>
@@ -4101,11 +4344,11 @@ function addTtSlot(id){
       ttFormDays.forEach(day=>{ slots.push({day, online:true}); });
     }
   } else {
-    if(ttFormDays.size===0){ alert('요일을 하나 이상 선택하거나 온라인을 선택해주세요.'); return; }
+    if(ttFormDays.size===0){ alert('요일을 하나 이상 선택하거나 온라인을 선택해 주십시오.'); return; }
     const start=document.getElementById(`ttStart-${id}`).value;
     const end=document.getElementById(`ttEnd-${id}`).value;
-    if(!start || !end){ alert('시작/종료 시간을 입력해주세요.'); return; }
-    if(timeToMin(end)<=timeToMin(start)){ alert('종료 시간이 시작 시간보다 늦어야 해요.'); return; }
+    if(!start || !end){ alert('시작/종료 시간을 입력해 주십시오.'); return; }
+    if(timeToMin(end)<=timeToMin(start)){ alert('종료 시간이 시작 시간보다 늦어야 합니다.'); return; }
     ttFormDays.forEach(day=>{ slots.push({day, start, end}); });
   }
   ttEditable(id).slots.push(...slots);
@@ -4169,13 +4412,13 @@ function ttUnpack(data){ return ((data&&data.rows)||[]).map(a=>Object.fromEntrie
 async function loadTtTerms(force){
   if(ttTerms && !force) return;
   ttTermErr='';
-  if(isOffline || !currentUser){ ttTerms=null; ttTermErr='로그인하면 시간표 자료에서 과목을 찾을 수 있어요.'; return; }
+  if(isOffline || !currentUser){ ttTerms=null; ttTermErr='로그인하면 시간표 자료에서 과목을 찾을 수 있습니다.'; return; }
   try{
     const{data,error}=await sb.from('timetable_terms').select('term,course_count,source_file,updated_at');
     if(error) throw error;
     const ord={'1':0,'S':1,'2':2,'W':3};
     ttTerms=(data||[]).sort((a,b)=>{ const [ay,as]=a.term.split('-'),[by,bs]=b.term.split('-'); return by-ay || ord[bs]-ord[as]; });
-  }catch(e){ ttTerms=null; ttTermErr='시간표 자료를 불러오지 못했어요. 잠시 후 다시 열어주세요.'; }
+  }catch(e){ ttTerms=null; ttTermErr='시간표 자료를 불러오지 못했습니다. 잠시 후 다시 열어 주십시오.'; }
 }
 
 // 짜는 학기가 3-2면 가장 최근 2학기 자료를 기본으로
@@ -4209,7 +4452,7 @@ async function loadTtTermData(){
       if(error) throw error;
       ttTermCache[term]=ttUnpack(data.data);
       ttTermErr='';
-    }catch(e){ if(ttTerm===term) ttTermErr='시간표 자료를 불러오지 못했어요. 학기를 다시 골라주세요.'; }
+    }catch(e){ if(ttTerm===term) ttTermErr='시간표 자료를 불러오지 못했습니다. 학기를 다시 골라 주십시오.'; }
     if(ttTerm!==term) return; // 그 사이 다른 학기를 고름
     ttTermLoading=false;
   } else { ttTermLoading=false; if(term) ttTermErr=''; }
@@ -4325,7 +4568,7 @@ function ttClick(i){
   const slots=ttSlotsOf(r), known=p.v||ttResolve(r.name,ttSem).c;
   d.add.push({id:ttNewId(),name:known?known.name:ttSafeName(r.name),credits:known?known.credits||0:Number(r.credits)||0,slots,
     src:{term:ttTerm,key:ttRowKey(r),sec:r.sec,prof:r.prof,room:r.room},dept:r.dept,cat:r.cat,note:r.note,cyber:r.cyber});
-  ttMsg=slots.length?'':'시간 정보가 없는 과목이에요. 직접 추가해주세요.';
+  ttMsg=slots.length?'':'시간 정보가 없는 과목입니다. 직접 추가해 주십시오.';
   ttDraftSaved();
 }
 // 시간표에서 빼기 (과목 목록은 반영하기 전까지 그대로)
@@ -4360,7 +4603,7 @@ function ttChanges(sem=ttSem){
     const p=v.c?{how:'slots',c:v.c}:ttResolve(v.name,sem);
     const text=p.how==='slots'?'시간 변경'
       : p.how==='retake'?`재수강예정으로 추가 (${semName})`
-      : p.how==='blocked'?(p.c.status==='수강중'?'지금 수강중이라 반영되지 않아요':`이미 ${p.c.grade}를 받아 재수강할 수 없어서 반영되지 않아요`)
+      : p.how==='blocked'?(p.c.status==='수강중'?'지금 수강중이라 반영되지 않습니다':`이미 ${p.c.grade}를 받아 재수강할 수 없어서 반영되지 않습니다`)
       : p.how==='new'?`새 과목으로 추가 (${catLabel(ttCategory(v.a))}, ${v.credits}학점)`
       : `${p.c.status==='미수강'?'미수강':(p.c.planSem||'학기 미지정')+' 예정'} → ${semName} 예정`;
     list.push({type:p.how==='slots'?'edit':'add',a:v.a,name:v.name,how:p.how,c:p.c,text});
@@ -4405,7 +4648,7 @@ function ttApply(){
   const blocked=all.filter(x=>x.how==='blocked').map(x=>x.a);
   if(blocked.length) ttDraft[sem]={add:blocked,off:[]}; else delete ttDraft[sem];
   ttEditingId=null;
-  ttMsg='반영했어요.';
+  ttMsg='반영했습니다.';
   updStats();render();
   ttDraftSaved();
 }
@@ -4485,7 +4728,7 @@ function renderTtMine(box){
         ${sub?`<div class="tt-find-sub">${ttEsc(sub)}</div>`:''}
       </div><button class="tt-find-btn" onclick="ttImport(${i})">${how==='retake'?'재수강으로 가져오기':g===0?'다시 넣기':'가져오기'}</button></div>`;
     }).join('')}</div>`:'');
-  }).join('')||'<div class="tt-empty">가져올 과목이 없어요.</div>';
+  }).join('')||'<div class="tt-empty">가져올 과목이 없습니다.</div>';
 }
 
 function ttFindFor(id){
@@ -4519,7 +4762,7 @@ function renderTtFinder(){
   ttShown=[];
   if(mine){ renderTtMine(box); return; }
   if(ttTermErr){ box.innerHTML=`<div class="tt-empty">${ttEsc(ttTermErr)}</div>`; return; }
-  if(ttTerms && !ttTerms.length){ box.innerHTML='<div class="tt-empty">아직 등록된 시간표 자료가 없어요.</div>'; return; }
+  if(ttTerms && !ttTerms.length){ box.innerHTML='<div class="tt-empty">아직 등록된 시간표 자료가 없습니다.</div>'; return; }
   if(ttTermLoading || !rows){ box.innerHTML='<div class="tt-empty">시간표 자료를 불러오는 중...</div>'; return; }
   const words=document.getElementById('ttSearch').value.trim().split(/\s+/).filter(Boolean).map(ttNameKey);
   const found=words.length
@@ -4551,7 +4794,7 @@ function renderTtFinder(){
         <div class="tt-find-sub">${ttEsc([inGroup?'':r.prof,r.room,r.dept==='건축공학과'?'':r.dept].filter(Boolean).join(' · '))}</div>
         ${r.note?`<div class="tt-find-sub tt-find-note" title="${ttEsc(r.note)}">${ttEsc(r.note)}</div>`:''}
       </div>
-      <button class="tt-find-btn" onclick="ttClick(${i})"${p.how==='blocked'?' disabled title="지금 수강중인 과목이에요"':''}${p.how==='picked'?' title="누르면 시간표에서 빼요"':''}>${ttEsc(p.label)}</button>
+      <button class="tt-find-btn" onclick="ttClick(${i})"${p.how==='blocked'?' disabled title="지금 수강중인 과목입니다"':''}${p.how==='picked'?' title="누르면 시간표에서 뺍니다"':''}>${ttEsc(p.label)}</button>
     </div>`;
   };
   box.innerHTML=(head?`<div class="tt-find-count">${head}</div>`:'')+(groups.map(([k,rs])=>{
@@ -4560,7 +4803,7 @@ function renderTtFinder(){
     const picked=rs.find(r=>ttPickPlan(r).how==='picked');
     return ttGroupHead('d'+k,open,rs[0].name,[[...new Set(rs.map(r=>Number(r.credits)||0))].join('·')+'학점',picked?`✓ ${picked.sec}분반`:''].filter(Boolean).join(' · '))
       +(open?`<div class="tt-group-body">${rs.map(r=>row(r,true)).join('')}</div>`:'');
-  }).join('')||`<div class="tt-empty">${found.length?'이미 B0 이상 받은 과목이라 목록에서 뺐어요.':'찾는 과목이 없어요.'}</div>`);
+  }).join('')||`<div class="tt-empty">${found.length?'이미 B0 이상 받은 과목이라 목록에서 뺐습니다.':'찾는 과목이 없습니다.'}</div>`);
 }
 
 // ── 관리자: 시간표 자료 올리기 ──
@@ -4575,7 +4818,7 @@ function loadXlsxLib(){
     s.integrity='sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT';
     s.crossOrigin='anonymous';
     s.onload=()=>ok();
-    s.onerror=()=>{ s.remove(); no(new Error('엑셀 읽기 도구를 불러오지 못했어요. 인터넷 연결을 확인해주세요.')); };
+    s.onerror=()=>{ s.remove(); no(new Error('엑셀 읽기 도구를 불러오지 못했습니다. 인터넷 연결을 확인해 주십시오.')); };
     document.head.appendChild(s);
   });
 }
@@ -4591,9 +4834,9 @@ function ttParseSheet(rows){
     const h=(rows[i]||[]).map(nk);
     if(h.includes(want.name) && h.includes(want.time)){ hi=i; Object.keys(want).forEach(k=>ix[k]=h.indexOf(want[k])); break; }
   }
-  if(hi<0) throw new Error("'교과목명'과 '요일 및 강의시간' 열을 찾지 못했어요. 강의시간표 파일이 맞는지 확인해주세요.");
+  if(hi<0) throw new Error("'교과목명'과 '요일 및 강의시간' 열을 찾지 못했습니다. 강의시간표 파일이 맞는지 확인해 주십시오.");
   const miss=need.filter(k=>ix[k]<0);
-  if(miss.length) throw new Error(`필요한 열이 없어요: ${miss.map(k=>want[k]).join(', ')}`);
+  if(miss.length) throw new Error(`필요한 열이 없습니다: ${miss.map(k=>want[k]).join(', ')}`);
   const out=[], bad=[]; let noTime=0;
   rows.slice(hi+1).forEach(a=>{
     const v=k=>ix[k]<0?'':String(a[ix[k]]??'').replace(/\s+/g,' ').trim();
@@ -4603,7 +4846,7 @@ function ttParseSheet(rows){
     if(!t) noTime++; else if(ttParseTime(t).bad) bad.push(`${v('name')} (${t})`);
     out.push(r);
   });
-  if(!out.length) throw new Error('과목이 하나도 없어요.');
+  if(!out.length) throw new Error('과목이 하나도 없습니다.');
   return {rows:out,noTime,bad};
 }
 function ttGuessTerm(name){
@@ -4638,7 +4881,7 @@ function renderAdminTtPreview(){
       <div style="font-weight:700;word-break:break-all">${ttEsc(u.file)}</div>
       ${u.err?`<div style="color:var(--red)">${ttEsc(u.err)}</div>`:`<div style="color:var(--text2)">${u.rows.length}과목 · 시간 없음 ${u.noTime}개 · 시간을 못 읽음 ${u.bad.length}개</div>
       ${u.bad.length?`<div style="color:var(--red)">${ttEsc(u.bad.slice(0,5).join(', '))}${u.bad.length>5?' 외':''}</div>`:''}
-      ${exist.has(term)&&!u.done?`<div style="color:var(--orange)">이미 있는 ${ttEsc(ttTermLabel(term))} 자료를 교체해요.</div>`:''}`}
+      ${exist.has(term)&&!u.done?`<div style="color:var(--orange)">이미 있는 ${ttEsc(ttTermLabel(term))} 자료를 교체합니다.</div>`:''}`}
       ${u.status?`<div style="font-weight:600;color:${u.done?'var(--green)':'var(--red)'}">${ttEsc(u.status)}</div>`:''}
     </div>
     ${u.err||u.done?'':`<input class="finp" style="width:80px" type="number" min="2020" max="2099" value="${ttEsc(u.y)}" placeholder="학년도" onchange="ttUploads[${i}].y=this.value;renderAdminTtPreview()">
@@ -4651,8 +4894,8 @@ async function adminSaveTt(){
   const todo=ttUploads.filter(u=>!u.err&&!u.done);
   const terms=todo.map(u=>`${u.y}-${u.s}`);
   todo.forEach((u,i)=>{
-    u.status=!/^20\d{2}-(1|2|S|W)$/.test(terms[i]) ? '학년도와 학기를 골라주세요.'
-      : terms.indexOf(terms[i])!==terms.lastIndexOf(terms[i]) ? '같은 학기를 고른 파일이 두 개 이상이에요.' : '';
+    u.status=!/^20\d{2}-(1|2|S|W)$/.test(terms[i]) ? '학년도와 학기를 골라 주십시오.'
+      : terms.indexOf(terms[i])!==terms.lastIndexOf(terms[i]) ? '같은 학기를 고른 파일이 두 개 이상입니다.' : '';
   });
   if(todo.some(u=>u.status)){ renderAdminTtPreview(); return; }
   const btn=document.getElementById('adminTtSaveBtn'); if(btn){ btn.disabled=true; btn.textContent='저장 중...'; }
@@ -4661,7 +4904,7 @@ async function adminSaveTt(){
     try{
       const{error}=await sb.from('timetable_terms').upsert({term:terms[i],source_file:u.file,course_count:u.rows.length,data:{v:1,rows:u.rows},updated_at:new Date().toISOString()},{onConflict:'term'});
       if(error) throw error;
-      u.done=true; u.status=`✅ ${ttTermLabel(terms[i])} 저장 완료`;
+      u.done=true; u.status=`${ttTermLabel(terms[i])} 저장 완료`;
       delete ttTermCache[terms[i]];
     }catch(e){ u.status='저장 실패: '+(e.message||e); }
   }
@@ -4670,10 +4913,10 @@ async function adminSaveTt(){
 async function loadAdminTtList(){
   const el=document.getElementById('adminTtList');
   await loadTtTerms(true);
-  el.innerHTML=ttTermErr?`<div style="font-size:12px;color:var(--red)">${ttEsc(ttTermErr)}<br>처음이라면 Supabase에서 시간표 자료용 SQL을 먼저 실행해주세요.</div>`
+  el.innerHTML=ttTermErr?`<div style="font-size:12px;color:var(--red)">${ttEsc(ttTermErr)}<br>처음이라면 Supabase에서 시간표 자료용 SQL을 먼저 실행해 주십시오.</div>`
     :ttTerms.length?ttTerms.map(t=>`<div class="adm-tt-row"><div style="flex:1"><b>${ttEsc(ttTermLabel(t.term))}</b> <span style="color:var(--muted)">${t.course_count}과목 · ${ttEsc(t.source_file||'')}</span></div>
       <button class="btn btn-d" style="padding:4px 10px;font-size:11px" onclick="adminDelTt('${ttEsc(t.term)}')">${ttDelArm===t.term?'한 번 더 누르면 삭제':'삭제'}</button></div>`).join('')
-    :'<div style="font-size:12px;color:var(--muted)">아직 올린 자료가 없어요.</div>';
+    :'<div style="font-size:12px;color:var(--muted)">아직 올린 자료가 없습니다.</div>';
   renderAdminTtPreview();
 }
 async function adminDelTt(term){
@@ -4694,7 +4937,7 @@ function exportData(){
 function loadFile(e){
   const f=e.target.files[0];if(!f)return;
   const r=new FileReader();
-  r.onload=ev=>{try{const d=JSON.parse(ev.target.result);if(d.courses)C=d.courses;if(d.yr){yr=d.yr;const _ay=document.getElementById('admYear');if(_ay)_ay.value=yr;}if(d.uname)uname=d.uname;if(d.target!==undefined)targetGpa=parseTarget(d.target);ttDraft=parseTtDraft(d.ttDraft);migrateCourses();sv();updH();updStats();render();alert('✅ 불러오기 완료');}catch{alert('❌ 파일 형식 오류');}};
+  r.onload=ev=>{try{const d=JSON.parse(ev.target.result);if(d.courses)C=d.courses;if(d.yr){yr=d.yr;const _ay=document.getElementById('admYear');if(_ay)_ay.value=yr;}if(d.uname)uname=d.uname;if(d.target!==undefined)targetGpa=parseTarget(d.target);ttDraft=parseTtDraft(d.ttDraft);migrateCourses();sv();updH();updStats();render();alert('불러오기 완료');}catch{alert('파일 형식 오류');}};
   r.readAsText(f);e.target.value='';
 }
 
