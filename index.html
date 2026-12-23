@@ -481,6 +481,28 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
 .cbm-wrap{display:inline-flex;align-items:center;gap:6px;cursor:pointer;user-select:none}
 .cbm-lbl{font-size:12px;color:var(--text2)}
 .catgpa-sec{padding-left:28px;padding-right:28px}
+/* 성적 추이 그래프 */
+.trend-head{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;max-width:900px;margin-bottom:6px}
+.trend-legend{display:flex;gap:12px;font-size:12px;color:var(--text2)}
+.trend-legend i,.trend-tip i{display:inline-block;width:14px;height:2px;border-radius:1px;vertical-align:middle;margin-right:5px}
+.trend-tip i.dash{background:repeating-linear-gradient(90deg,var(--text2) 0 4px,transparent 4px 6px)}
+.trend-btn{margin-left:auto;background:none;border:1px solid var(--border2);border-radius:7px;padding:4px 10px;font-size:11px;font-weight:600;font-family:var(--font);color:var(--text2);cursor:pointer}
+.trend-btn:hover{background:var(--surface2)}
+.trend-body{position:relative;max-width:900px}
+.trend-body svg{display:block;touch-action:pan-y;outline-offset:2px}
+.trend-body svg text{font-size:11px;font-family:var(--font);fill:var(--text2)}
+.trend-body svg .trend-strong{font-weight:700;fill:var(--text)}
+.trend-tip{display:none;position:absolute;top:8px;z-index:3;pointer-events:none;background:var(--surface);border:1px solid var(--border2);border-radius:9px;padding:8px 11px;font-size:12px;line-height:1.7;color:var(--text2);white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.1)}
+.trend-tip b{color:var(--text);font-size:13px;margin-right:3px}
+.trend-tip-h{font-weight:700;color:var(--text)}
+.trend-tip-s{font-size:11px;color:var(--muted)}
+.trend-note{font-size:11px;color:var(--muted);line-height:1.5}
+.trend-empty{padding:18px 0;font-size:13px;color:var(--muted)}
+.trend-tbl-wrap{overflow-x:auto;margin-bottom:6px}
+.trend-tbl{min-width:0;max-width:520px;margin:0;font-variant-numeric:tabular-nums}
+.trend-tbl thead th:nth-child(n),.trend-tbl tbody td:nth-child(n){text-align:right;cursor:default}
+.trend-tbl thead th:first-child,.trend-tbl tbody td:first-child{text-align:left}
+.trend-tbl tbody td{padding:5px 10px;font-size:12px}
 
 /* 넓은 화면 좌우 여백: 배경·구분선은 전체 폭 유지, 내용은 최대 1400px 가운데 정렬 (900px 이하는 기존 그대로) */
 @media(min-width:901px){.header,.sbar,.csec,.ctrl,.twrap,.catgpa-sec{padding-left:max(28px,calc((100% - 1400px) / 2));padding-right:max(28px,calc((100% - 1400px) / 2))}}
@@ -644,6 +666,17 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
 <div class="catgpa-sec" style="padding-top:12px;padding-bottom:12px;background:var(--surface);border-bottom:1px solid var(--border)">
   <div style="font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px">분류별 평균 학점</div>
   <div id="catGPA" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px"></div>
+</div>
+
+<!-- 학기별 성적 추이 -->
+<div class="catgpa-sec" style="padding-top:12px;padding-bottom:12px;background:var(--surface);border-bottom:1px solid var(--border)">
+  <div class="trend-head">
+    <div style="font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.8px">학기별 성적 추이</div>
+    <div class="trend-legend" id="trendLegend"><span><i style="background:var(--accent)"></i>누적 평균</span><span><i style="background:var(--orange)"></i>학기 평균</span></div>
+    <button class="trend-btn" id="trendTableBtn" onclick="toggleTrendTable()">표로 보기</button>
+  </div>
+  <div class="trend-body" id="trendBody"></div>
+  <div class="trend-note" id="trendNote"></div>
 </div>
 
 <div class="csec">
@@ -1739,6 +1772,7 @@ function finishTargetEdit(save){
     targetEditing=false;
   }
   updTarget(lastCurGpa);
+  renderTrend();
 }
 
 // 재수강예정 사본이 '계산에 들어가는 원본'과 중복인지 (원본이 학점포기 등으로 빠졌으면 중복 아님)
@@ -2010,7 +2044,143 @@ function sortBy(col){sCol===col?(sAsc=!sAsc):(sCol=col,sAsc=true);render();}
 
 function semOf(c){ return c.takeSem||c.planSem||''; }
 
+// 학기 요약 계산 (학기별 보기 카드와 추이 그래프가 함께 사용)
+function calcSemRows(rows){
+  const doneRows=rows.filter(r=>r.status==='수강완료'&&!isRetakeExcluded(r));
+  // 계산용: 실제 성적으로 재수강본에 대체된 원본·성적 미입력 수강완료 사본 제외
+  const doneCalcRows=doneRows.filter(r=>!isSupersededOrig(r) && !isPendingDoneCopy(r));
+  const projRows=rows.filter(r=>(r.status==='수강예정'||r.status==='수강중')&&!r.retake);
+  let semEarn=0,semGS=0,semGC=0,semCnt=rows.filter(r=>r.status!=='학점포기').length,semDoneCnt=doneRows.length;
+  for(const r of doneCalcRows){
+    const gp=GMAP[r.grade];
+    if(r.grade!=='F'&&r.grade!=='NP') semEarn+=r.credits;
+    if(gp!=null){semGS+=gp*r.credits;semGC+=r.credits;}
+  }
+
+  // 예상성적 반영 ON일 때 — 이 학기의 수강예정/수강중 과목 중 예상성적이 입력된 것 반영
+  let semProjEarn=semEarn, semProjGS=semGS, semProjGC=semGC, semProjCount=0;
+  for(const r of projRows){
+    const eg=r.expGrade||'-';
+    const egp=GMAP[eg];
+    // 재수강예정 사본인데 원본도 지금 보이는 학기에 있으면 → 중복 방지
+    const orig=r.retakePlanOf ? doneCalcRows.find(x=>x.id===r.retakePlanOf) : null;
+    if(orig){
+      if(egp==null) continue;   // 예상성적 없으면 원본 그대로
+      // 예상성적 있으면 원본 기여분을 빼고 사본 예상성적으로 교체
+      const ogp=GMAP[orig.grade];
+      if(orig.grade!=='F'&&orig.grade!=='NP') semProjEarn -= orig.credits;
+      if(ogp!=null){ semProjGS -= ogp*orig.credits; semProjGC -= orig.credits; }
+    }
+    semProjEarn += (r.credits||0);
+    if(egp!=null){
+      semProjGS += egp*(r.credits||0);
+      semProjGC += (r.credits||0);
+      semProjCount++;
+    }
+  }
+  return {semEarn,semGS,semGC,semCnt,semDoneCnt,semProjEarn,semProjGS,semProjGC,semProjCount};
+}
+
+// ── 학기별 성적 추이 그래프 ──
+const TREND_KEYS=[...SEMS,'계절','미지정'];
+let trendTable=false, trendFocus=-1, trendPts=[], trendGeo=null;
+function semKeyOf(c){ const s=semOf(c); return !s?'미지정':s.includes('계절')?'계절':s; }
+
+// 학기별 평균 = '학기별 보기'에서 그 학기만 골랐을 때, 누적 평균 = 그 학기까지 모두 골랐을 때의 값
+function trendData(){
+  const pts=[], upto=[];
+  TREND_KEYS.forEach(k=>{
+    const rows=C.filter(c=>semKeyOf(c)===k);
+    if(!rows.length) return;
+    upto.push(...rows);
+    const a=calcSemRows(rows), b=calcSemRows(upto);
+    const gs=showProjected?a.semProjGS:a.semGS, gc=showProjected?a.semProjGC:a.semGC;
+    const tgs=showProjected?b.semProjGS:b.semGS, tgc=showProjected?b.semProjGC:b.semGC;
+    if(!(gc>0) || !(tgc>0)) return; // 평균을 낼 성적이 없는 학기는 건너뜀
+    pts.push({k,sem:gs/gc,cum:tgs/tgc,cred:gc,proj:showProjected&&a.semProjCount>0,extra:k==='계절'||k==='미지정'});
+  });
+  return pts;
+}
+function trendName(p){ return p.k==='계절'?'계절학기':p.k==='미지정'?'학기 미지정':`${p.k}학기`; }
+function toggleTrendTable(){ trendTable=!trendTable; renderTrend(); }
+
+function renderTrend(){
+  const box=$id('trendBody'); if(!box) return;
+  const pts=trendPts=trendData();
+  trendFocus=-1; hideTrendTip();
+  setText('trendTableBtn',trendTable?'그래프로 보기':'표로 보기');
+  $id('trendTableBtn').style.display=pts.length?'':'none';
+  $id('trendLegend').style.display=pts.length&&!trendTable?'':'none';
+  const notes=[];
+  if(pts.some(p=>p.extra)) notes.push(`${pts.filter(p=>p.extra).map(p=>p.k==='계절'?'계절학기':'학기 미지정 과목').join('과 ')}은 들은 순서를 알 수 없어 맨 뒤에 표시했어요.`);
+  if(!trendTable && pts.some(p=>p.proj)) notes.push('속이 빈 점은 예상성적이 들어간 학기예요.');
+  setText('trendNote',notes.join(' '));
+  if(!pts.length){ box.innerHTML='<div class="trend-empty">수강완료 과목에 성적과 이수학기를 입력하면 그래프가 나와요.</div>'; return; }
+  if(trendTable){
+    box.innerHTML=`<div class="trend-tbl-wrap"><table class="trend-tbl"><thead><tr><th>학기</th><th>학기 평균</th><th>누적 평균</th><th>평균에 든 학점</th></tr></thead><tbody>${
+      pts.map(p=>`<tr><td>${trendName(p)}${p.proj?' <span class="proj-badge">예상</span>':''}</td><td>${p.sem.toFixed(2)}</td><td>${p.cum.toFixed(2)}</td><td>${p.cred}</td></tr>`).join('')
+    }${targetGpa!=null?`<tr><td>목표 학점</td><td colspan="3">${fmtGpa(targetGpa)}</td></tr>`:''}</tbody></table></div>`;
+    return;
+  }
+  const W=Math.max(280,box.clientWidth||600), H=230, L=34, R=52, T=22, B=30;
+  const low=Math.min(...pts.flatMap(p=>[p.sem,p.cum]),targetGpa==null?4.5:targetGpa);
+  const y0=Math.max(0,Math.min(3,Math.floor((low-0.1)*2)/2)), y1=4.5;
+  const step=(W-L-R)/Math.max(1,pts.length-1), pad=pts.length===1?(W-L-R)/2:0;
+  const X=i=>L+pad+i*step, Y=v=>T+(y1-v)/(y1-y0)*(H-T-B), n=v=>v.toFixed(1);
+  trendGeo={X,Y,W,H,T,B};
+  let s='';
+  const tick=y1-y0>2.5?1:0.5;
+  for(let v=y1;v>=y0-1e-9;v-=tick) s+=`<line x1="${L}" x2="${W-R}" y1="${n(Y(v))}" y2="${n(Y(v))}" stroke="var(--border)"/><text x="${L-8}" y="${n(Y(v)+4)}" text-anchor="end">${v.toFixed(1)}</text>`;
+  if(targetGpa!=null){
+    const ty=Y(Math.max(y0,targetGpa));
+    s+=`<line x1="${L}" x2="${W-R}" y1="${n(ty)}" y2="${n(ty)}" stroke="var(--text2)" stroke-width="1.5" stroke-dasharray="6 4"/><text x="${L+4}" y="${n(ty-6)}" class="trend-strong">목표 ${fmtGpa(targetGpa)}</text>`;
+  }
+  // 학기 평균 선은 정규 학기끼리만 잇는다. 예상성적이 든 학기로 가는 구간은 점선
+  const seg=(f,color)=>pts.slice(1).map((p,i)=>f==='sem'&&p.extra?'':`<line x1="${n(X(i))}" y1="${n(Y(pts[i][f]))}" x2="${n(X(i+1))}" y2="${n(Y(p[f]))}" stroke="${color}" stroke-width="2" stroke-linecap="round"${p.proj?' stroke-dasharray="3 5"':''}/>`).join('');
+  const dots=(f,color)=>pts.map((p,i)=>`<circle cx="${n(X(i))}" cy="${n(Y(p[f]))}" r="${p.proj?4:5}" fill="${p.proj?'var(--surface)':color}" stroke="${p.proj?color:'var(--surface)'}" stroke-width="2"/>`).join('');
+  s+=`<line id="trendCross" y1="${T}" y2="${H-B}" stroke="var(--border2)" style="display:none"/>`;
+  s+=seg('sem','var(--orange)')+seg('cum','var(--accent)')+dots('sem','var(--orange)')+dots('cum','var(--accent)');
+  const last=pts.length-1;
+  s+=`<text x="${n(X(last)+10)}" y="${n(Y(pts[last].cum)+4)}" class="trend-strong">${pts[last].cum.toFixed(2)}</text>`;
+  pts.forEach((p,i)=>{ s+=`<text x="${n(X(i))}" y="${H-10}" text-anchor="middle">${p.k}</text>`; });
+  box.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" tabindex="0" role="img" aria-label="학기별 성적 추이 그래프. 누적 평균 ${pts[last].cum.toFixed(2)}. 표로 보기 버튼으로 모든 값을 볼 수 있어요."
+    onpointermove="trendMove(event)" onpointerdown="trendMove(event)" onpointerleave="hideTrendTip()" onblur="hideTrendTip()" onkeydown="trendKey(event)">${s}</svg><div class="trend-tip" id="trendTip"></div>`;
+}
+function trendMove(e){
+  const x=e.clientX-e.currentTarget.getBoundingClientRect().left;
+  let best=0; trendPts.forEach((p,i)=>{ if(Math.abs(trendGeo.X(i)-x)<Math.abs(trendGeo.X(best)-x)) best=i; });
+  showTrendTip(best);
+}
+function trendKey(e){
+  const d={ArrowRight:1,ArrowLeft:-1}[e.key]; if(!d) return;
+  e.preventDefault();
+  showTrendTip(trendFocus<0?(d>0?0:trendPts.length-1):Math.max(0,Math.min(trendPts.length-1,trendFocus+d)));
+}
+function showTrendTip(i){
+  const p=trendPts[i], tip=$id('trendTip'), cross=$id('trendCross'); if(!p||!tip||!cross) return;
+  trendFocus=i;
+  const x=trendGeo.X(i);
+  cross.setAttribute('x1',x); cross.setAttribute('x2',x); cross.style.display='';
+  tip.innerHTML=`<div class="trend-tip-h">${trendName(p)}${p.proj?' · 예상 포함':''}</div>
+    <div><i style="background:var(--accent)"></i><b>${p.cum.toFixed(2)}</b> 누적 평균</div>
+    <div><i style="background:var(--orange)"></i><b>${p.sem.toFixed(2)}</b> 학기 평균</div>
+    ${targetGpa!=null?`<div><i class="dash"></i><b>${fmtGpa(targetGpa)}</b> 목표 학점</div>`:''}
+    <div class="trend-tip-s">평균에 든 학점 ${p.cred}</div>`;
+  tip.style.display='block';
+  const w=tip.offsetWidth||140;
+  tip.style.left=`${x+14+w>trendGeo.W?Math.max(0,x-14-w):x+14}px`;
+}
+function hideTrendTip(){
+  trendFocus=-1;
+  const tip=$id('trendTip'), cross=$id('trendCross');
+  if(tip) tip.style.display='none';
+  if(cross) cross.style.display='none';
+}
+let trendRzT=null;
+window.addEventListener('resize',()=>{ clearTimeout(trendRzT); trendRzT=setTimeout(renderTrend,150); });
+
 function render(){
+  renderTrend();
   const q=document.getElementById('searchBox').value.toLowerCase();
   let rows=C.filter(c=>{
     const ms=c.name.toLowerCase().includes(q)||(c.prereq||'').toLowerCase().includes(q)||(c.prereqRec||'').toLowerCase().includes(q);
@@ -2051,38 +2221,7 @@ function render(){
   // ── 학기 요약 ──
   const sumEl=document.getElementById('semSummary');
   if(semSel.size>0){
-    const doneRows=rows.filter(r=>r.status==='수강완료'&&!isRetakeExcluded(r));
-    // 계산용: 실제 성적으로 재수강본에 대체된 원본·성적 미입력 수강완료 사본 제외
-    const doneCalcRows=doneRows.filter(r=>!isSupersededOrig(r) && !isPendingDoneCopy(r));
-    const projRows=rows.filter(r=>(r.status==='수강예정'||r.status==='수강중')&&!r.retake);
-    let semEarn=0,semGS=0,semGC=0,semCnt=rows.filter(r=>r.status!=='학점포기').length,semDoneCnt=doneRows.length;
-    for(const r of doneCalcRows){
-      const gp=GMAP[r.grade];
-      if(r.grade!=='F'&&r.grade!=='NP') semEarn+=r.credits;
-      if(gp!=null){semGS+=gp*r.credits;semGC+=r.credits;}
-    }
-
-    // 예상성적 반영 ON일 때 — 이 학기의 수강예정/수강중 과목 중 예상성적이 입력된 것 반영
-    let semProjEarn=semEarn, semProjGS=semGS, semProjGC=semGC, semProjCount=0;
-    for(const r of projRows){
-      const eg=r.expGrade||'-';
-      const egp=GMAP[eg];
-      // 재수강예정 사본인데 원본도 지금 보이는 학기에 있으면 → 중복 방지
-      const orig=r.retakePlanOf ? doneCalcRows.find(x=>x.id===r.retakePlanOf) : null;
-      if(orig){
-        if(egp==null) continue;   // 예상성적 없으면 원본 그대로
-        // 예상성적 있으면 원본 기여분을 빼고 사본 예상성적으로 교체
-        const ogp=GMAP[orig.grade];
-        if(orig.grade!=='F'&&orig.grade!=='NP') semProjEarn -= orig.credits;
-        if(ogp!=null){ semProjGS -= ogp*orig.credits; semProjGC -= orig.credits; }
-      }
-      semProjEarn += (r.credits||0);
-      if(egp!=null){
-        semProjGS += egp*(r.credits||0);
-        semProjGC += (r.credits||0);
-        semProjCount++;
-      }
-    }
+    const {semEarn,semGS,semGC,semCnt,semDoneCnt,semProjEarn,semProjGS,semProjGC,semProjCount}=calcSemRows(rows);
     const semProjGPA = semProjGC>0 ? (semProjGS/semProjGC).toFixed(2) : '—';
 
     const useEarn = showProjected ? semProjEarn : semEarn;
