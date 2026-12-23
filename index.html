@@ -140,7 +140,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:1
 
 /* 시간표 그리드 */
 .tt-grid-wrap{overflow-x:auto;margin-bottom:20px;border:1px solid var(--border);border-radius:12px}
-.tt-grid{display:grid;grid-template-columns:52px repeat(5,1fr);min-width:600px;position:relative}
+.tt-grid{display:grid;grid-template-columns:var(--tt-t) repeat(5,minmax(0,1fr));--tt-t:52px;position:relative}
 .tt-corner{background:var(--surface2);border-bottom:1px solid var(--border);border-right:1px solid var(--border)}
 .tt-day-head{background:var(--surface2);padding:8px 4px;text-align:center;font-size:12px;font-weight:700;color:var(--text2);border-bottom:1px solid var(--border);border-right:1px solid var(--border)}
 .tt-day-head:last-child{border-right:none}
@@ -184,9 +184,10 @@ body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:1
 /* SUMMARY */
 .sbar{display:grid;grid-template-columns:repeat(3,minmax(150px,1fr)) minmax(0,5.6fr);gap:10px;padding:12px 28px;background:var(--surface);border-bottom:1px solid var(--border)}
 .scard{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:10px 14px;transition:box-shadow .2s}
-.avg-card #catGPA{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:6px 10px;margin-top:6px}
-#catGPA span{display:block;font-size:10px;color:var(--muted);white-space:nowrap}
-#catGPA b{font-size:18px;font-weight:800;letter-spacing:-.5px}
+.avg-card{display:flex;flex-direction:column}
+.avg-card #catGPA{flex:1;align-content:center;display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px 10px}
+#catGPA span{display:block;font-size:11px;color:var(--muted);white-space:nowrap}
+#catGPA b{font-size:22px;line-height:1.25;font-weight:800;letter-spacing:-.8px}
 .scard:hover{box-shadow:0 2px 8px rgba(74,108,247,.1);border-color:#c5cdee}
 .slabel{font-size:11px;color:var(--muted);margin-bottom:4px;font-weight:500}
 .sval{font-size:24px;font-weight:800;letter-spacing:-1px}
@@ -263,7 +264,6 @@ select:focus{border-color:var(--accent)}
 
 /* TABLE */
 .twrap{padding:0 28px 80px;overflow-x:auto}
-.mobile-scroll-hint{display:none;font-size:11px;color:var(--accent);background:var(--accent-light);border-radius:8px;padding:6px 10px;margin:10px 0 -2px;text-align:center;font-weight:600}
 table{width:100%;border-collapse:separate;border-spacing:0 3px;margin-top:12px}
 thead th{padding:7px 8px;font-size:11px;color:var(--muted);text-align:left;text-transform:uppercase;letter-spacing:.5px;font-weight:600;border-bottom:1.5px solid var(--border);white-space:nowrap;cursor:pointer;user-select:none}
 thead th:hover{color:var(--accent)}
@@ -532,15 +532,11 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
 
 /* 넓은 화면 좌우 여백: 배경·구분선은 전체 폭 유지, 내용은 최대 1400px 가운데 정렬 (900px 이하는 기존 그대로) */
 @media(min-width:901px){.header,.sbar,.csec,.ctrl,.twrap,.catgpa-sec{padding-left:max(28px,calc((100% - 1400px) / 2));padding-right:max(28px,calc((100% - 1400px) / 2))}}
-/* 넓은 화면 숫자 요약 카드: 화면을 꽉 채우지 않고 내용에 맞는 일정한 폭으로 왼쪽부터 배치 (900px 이하는 기존 그대로) */
-@media(min-width:901px){.sem-summary-cards{grid-template-columns:repeat(4,220px)!important}}
 @media(max-width:1200px){.sbar{grid-template-columns:repeat(3,minmax(0,1fr))}.avg-card{grid-column:1/-1}.ccards{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:900px){.sbar,.csec,.ctrl{padding:12px 16px}.ccards{grid-template-columns:repeat(2,1fr)}.twrap{padding:0 16px 80px}.header{padding:0 16px}}
 
 /* ── 모바일 대응 (768px 이하) ── */
 @media(max-width:768px){
-  .mobile-scroll-hint{display:block!important}
-  .sem-summary-cards{grid-template-columns:repeat(2,1fr)!important;gap:8px!important}
   .header{height:auto;min-height:56px;flex-wrap:wrap;padding:8px 14px;row-gap:6px}
   .h-sub{display:none}
   .h-title{font-size:13px}
@@ -562,7 +558,7 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
 
   .ctrl{padding:10px 14px;gap:6px}
   .sbox{min-width:0;flex:1 1 0}
-  .ftabs{overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+  .ftabs{flex-wrap:wrap}
   .ftab{white-space:nowrap;flex-shrink:0}
   .course-count{margin-left:0;font-size:11px;white-space:normal}
   .filter-panel{grid-template-columns:minmax(0,1fr)}
@@ -571,15 +567,10 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
   .yr-wrap select{flex:1}
 
   .twrap{padding:0 10px 90px}
-  table{min-width:760px}
   thead th{font-size:10px;padding:6px 5px}
   tbody td{font-size:12px;padding:7px 5px}
-  .cat-select{width:76px;font-size:10px}
-  .status-select{width:72px;font-size:10px}
   .badge{font-size:10px;padding:1px 5px}
-  .gchip{font-size:11px;padding:3px 7px}
   .sbtn{font-size:10px;padding:2px 6px}
-  .tsem-btn{font-size:11px;padding:3px 7px}
 
   .modal,.tt-modal,.ab-modal{padding:16px;width:95vw;max-height:88vh}
   .fgrid{grid-template-columns:1fr}
@@ -600,7 +591,6 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
   .sval{font-size:19px}
   .h-title{font-size:12px}
   .timetable-btn{font-size:10px;padding:4px 7px}
-  table{min-width:700px}
   .csec-title{flex-direction:column;align-items:flex-start!important;gap:8px}
   .csec-title > span:first-child{flex-wrap:wrap}
 }
@@ -610,6 +600,85 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
 @media(max-width:1360px){.ctrl-line{flex-wrap:wrap}.sem-tabs{max-width:100%}}
 .sem-tabs .ftab{font-size:11px;padding:4px 8px;white-space:nowrap}
 .sem-tabs .ftab.on{background:var(--text2);border-color:var(--text2)}
+
+/* 학기 요약 */
+.sem-sum{display:flex;align-items:center;gap:12px 36px;margin:12px 0 0;padding:12px 18px;background:var(--surface);border:1px solid var(--border);border-radius:12px}
+.sem-sum-title{font-size:16px;font-weight:800}
+.sem-sum-stats{display:flex;gap:10px 40px;flex-wrap:wrap}
+.sem-sum-stats div{display:flex;align-items:baseline;gap:7px;white-space:nowrap}
+.sem-sum-stats span{font-size:12px;color:var(--muted)}
+.sem-sum-stats b{font-size:22px;font-weight:800;letter-spacing:-.6px}
+.sem-sum-stats small{font-size:11px;color:var(--muted)}
+.sem-sum-stats small:empty{display:none}
+
+/* ── 휴대폰: 옆으로 밀지 않고 보기 ── */
+@media(max-width:768px){
+  .twrap{overflow-x:visible}
+  .sbox,.finp,.login-input,.target-input{font-size:16px} /* 아이폰이 입력할 때 화면을 확대하지 않도록 */
+  .ctrl-line .btn{padding-left:11px;padding-right:11px}
+  .sem-tabs{width:100%}
+  .sem-tabs .ftab{font-size:12px;padding:6px 9px}
+  #catGPA span{font-size:10px;letter-spacing:-.3px}
+  #catGPA b{font-size:18px}
+  .sem-sum{flex-direction:column;align-items:stretch;padding:12px 14px}
+  .sem-sum-stats{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:6px}
+  .sem-sum-stats div{display:block}
+  .sem-sum-stats span,.sem-sum-stats b,.sem-sum-stats small{display:block}
+
+  /* 과목 한 줄 = 카드 하나 */
+  .course-tbl,.course-tbl thead,.course-tbl tbody{display:block}
+  .course-tbl thead tr{display:flex;align-items:center;gap:14px;padding:0 13px 8px}
+  .course-tbl thead th{display:none;border:none;padding:4px 0;font-size:12px}
+  .course-tbl thead th:nth-child(-n+3),.course-tbl thead th:nth-child(6),.course-tbl thead th:nth-child(7){display:block}
+  .course-tbl thead th.chk-col{width:auto}
+  .course-tbl tbody tr{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-bottom:7px;padding:10px 12px;border:1px solid var(--border);border-radius:12px}
+  .course-tbl tbody td{display:block;padding:0;border:none;border-radius:0;font-size:13px}
+  .course-tbl tbody td:empty{display:none}
+  .course-tbl input[type=checkbox]{width:18px;height:18px;margin:0;vertical-align:middle}
+  .course-tbl tbody td:nth-child(1){order:1;width:auto}
+  .course-tbl tbody td:nth-child(2){order:2;flex:1 1 0;min-width:0!important;font-size:15px;overflow-wrap:anywhere;line-height:1.35}
+  .course-tbl tbody td:nth-child(3){order:3;white-space:nowrap;font-size:13px;color:var(--text2)}
+  .course-tbl tbody td:nth-child(3)::after{content:'학점';font-weight:500;margin-left:1px}
+  .course-tbl tbody td:nth-child(11){order:4}
+  .course-tbl tbody tr::after{content:'';order:5;flex-basis:100%;height:0}
+  .course-tbl tbody td:nth-child(8){order:6}
+  .course-tbl tbody td:nth-child(7){order:7}
+  .course-tbl tbody td:nth-child(5){order:8}
+  .course-tbl tbody td:nth-child(4){order:8;display:none}
+  .course-tbl tbody tr:has(td:nth-child(5):empty) td:nth-child(4):not(:empty){display:block}
+  .course-tbl tbody td:nth-child(4)::before{content:'권장 '}
+  .course-tbl tbody td:nth-child(6){order:9;margin-left:auto}
+  .course-tbl tbody td:nth-child(9){order:10;flex-basis:100%}
+  .course-tbl tbody td:nth-child(10){order:11;flex-basis:100%;max-width:none!important;text-align:left}
+  .course-tbl tbody td.req-td{box-shadow:none}
+  .course-tbl tbody tr:has(.req-td){box-shadow:inset 3px 0 0 #f87171}
+  .course-tbl .gcell{flex-wrap:nowrap}
+  .course-tbl .status-select{width:80px;height:30px;font-size:12px}
+  .course-tbl .gchip{min-height:30px;font-size:13px}
+  .course-tbl .tsem-btn{min-height:30px;padding:3px 8px;font-size:12px}
+  .course-tbl .tsem-btn .ti{display:none}
+  .course-tbl .cat-select{width:82px;height:24px;font-size:11px;padding:2px 4px}
+  .course-tbl .row-more{width:36px;height:32px;margin:-4px -8px -4px 0}
+  .course-tbl .prereq-wrap{flex-direction:row;flex-wrap:wrap}
+
+  /* 시간표를 화면 폭에 맞춤 */
+  .tt-grid{--tt-t:26px}
+  .tt-hour-label,.tt-online-label{padding-right:3px;text-align:center;letter-spacing:-.5px}
+  .tt-online-label{font-size:9px;white-space:normal;line-height:1.15}
+  .tt-block{padding:2px 3px;letter-spacing:-.4px;word-break:break-all}
+  .tt-block .tt-block-time{font-size:8px;letter-spacing:-.5px;word-break:normal}
+  .tt-block.conflict .tt-block-time{display:none}
+  .tt-course-row{flex-wrap:wrap}
+  .tt-title{font-size:16px;white-space:nowrap}
+  .tt-hdr .yr-wrap{width:auto}
+  .tt-hdr .yr-wrap label{display:none}
+  .tt-apply{padding:8px 10px}
+  .tt-apply-row{flex-wrap:nowrap;gap:6px}
+  .tt-apply-msg{min-width:0;font-size:11px}
+  .tt-apply .btn{padding:8px 10px;font-size:12px;white-space:nowrap}
+  .menu button{padding:11px 13px;font-size:14px}
+}
+@media(max-width:389px){.umeta{display:none!important}}
 
 /* ── LOGIN SCREEN ── */
 .login-screen{position:fixed;inset:0;background:var(--bg);z-index:500;display:flex;align-items:center;justify-content:center}
@@ -766,14 +835,13 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
 </div>
 
 <div class="twrap">
-  <div class="mobile-scroll-hint">👉 표를 옆으로 밀어서 더 볼 수 있어요</div>
   <!-- 학기별 요약 (전체 학기가 아닐 때만 표시) -->
-  <div id="semSummary" style="display:none;margin:12px 0 4px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 20px">
-    <div style="font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.7px;margin-bottom:10px" id="semSummaryTitle">—</div>
-    <div class="sem-summary-cards" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px" id="semSummaryCards"></div>
+  <div id="semSummary" class="sem-sum" style="display:none">
+    <div class="sem-sum-title" id="semSummaryTitle">—</div>
+    <div class="sem-sum-stats" id="semSummaryCards"></div>
   </div>
 
-  <table>
+  <table class="course-tbl">
     <thead><tr>
       <th class="chk-col"><input type="checkbox" id="selAll" onchange="toggleAll(this)" title="전체 선택"></th>
       <th onclick="sortBy('name')">강의명</th>
@@ -1014,7 +1082,7 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
       <div class="tt-title">🗓️ 수강예정 시간표</div>
       <div style="display:flex;align-items:center;gap:10px">
         <div class="yr-wrap">
-          <label>예정학기</label>
+          <label for="ttSemSelect">예정학기</label>
           <select id="ttSemSelect" onchange="setTtSem(this.value)"></select>
         </div>
         <button class="tt-close" onclick="closeTimetable()">×</button>
@@ -2251,28 +2319,15 @@ function render(){
     const semLabel=selKeys.length===1
       ? (selKeys[0]==='계절'?'계절학기':selKeys[0]==='미지정'?'미지정':`${selKeys[0]}학기`)
       : selKeys.map(k=>k==='계절'?'계절학기':k).join(' · ');
-    document.getElementById('semSummaryTitle').textContent=`${semLabel} 현황`;
-    document.getElementById('semSummaryCards').innerHTML=`
-      <div style="background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:10px 14px">
-        <div style="font-size:10px;color:var(--muted);font-weight:600;margin-bottom:4px">과목 수</div>
-        <div style="font-size:22px;font-weight:800;color:var(--text)">${semCnt}</div>
-        <div style="font-size:10px;color:var(--muted);margin-top:2px">완료 ${semDoneCnt}개</div>
-      </div>
-      <div style="background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:10px 14px">
-        <div style="font-size:10px;color:var(--muted);font-weight:600;margin-bottom:4px">${earnLabel}</div>
-        <div style="font-size:22px;font-weight:800;color:var(--green)">${useEarn}</div>
-        <div style="font-size:10px;color:var(--muted);margin-top:2px">${earnSub}</div>
-      </div>
-      <div style="background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:10px 14px">
-        <div style="font-size:10px;color:var(--muted);font-weight:600;margin-bottom:4px">평균 학점</div>
-        <div style="font-size:22px;font-weight:800;color:var(--accent)">${useGPA}</div>
-        <div style="font-size:10px;color:var(--muted);margin-top:2px">${gpaSub}</div>
-      </div>
-      <div style="background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:10px 14px">
-        <div style="font-size:10px;color:var(--muted);font-weight:600;margin-bottom:4px">등록 학점</div>
-        <div style="font-size:22px;font-weight:800;color:var(--text2)">${rows.filter(r=>r.status!=='학점포기' && !isRetakeExcluded(r) && !(r.retakePlan && rows.some(x=>x.retakePlanOf===r.id && x.status!=='학점포기'))).reduce((s,r)=>s+r.credits,0)}</div>
-      </div>`;
-    sumEl.style.display='block';
+    document.getElementById('semSummaryTitle').textContent=semLabel;
+    const regCred=rows.filter(r=>r.status!=='학점포기' && !isRetakeExcluded(r) && !(r.retakePlan && rows.some(x=>x.retakePlanOf===r.id && x.status!=='학점포기'))).reduce((s,r)=>s+r.credits,0);
+    document.getElementById('semSummaryCards').innerHTML=[
+      ['과목',semCnt,'var(--text)',`완료 ${semDoneCnt}`],
+      [earnLabel,useEarn,'var(--green)',earnSub],
+      ['평균 학점',useGPA,'var(--accent)',gpaSub],
+      ['등록 학점',regCred,'var(--text2)','']
+    ].map(([t,v,col,sub])=>`<div><span>${t}</span><b style="color:${col}">${v}</b><small>${sub}</small></div>`).join('');
+    sumEl.style.display='';
   } else {
     sumEl.style.display='none';
   }
@@ -3823,7 +3878,7 @@ function renderTimetable(){
   // ── 블록 절대배치 (그리드 위에 오버레이) ──
   const conflicts=findConflicts(planned);
   const gridEl=document.getElementById('ttGrid');
-  const dayColWidth=`calc((100% - 52px) / 5)`;
+  const dayColWidth=`calc((100% - var(--tt-t)) / 5)`;
   const onlineRowTop = 28 + totalHours*32; // 온라인 행 시작 y좌표
   let blocksHtml='';
   const lanes=ttLanes(planned);
@@ -3845,7 +3900,7 @@ function renderTimetable(){
       const isConflict = conflicts.has(`${c.id}|${s.day}|${startMin}`);
       const lane=lanes.get(`${idx}|${si}`)||{i:0,n:1};
       blocksHtml+=`<div class="tt-block ${ttColorClass(idx)}${isConflict?' conflict':''}"
-        style="top:${top}px;height:${Math.max(height,18)}px;left:calc(52px + ${dayIdx+lane.i/lane.n} * ${dayColWidth} + 2px);width:calc(${dayColWidth} / ${lane.n} - ${lane.n>1?3:4}px)"
+        style="top:${top}px;height:${Math.max(height,18)}px;left:calc(var(--tt-t) + ${dayIdx+lane.i/lane.n} * ${dayColWidth} + 2px);width:calc(${dayColWidth} / ${lane.n} - ${lane.n>1?3:4}px)"
         title="${c.name} ${s.start}~${s.end}${isConflict?' (시간 겹침!)':''}">
         ${c.name}<div class="tt-block-time">${s.start}~${s.end}</div>
       </div>`;
@@ -3859,7 +3914,7 @@ function renderTimetable(){
     items.forEach((it,i)=>{
       const h=36/n;
       blocksHtml+=`<div class="tt-block online ${it.colorClass}"
-        style="top:${onlineRowTop + i*h}px;height:${Math.max(h,14)}px;left:calc(52px + ${dayIdx} * ${dayColWidth} + 2px);width:calc(${dayColWidth} - 4px);font-size:9px"
+        style="top:${onlineRowTop + i*h}px;height:${Math.max(h,14)}px;left:calc(var(--tt-t) + ${dayIdx} * ${dayColWidth} + 2px);width:calc(${dayColWidth} - 4px);font-size:9px"
         title="${it.name} (온라인)">${it.name}</div>`;
     });
   });
