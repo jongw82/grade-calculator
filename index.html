@@ -781,7 +781,7 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
 .proj-dot{display:none}
 .ccard,.ccard.done{border:none;border-radius:0;background:none}
 .cc-lbl{text-transform:none;letter-spacing:0;font-weight:400}
-.ccard.done .cc-lbl{color:inherit}
+.ccard.done .cc-lbl{color:var(--muted)}
 .cc-bar,.cc-fill{border-radius:0}
 .c4{background:var(--accent)}
 
@@ -948,7 +948,7 @@ tbody td.req-td{box-shadow:inset 2px 0 0 #fbb4b4}
   .avg-sec summary .trend-arrow{color:var(--muted)}
   .avg-sec[open] summary .trend-arrow{transform:rotate(90deg)}
   .avg-sec:not([open]){padding-bottom:16px}
-  #catGPA{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;margin-top:10px}
+  #catGPA{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0 8px;margin-top:10px}
   #catGPA span{font-size:12px}
   #catGPA b{font-size:20px;letter-spacing:-.6px}
   .trend-toggle{font-size:13px;font-weight:700;letter-spacing:0;color:var(--text)}
@@ -998,6 +998,7 @@ tbody td.req-td{box-shadow:inset 2px 0 0 #fbb4b4}
   #semBtn{border:none}#semBtn:not(.on){background:var(--surface2)}
   .sem-tabs .ftab.on{background:var(--accent)}
   .ccards .ccard:last-child{border:none}
+  .ccard.done .cc-lbl{color:var(--text2)}
   .sem-tabs.open{border-color:var(--rule);border-radius:6px}
   .course-tbl{margin-top:2px}
   .course-tbl thead tr{border-bottom:1px solid var(--border2)}
