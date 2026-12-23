@@ -1032,6 +1032,8 @@ tbody td.req-td{box-shadow:inset 2px 0 0 #fbb4b4}
   .ob-modal{padding-top:20px}
   .tt-tabs button{font-size:12px}
 }
+/* 누를 수 없는 버튼은 흐리게 */
+.btn:disabled{opacity:.4;cursor:default}
 /* 성적 엑셀 올리기 */
 #gxOv{align-items:flex-start;padding:6vh 10px 0}
 #gxModal{width:640px;max-width:100%;padding-bottom:0}
@@ -5026,7 +5028,7 @@ function renderGx(){
     +(same.length?`<details class="gx-sec"><summary class="blk-t">이미 입력된 과목 <span class="gx-n">${same.length}</span></summary><div class="gx-same">${same.map(x=>`${ttEsc(x.r.name)} ${x.r.grade}`).join(' · ')}</div></details>`:'')
     +(skip.length?`<div class="gx-sec"><div class="blk-t">제외되는 과목 <span class="gx-n">${skip.length}</span></div><div class="gx-same">${skip.map(x=>`${ttEsc(x.r.name)} ${ttEsc(x.r.rawGrade)} (${{older:'더 최근 성적 사용',nograde:'등급 없음',forfeit:'학점포기한 과목'}[x.how]})`).join(' · ')}</div></div>`:''));
   $id('gxFoot').style.display='';
-  setHTML('gxFoot',`<span>${on.length?`${on.length}과목`:'바뀌는 과목이 없습니다'}</span><button class="btn" onclick="gxRows=null;renderGx()">다른 파일</button><button class="btn btn-p" onclick="gxApply()"${on.length?'':' disabled'}>반영하기</button>`);
+  setHTML('gxFoot',`<span>${on.length?`${on.length}과목`:'바뀌는 과목이 없습니다'}</span><button class="btn" onclick="gxRows=null;renderGx()">다른 파일</button>${on.length?'<button class="btn btn-p" onclick="gxApply()">반영하기</button>':'<button class="btn btn-p" onclick="closeGradeXlsx()">닫기</button>'}`);
   $id('gxModal').scrollTop=top;
 }
 
