@@ -92,6 +92,10 @@ body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:1
 .tt-body{display:flex;flex-direction:column;gap:16px}
 .tt-main{min-width:0;order:2}
 .tt-finder{order:1;border:1px solid var(--border);border-radius:12px;padding:12px;min-width:0;display:flex;flex-direction:column;gap:8px}
+.tt-tabs{display:flex;gap:4px;background:var(--surface2);border-radius:9px;padding:3px}
+.tt-tabs button{flex:1;word-break:keep-all;border:none;background:none;border-radius:7px;padding:7px 6px;font-size:12px;font-weight:600;font-family:var(--font);color:var(--text2);cursor:pointer}
+.tt-tabs button.on{background:var(--surface);color:var(--accent);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.tt-mine-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px}
 .tt-finder-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:700}
 .tt-finder-top select{padding:5px 8px;border:1px solid var(--border);border-radius:8px;font-family:var(--font);font-size:12px;background:var(--surface);color:var(--text)}
 .tt-finder-note{font-size:11px;color:var(--muted);line-height:1.5}
@@ -121,7 +125,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:1
 .tt-apply-list{font-size:12px;line-height:1.8;max-height:180px;overflow-y:auto;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--border);color:var(--text2)}
 .tt-apply-list span{font-weight:700;color:var(--text);margin-right:4px}
 .adm-tt-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:12px}
-@media(min-width:1100px){.tt-modal{width:min(1320px,95vw)!important}.tt-body{display:grid;grid-template-columns:minmax(0,1fr) 400px;align-items:start}.tt-main{order:1}.tt-finder{order:2;position:sticky;top:0}.tt-results{max-height:calc(92vh - 340px)}}
+@media(min-width:1100px){.tt-modal{width:min(1320px,95vw)!important}.tt-body{display:grid;grid-template-columns:minmax(0,1fr) 400px;align-items:start}.tt-main{order:1}.tt-finder{order:2;position:sticky;top:0}.tt-results{max-height:calc(92vh - 390px)}}
 .tt-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
 .tt-title{font-size:17px;font-weight:800}
 .tt-close{background:none;border:none;color:var(--muted);cursor:pointer;font-size:22px;line-height:1}
@@ -975,12 +979,16 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
         <div class="tt-course-list" id="ttCourseList"></div>
       </div>
       <div class="tt-finder" id="ttFinder">
-        <div class="tt-finder-top">
+        <div class="tt-tabs">
+          <button id="ttTabData" onclick="setTtMode('data')">시간표 자료에서 찾기</button>
+          <button id="ttTabMine" onclick="setTtMode('mine')">내 성적 계산기에서 가져오기</button>
+        </div>
+        <div class="tt-finder-top" id="ttTermRow">
           <label for="ttTermSelect">참고할 시간표</label>
           <select id="ttTermSelect" onchange="setTtTerm(this.value)"></select>
         </div>
         <input class="finp" id="ttSearch" type="search" name="tt-course-search" autocomplete="off" placeholder="과목명, 교수명으로 검색" oninput="ttMsg='';renderTtFinder()">
-        <div class="tt-finder-note">지난 학기 자료로 짜는 예상 시간표예요. 실제 개설 여부와 시간은 달라질 수 있어요.</div>
+        <div class="tt-finder-note" id="ttFinderNote">지난 학기 자료로 짜는 예상 시간표예요. 실제 개설 여부와 시간은 달라질 수 있어요.</div>
         <div class="tt-find-msg" id="ttFindMsg"></div>
         <div class="tt-results" id="ttResults"></div>
       </div>
@@ -3781,6 +3789,8 @@ let ttTermManual=false;  // 사용자가 직접 골랐는지 (아니면 예정�
 let ttTermLoading=false;
 const ttTermCache={};    // term -> 강좌 배열
 let ttMsg='';
+let ttMode='data';        // 과목 찾기 방식: data=시간표 자료, mine=내 과목 목록
+let ttMineShown=[];
 let ttConfirm=false;     // 반영 전 확인 목록을 펼쳤는지
 let ttShown=[];          // 화면에 보이는 검색 결과 (버튼은 이 배열의 번호로 연결)
 const TT_MAX_RESULTS=60;
@@ -4061,10 +4071,67 @@ function renderTtApplyBar(){
       :`${list.length?'<button class="btn" onclick="ttResetDraft()">변경 지우기</button>':''}<button class="btn btn-p" onclick="setTtConfirm(true)"${n?'':' disabled'}>내 성적 계산기에 반영</button>`}</div>`;
 }
 
+// ── 내 성적 계산기에서 가져오기: 이 시간표에 없는 내 과목을 골라 초안에 넣는다 ──
+function setTtMode(m){ ttMode=m; ttMsg=''; document.getElementById('ttSearch').value=''; renderTtFinder(); }
+function ttMineList(){
+  const inView=new Set(ttView().map(v=>ttNameKey(v.name))), seen=new Set(), out=[];
+  const words=document.getElementById('ttSearch').value.trim().split(/\s+/).filter(Boolean).map(ttNameKey);
+  C.forEach(x=>{
+    const key=ttNameKey(x.name);
+    if(x.status==='학점포기' || inView.has(key) || seen.has(key)) return;
+    seen.add(key);
+    if(!words.every(w=>key.includes(w))) return;
+    const {how,c}=ttResolve(x.name,ttSem);
+    if(how==='blocked') return;
+    if(how==='retake'){ if(words.length) out.push({g:4,c,how}); return; } // 이미 들은 과목은 검색했을 때만
+    if(how==='slots') out.push({g:0,c,how});
+    else if(c.status==='수강예정') out.push({g:1,c,how});
+    else out.push({g:c.semester===ttSem?2:3,c,how});
+  });
+  const so=c=>{ const i=SEMS.indexOf(c.semester); return i<0?99:i; };
+  return out.sort((a,b)=>a.g-b.g || so(a.c)-so(b.c));
+}
+function ttImportOne({c,how}){
+  const d=ttDraftEdit();
+  if(how==='slots'){ d.off=d.off.filter(id=>{ const o=C.find(x=>x.id===id); return o && ttNameKey(o.name)!==ttNameKey(c.name); }); return; } // 뺐던 과목 다시 넣기
+  const keep=how==='move'; // 재수강은 예전 시간을 가져오지 않는다
+  d.add.push({id:ttNewId(),name:c.name,credits:c.credits||0,slots:keep?(c.ttSlots||[]).map(s=>({...s})):[],src:keep?ttSrcPublic(c.ttSrc):null});
+}
+function ttImport(i){
+  const x=ttMineShown[i]; if(!x) return;
+  ttImportOne(x);
+  const v=ttView().find(v=>ttNameKey(v.name)===ttNameKey(x.c.name));
+  ttMsg=`'${x.c.name}'을(를) 시간표로 가져왔어요.`+(v && !v.ttSlots.length?" 시간은 과목 옆의 '분반 찾기'나 '+ 시간 추가'로 채워주세요.":'');
+  ttDraftSaved();
+}
+function ttImportSem(){
+  const list=ttMineShown.filter(x=>x.g===2); if(!list.length) return;
+  list.forEach(ttImportOne);
+  ttMsg=`${ttSem} 권장 과목 ${list.length}개를 시간표로 가져왔어요. 시간은 과목 옆의 '분반 찾기'로 채워주세요.`;
+  ttDraftSaved();
+}
+function renderTtMine(box){
+  ttMineShown=ttMineList();
+  const title=['시간표에서 뺀 과목','다른 학기 수강예정',`${ttSem} 권장 과목 (미수강)`,'그 밖의 미수강 과목','이미 들은 과목'];
+  let last=-1;
+  box.innerHTML=ttMineShown.map((x,i)=>{
+    const {g,c,how}=x;
+    const head=g===last?'':`<div class="tt-find-count tt-mine-head"><span>${ttEsc(title[g])}</span>${g===2?'<button class="tt-add-slot-btn" onclick="ttImportSem()">모두 가져오기</button>':''}</div>`;
+    last=g;
+    const time=how==='retake'?'':(c.ttSlots||[]).map(s=>s.online?'온라인':`${s.day} ${s.start}~${s.end}`).join(', ');
+    const sub=[catLabel(c.category),g===1?`${c.planSem||'학기 미지정'} 예정`:'',c.semester?`권장 ${c.semester}`:'',how==='retake'&&c.grade&&c.grade!=='-'?`받은 성적 ${c.grade}`:''].filter(Boolean).join(' · ');
+    return `${head}<div class="tt-find-row"><div class="tt-find-info">
+        <div class="tt-find-name">${ttEsc(c.name)} <span>${ttEsc(c.credits||0)}학점</span></div>
+        ${time?`<div class="tt-find-time">${ttEsc(time)}</div>`:''}
+        <div class="tt-find-sub">${ttEsc(sub)}</div>
+      </div><button class="tt-find-btn" onclick="ttImport(${i})">${how==='retake'?'재수강으로 가져오기':g===0?'다시 넣기':'가져오기'}</button></div>`;
+  }).join('')||'<div class="tt-empty">가져올 과목이 없어요.</div>';
+}
+
 function ttFindFor(id){
   const c=ttView().find(x=>x.id===id); if(!c) return;
   const inp=document.getElementById('ttSearch');
-  inp.value=c.name; ttMsg='';
+  ttMode='data'; inp.value=c.name; ttMsg='';
   renderTtFinder();
   document.getElementById('ttFinder').scrollIntoView({block:'nearest',behavior:'smooth'});
 }
@@ -4083,8 +4150,15 @@ function ttOverlapNames(slots,exceptId){
 function renderTtFinder(){
   const box=document.getElementById('ttResults'), msg=document.getElementById('ttFindMsg');
   msg.textContent=ttMsg; msg.style.display=ttMsg?'block':'none';
+  const mine=ttMode==='mine';
+  document.getElementById('ttTabData').classList.toggle('on',!mine);
+  document.getElementById('ttTabMine').classList.toggle('on',mine);
+  document.getElementById('ttTermRow').style.display=mine?'none':'';
+  document.getElementById('ttSearch').placeholder=mine?'내 과목 검색 (들은 과목은 검색하면 나와요)':'과목명, 교수명으로 검색';
+  setText('ttFinderNote',mine?'이 시간표에 없는 내 과목이에요. 가져와도 반영하기 전에는 과목 목록이 바뀌지 않아요.':'지난 학기 자료로 짜는 예상 시간표예요. 실제 개설 여부와 시간은 달라질 수 있어요.');
   const rows=ttTermCache[ttTerm];
   ttShown=[];
+  if(mine){ renderTtMine(box); return; }
   if(ttTermErr){ box.innerHTML=`<div class="tt-empty">${ttEsc(ttTermErr)}</div>`; return; }
   if(ttTerms && !ttTerms.length){ box.innerHTML='<div class="tt-empty">아직 등록된 시간표 자료가 없어요.</div>'; return; }
   if(ttTermLoading || !rows){ box.innerHTML='<div class="tt-empty">시간표 자료를 불러오는 중...</div>'; return; }
