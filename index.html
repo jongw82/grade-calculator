@@ -193,6 +193,9 @@ body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:1
 .scard.target-card:hover .slabel{color:var(--purple)}
 .target-input{width:100%;font-size:22px;font-weight:800;letter-spacing:-1px;color:var(--purple);border:1.5px solid #c4b5fd;border-radius:8px;padding:0 8px;background:var(--surface);font-family:var(--font);outline:none}
 .target-input.bad{border-color:var(--red)}
+.target-edit{display:flex;align-items:center;gap:6px;letter-spacing:0}
+.target-edit .target-input{flex:1 1 0;min-width:0}
+.target-sel{height:32px;min-width:0;max-width:170px;border:none;background:var(--surface2);color:var(--text2);font:400 13px var(--font);padding:0 6px;cursor:pointer}
 .ssub{font-size:11px;color:var(--muted);margin-top:3px}
 
 /* CREDIT CARDS */
@@ -275,7 +278,9 @@ tbody td:last-child{border-right:1px solid var(--border);border-radius:0 10px 10
 /* INLINE GRADE CHIPS — clearly clickable button style */
 .gcell{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 tbody td:nth-child(7) .gcell{justify-content:center}
-tbody td:nth-child(8),tbody td:nth-child(10),tbody td:nth-child(11){text-align:center}
+tbody td:nth-child(8),tbody td:nth-child(10),tbody td:nth-child(11),tbody td:nth-child(12){text-align:center}
+.course-tbl:not(.has-prio) .prio-col{display:none}
+.gc-prio{background:var(--accent-light);color:var(--accent)}
 .gchip{
   display:inline-flex;align-items:center;justify-content:center;
   padding:4px 9px;border-radius:7px;font-size:12px;font-weight:700;
@@ -630,7 +635,10 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
   .sval-of{display:inline;font-size:11px;margin-left:3px}
   .ssub{display:none;font-size:10px;margin-top:1px}
   .m-open .ssub,.ssub:has(.proj-badge),.target-card:has(.target-input) .ssub{display:block}
-  .target-input{width:72px;font-size:14px;letter-spacing:0;padding:0 5px}
+  .target-edit{gap:3px}
+  .target-edit .target-input{flex:none;width:62px;font-size:14px;letter-spacing:0;padding:0 4px}
+  .target-sel{width:26px;height:26px;padding:0;color:transparent;-webkit-appearance:none;appearance:none;background:var(--surface2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23555b73' stroke-width='1.6'/%3E%3C/svg%3E") center no-repeat}
+  .target-sel option{color:var(--text)}
   .m-open .sbar{align-items:start}
   .more-btn{padding:8px 0 8px 6px;border:none;background:none;color:var(--muted);font:600 11px var(--font);white-space:nowrap;cursor:pointer}
   .more-arrow{display:inline-block;transition:transform .15s}
@@ -702,8 +710,10 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
   .course-tbl tr>:nth-child(4),.course-tbl tr>:nth-child(5){order:4;width:36px}
   .course-tbl tr>:nth-child(7){order:5;width:32px}
   .course-tbl tr>:nth-child(8){order:6;width:56px}
-  .course-tbl tr>:nth-child(11){order:7;width:22px}
-  .course-tbl tr>:nth-child(4),.course-tbl tr>:nth-child(6),.course-tbl tr>:nth-child(9),.course-tbl tr>:nth-child(10){display:none}
+  .course-tbl tr>:nth-child(12){order:7;width:22px}
+  .course-tbl.has-prio tr>:nth-child(10){order:6;width:30px}
+  .course-tbl.has-prio tr>:nth-child(7){width:30px}
+  .course-tbl tr>:nth-child(4),.course-tbl tr>:nth-child(6),.course-tbl tr>:nth-child(9),.course-tbl tr>:nth-child(11){display:none}
   .course-tbl tbody tr:has(td:nth-child(5):empty) td:nth-child(4){display:block;font-size:11px!important}
   .course-tbl tbody tr:has(td:nth-child(5):empty) td:nth-child(5){display:none}
   .course-tbl thead th:nth-child(5){font-size:0}
@@ -960,7 +970,7 @@ tbody td.req-td{box-shadow:inset 2px 0 0 #fbb4b4}
   .slabel{font-size:12px;margin-bottom:2px}
   .sval{font-size:30px;line-height:1.2}
   .ssub{font-size:12px}
-  .target-input{max-width:180px;font-size:24px}
+  .target-input{max-width:150px;font-size:24px}
   .avg-sec{padding:16px 28px 18px;border-bottom:1px solid var(--rule)}
   .avg-sec summary{display:flex;align-items:center;gap:6px;width:max-content;font-size:13px;font-weight:700;list-style:none;cursor:pointer}
   .avg-sec summary::-webkit-details-marker{display:none}
@@ -1251,6 +1261,7 @@ label.gx-row{cursor:pointer}
       <th onclick="sortBy('grade')">성적</th>
       <th>수강 상태</th>
       <th>선수강 <span style="font-size:11px;font-weight:400;color:var(--muted);font-style:normal;letter-spacing:0">(<span style="color:#1d4ed8;font-weight:700">굵</span>=필수 <span style="font-style:italic;color:var(--gray)">기</span>=권장)</span></th>
+      <th class="prio-col" onclick="sortBy('prio')"><span class="pc">수강신청 우선순위</span><span class="mo">순위</span></th>
       <th>비고</th>
       <th></th>
     </tr></thead>
@@ -1968,7 +1979,7 @@ function migrateCourses(){
   C = C.map(c => ({
     grade:'-', prevGrade:'-', expGrade:'-',
     status:'미수강', retake:false, retakePlan:false, retakePlanOf:null,
-    takeSem:'', planSem:'', dc:0, prereq:'', prereqRec:'', ttSlots:[], ttSrc:null, remark:'',
+    takeSem:'', planSem:'', dc:0, prereq:'', prereqRec:'', ttSlots:[], ttSrc:null, remark:'', prio:0, prioSem:'',
     ...c
   }));
 }
@@ -1995,7 +2006,7 @@ function ldLocal(){
   migrateCourses();
 }
 
-function mkC(p,i){return{id:(Date.now()+i).toString(),grade:'-',prevGrade:'-',expGrade:'-',status:'미수강',retake:false,retakePlan:false,retakePlanOf:null,takeSem:'',planSem:'',dc:p.dc||0,prereqRec:p.prereqRec||'',ttSlots:[],ttSrc:null,remark:p.remark||'',...p};}
+function mkC(p,i){return{id:(Date.now()+i).toString(),grade:'-',prevGrade:'-',expGrade:'-',status:'미수강',retake:false,retakePlan:false,retakePlanOf:null,takeSem:'',planSem:'',dc:p.dc||0,prereqRec:p.prereqRec||'',ttSlots:[],ttSrc:null,remark:p.remark||'',prio:0,prioSem:'',...p};}
 
 function toggleProjected(){
   showProjected=!showProjected;
@@ -2247,19 +2258,28 @@ function updTarget(cur){
     ? `<b style="color:var(--purple)">+${fmtGpa(gap)}</b> 필요`
     : `<b style="color:var(--green)">목표 달성 ✓</b>`);
 }
+const TARGET_PRESETS=[['쿰라우데',3.75],['마그나쿰라우데',4],['숨마쿰라우데',4.25]];
 function startTargetEdit(){
   if(targetEditing) return;
   targetEditing=true;
   const el=$id('sTarget'); if(!el){targetEditing=false;return;}
-  el.innerHTML=`<input class="target-input" id="targetInput" type="number" inputmode="decimal" step="0.0001" min="0" max="4.5" placeholder="예: 4.0000" value="${targetGpa==null?'':targetGpa.toFixed(4)}">`;
+  el.innerHTML=`<div class="target-edit" onclick="event.stopPropagation()"><input class="target-input" id="targetInput" type="number" inputmode="decimal" step="0.0001" min="0" max="4.5" placeholder="예: 4.0000" value="${targetGpa==null?'':targetGpa.toFixed(4)}"><select class="target-sel" id="targetSel" aria-label="목표 선택"><option value="">직접선택</option>${TARGET_PRESETS.map(([t,v])=>`<option value="${v}"${targetGpa===v?' selected':''}>${t} (${v===3.75||v===4.25?v:v.toFixed(1)})</option>`).join('')}</select></div>`;
   setText('sTargetSub','Enter로 저장 · 비우면 해제');
-  const inp=$id('targetInput');
-  inp.addEventListener('click',e=>e.stopPropagation());
+  const inp=$id('targetInput'), sel=$id('targetSel');
+  // 입력칸 ↔ 드롭다운 사이를 오갈 때는 저장하지 않고, 둘 다 벗어나면 저장
+  let toSel=false;
+  sel.addEventListener('pointerdown',()=>{ toSel=true; });
+  const leave=()=>setTimeout(()=>{ const a=document.activeElement; if(toSel||a===inp||a===sel) return; if($id('targetInput')===inp) finishTargetEdit(true); },0);
+  sel.addEventListener('focus',()=>{ toSel=false; });
+  sel.addEventListener('blur',()=>{ toSel=false; leave(); });
+  sel.addEventListener('keydown',e=>{ if(e.key==='Escape') finishTargetEdit(false); });
+  sel.addEventListener('change',()=>{ toSel=false; if(sel.value){ inp.value=(+sel.value).toFixed(4); finishTargetEdit(true); } else { inp.focus(); inp.select(); } });
+  inp.addEventListener('input',()=>{ const p=TARGET_PRESETS.find(x=>x[1]===parseTarget(inp.value.trim())); sel.value=p?String(p[1]):''; });
   inp.addEventListener('keydown',e=>{
     if(e.key==='Enter'){ e.preventDefault(); finishTargetEdit(true); }
     else if(e.key==='Escape'){ finishTargetEdit(false); }
   });
-  inp.addEventListener('blur',()=>finishTargetEdit(true));
+  inp.addEventListener('blur',leave);
   inp.focus(); inp.select();
 }
 function finishTargetEdit(save){
@@ -2571,7 +2591,7 @@ function sortBy(col){sCol===col?(sAsc=!sAsc):(sCol=col,sAsc=true);render();}
 
 // 학기순: 1-1 … 4-2 → 계절학기(연도순) → 학기 없는 과목(권장학기순). 같은 학기 안에서는 가나다순
 function semSortRank(s){ s=s||''; const i=SEMS.indexOf(s); return i>=0?i:s.includes('계절')?100+(parseInt(s)||0)*2+(s.includes('겨울')?1:0):9999; }
-function semShownRank(c){ return semSortRank(c.status==='수강예정'?c.planSem:semOf(c)); } // 화면에 보이는 학기 기준
+function semShownRank(c){ return semSortRank(shownSem(c)); } // 화면에 보이는 학기 기준
 function cmpSem(a,b,col,asc){
   const rank=semSortRank, key=c=>col==='sem'?semShownRank(c):rank(c.semester);
   const x=key(a), y=key(b);
@@ -2750,6 +2770,7 @@ function render(){
   if(sCol)rows.sort((a,b)=>{
     if(sCol==='sem'||sCol==='semester') return cmpSem(a,b,sCol,sAsc);
     let va=a[sCol],vb=b[sCol];
+    if(sCol==='prio'){va=prioShown(a)||999;vb=prioShown(b)||999;if(va===999||vb===999)return va-vb;}
     if(sCol==='credits'){va=+va;vb=+vb;}
     if(sCol==='grade'){va=GRADE_ORDER[va]??11;vb=GRADE_ORDER[vb]??11;}
     return sAsc?(va<vb?-1:va>vb?1:0):(va>vb?-1:va<vb?1:0);
@@ -2757,6 +2778,10 @@ function render(){
 
   // 학기를 여러 개 고르면 학기별로 묶는다 (묶음 안의 순서는 위에서 정한 그대로)
   if(semSel.size>1&&sCol!=='sem') rows.sort((a,b)=>semShownRank(a)-semShownRank(b));
+
+  // 고른 학기가 전부 수강예정이면 수강신청 우선순위 칸을 보여준다
+  const prios=semSel.size>0?prioMap(rows):new Map();
+  document.querySelector('.course-tbl').classList.toggle('has-prio',prios.size>0);
 
   // ── 학기 요약 ──
   const sumEl=document.getElementById('semSummary');
@@ -2887,6 +2912,7 @@ function render(){
       <td>${gradeCell}</td>
       <td>${statusCell}</td>
       <td>${prereqCell}</td>
+      <td class="prio-col">${prios.has(c.id)?`<span class="gchip ${prios.get(c.id)?'gc-prio':'gc-'}" onclick="openPrioPop('${c.id}',this)" title="클릭해서 수강신청 우선순위 선택">${prios.get(c.id)||'-'}</span>`:''}</td>
       <td style="max-width:120px">${c.remark?`<span style="font-size:11px;color:var(--text2);word-break:break-all">${c.remark}</span>`:''}</td>
       <td><button class="row-more" onclick="openRowMenu('${c.id}',this)" aria-haspopup="menu" aria-label="${c.name} 메뉴">⋯</button></td>
     </tr>`;
@@ -2966,7 +2992,7 @@ function openRowMenu(id,anchor){
   rowMenuId=id;
   const m=$id('rowMenu');
   // 휴대폰에서는 줄에 안 보이는 전체 이름·분류·선수강·비고를 메뉴 위쪽에 표시
-  const tr=anchor.closest('tr'), info=tr?[1,5,8,9].map(i=>tr.cells[i].innerHTML.trim()).filter(Boolean).map(x=>`<div>${x}</div>`).join(''):'';
+  const tr=anchor.closest('tr'), info=tr?[1,5,8,10].map(i=>tr.cells[i].innerHTML.trim()).filter(Boolean).map(x=>`<div>${x}</div>`).join(''):'';
   m.innerHTML=(info?`<div class="row-info" onclick="event.stopPropagation()" onchange="closeMenus()">${info}</div>`:'')+rowMenuItems(c).map(([t,fn])=>`<button onclick="${fn}">${t}</button>`).join('')+`<hr><button class="danger" onclick="delC('${c.id}')">삭제</button>`;
   m.style.display='';
   const r=anchor.getBoundingClientRect(), up=r.bottom+m.offsetHeight+8>window.innerHeight;
@@ -3192,6 +3218,50 @@ function setExpGrade(id,g){
   const pop=$id('gradePopup'); if(pop) pop.style.display='none';
 }
 
+// ── 수강신청 우선순위 ──
+// prio는 prioSem 학기에서 정한 순위. 예정학기를 옮기면 무시된다
+function shownSem(c){ return (c.status==='수강예정'?c.planSem:semOf(c))||''; }
+// 그 학기 과목이 전부 수강예정일 때만 {과목 id → 순위(0=없음)}, 아니면 null
+// 과목이 빠져 순위가 과목 수를 넘거나 겹치면 순서대로 당겨서 보여준다
+function prioGroup(sem){
+  const g=sem?C.filter(c=>shownSem(c)===sem):[];
+  if(!g.length||g.some(c=>c.status!=='수강예정')) return null;
+  const val=c=>c.prioSem===sem?(+c.prio||0):0, set=g.filter(val).sort((a,b)=>val(a)-val(b)), v=set.map(val);
+  const fix=v.some((x,i)=>x>g.length||x===v[i-1]);
+  const m=new Map(g.map(c=>[c.id,0]));
+  set.forEach((c,i)=>m.set(c.id,fix?i+1:v[i]));
+  return m;
+}
+function prioShown(c){ return prioGroup(shownSem(c))?.get(c.id)||0; }
+function prioMap(rows){
+  const out=new Map(), sems={};
+  rows.forEach(c=>{ const s=shownSem(c); if(!(s in sems)) sems[s]=prioGroup(s); if(sems[s]) out.set(c.id,sems[s].get(c.id)); });
+  return out;
+}
+function openPrioPop(id,anchor){
+  const c=C.find(x=>x.id===id), m=c&&prioGroup(shownSem(c)), pop=$id('gradePopup');
+  if(!m||!pop) return;
+  pop.style.position='';pop.style.bottom='';pop.style.transform='';
+  const cur=m.get(id), owner={}; m.forEach((v,k)=>{ if(v) owner[v]=C.find(x=>x.id===k).name; });
+  pop.innerHTML='<div style="width:100%;font-size:10px;font-weight:700;color:var(--accent);margin-bottom:4px">수강신청 우선순위</div>'+
+    [0,...Array.from({length:m.size},(_,i)=>i+1)].map(n=>`<span class="gchip ${n&&(n===cur||!owner[n])?'gc-prio':'gc-'}${n===cur?' cur':''}" onclick="setPrio('${id}',${n})"${n&&n!==cur&&owner[n]?` title="${ttEsc(owner[n])} 과목과 순위 맞바꾸기"`:''}>${n||'-'}</span>`).join('');
+  const r=anchor.getBoundingClientRect();
+  pop.style.top=(r.bottom+window.scrollY+4)+'px';
+  pop.style.left=Math.min(r.left+window.scrollX,window.innerWidth-210)+'px';
+  pop.style.display='flex';
+}
+// 이미 다른 과목이 쓰는 순위를 고르면 두 과목의 순위를 맞바꾼다
+function setPrio(id,n){
+  const c=C.find(x=>x.id===id), sem=c&&shownSem(c), m=c&&prioGroup(sem);
+  if(!m) return;
+  const cur=m.get(id);
+  if(n) m.forEach((v,k)=>{ if(v===n&&k!==id) m.set(k,cur); });
+  m.set(id,n);
+  m.forEach((v,k)=>{ const x=C.find(y=>y.id===k); x.prio=v; x.prioSem=v?sem:''; });
+  sv();render();
+  $id('gradePopup').style.display='none';
+}
+
 // ── SEM POPUP ──
 // 계절학기는 휴대폰의 좁은 칸에서 "25여름"처럼 줄여 보여준다 (저장값은 그대로)
 function semShort(s){
@@ -3326,7 +3396,7 @@ function saveAdd(){
     semester:recSem,takeSem:takeSem,planSem:'',
     grade:'-',prevGrade:'-',expGrade:'-',
     status:'수강완료',   // 기본값: 수강완료
-    retake:false,retakePlan:false,retakePlanOf:null,ttSlots:[],ttSrc:null,remark:'',
+    retake:false,retakePlan:false,retakePlanOf:null,ttSlots:[],ttSrc:null,remark:'',prio:0,prioSem:'',
   };
   C.push(c);sv();updStats();render();closeAddDirect();
 }
@@ -3820,7 +3890,7 @@ async function adminAddCourse(){
       name, credits, dc:0, semester, category, prereq, prereqRec:'', remark,
       grade:'-', prevGrade:'-', expGrade:'-', status:'미수강',
       retake:false, retakePlan:false, retakePlanOf:null,
-      takeSem:'', planSem:'', ttSlots:[], ttSrc:null,
+      takeSem:'', planSem:'', ttSlots:[], ttSrc:null, prio:0, prioSem:'',
   });
   let yearResults=[];
   for(const y of years){
@@ -4732,7 +4802,7 @@ function ttApply(){
       // 재수강예정 버튼과 같은 방식: 원본은 두고 연결된 사본을 만든다
       const orig=c; orig.retakePlan=true;
       c={...orig,id:Date.now().toString()+Math.random().toString(36).slice(2),retakePlanOf:orig.id,retakePlan:true,retake:false,
-         grade:'-',expGrade:'-',prevGrade:'-',takeSem:'',ttSrc:null};
+         grade:'-',expGrade:'-',prevGrade:'-',takeSem:'',ttSrc:null,prio:0,prioSem:''};
       C.push(c);
     } else if(c.ttSrc && c.ttSrc.cid===c.id && how==='slots'){ how=c.ttSrc.how; prev=c.ttSrc.prev; } // 처음 상태를 계속 기억
     else prev={status:c.status,planSem:c.planSem||'',slots:c.ttSlots||[]};
@@ -5239,6 +5309,7 @@ function loadFile(e){
 
 // ── CLOSE POPUPS ON OUTSIDE CLICK ──
 document.addEventListener('click',e=>{
+  if(targetEditing&&!e.target.closest('.target-card')) finishTargetEdit(true);
   const gp=document.getElementById('gradePopup');
   const sp=document.getElementById('semPopup');
   if(!e.target.closest('.menu,.row-more,.acct-btn')) closeMenus();
