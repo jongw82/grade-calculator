@@ -2570,12 +2570,13 @@ function updSemTabCounts(){
 function sortBy(col){sCol===col?(sAsc=!sAsc):(sCol=col,sAsc=true);render();}
 
 // 학기순: 1-1 … 4-2 → 계절학기(연도순) → 학기 없는 과목(권장학기순). 같은 학기 안에서는 가나다순
+function semSortRank(s){ s=s||''; const i=SEMS.indexOf(s); return i>=0?i:s.includes('계절')?100+(parseInt(s)||0)*2+(s.includes('겨울')?1:0):9999; }
+function semShownRank(c){ return semSortRank(c.status==='수강예정'?c.planSem:semOf(c)); } // 화면에 보이는 학기 기준
 function cmpSem(a,b,col,asc){
-  const rank=s=>{ const i=SEMS.indexOf(s); return i>=0?i:s.includes('계절')?100+(parseInt(s)||0)*2+(s.includes('겨울')?1:0):9999; };
-  const key=c=>rank((col!=='sem'?c.semester:c.status==='수강예정'?c.planSem:semOf(c))||''); // 화면에 보이는 학기 기준
+  const rank=semSortRank, key=c=>col==='sem'?semShownRank(c):rank(c.semester);
   const x=key(a), y=key(b);
   if(x!==y) return x===9999?1:y===9999?-1:asc?x-y:y-x;
-  return (x===9999&&col==='sem'?rank(a.semester||'')-rank(b.semester||''):0) || a.name.localeCompare(b.name,'ko');
+  return (x===9999&&col==='sem'?rank(a.semester)-rank(b.semester):0) || a.name.localeCompare(b.name,'ko');
 }
 function semOf(c){ return c.takeSem||c.planSem||''; }
 
@@ -2753,6 +2754,9 @@ function render(){
     if(sCol==='grade'){va=GRADE_ORDER[va]??11;vb=GRADE_ORDER[vb]??11;}
     return sAsc?(va<vb?-1:va>vb?1:0):(va>vb?-1:va<vb?1:0);
   });
+
+  // 학기를 여러 개 고르면 학기별로 묶는다 (묶음 안의 순서는 위에서 정한 그대로)
+  if(semSel.size>1&&sCol!=='sem') rows.sort((a,b)=>semShownRank(a)-semShownRank(b));
 
   // ── 학기 요약 ──
   const sumEl=document.getElementById('semSummary');
