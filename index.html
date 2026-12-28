@@ -570,7 +570,9 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
   .spb,.gpick .gchip{font-size:12px;padding:6px 10px}
 
   .bulk-bar{padding:8px 12px 8px 14px;gap:8px}
-  .bulk-actions{gap:4px}
+  .bulk-count{flex:1}
+  .bulk-clear{order:1}
+  .bulk-actions{order:2;width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
   .bulk-btn{padding:5px 9px;font-size:11px}
 
   .login-box{padding:28px 22px;width:92vw}
@@ -660,7 +662,7 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
   #semBtn{order:1;margin-right:auto;border:1px solid var(--border2);background:var(--surface)}
   #semBtn.on{border-color:var(--accent);color:var(--accent);background:var(--accent-light)}
   #searchBtn{order:2}
-  .filter-btn{order:3}
+  .filter-btn,#selBtn{order:3}
   .ctrl-line .btn-p{order:4}
   .sbox{display:none;order:5;flex:1 0 100%}
   .sbox.open{display:block}
@@ -686,6 +688,10 @@ input[type=checkbox]{width:14px;height:14px;accent-color:var(--accent);cursor:po
   .course-tbl tbody tr{min-height:33px;border-bottom:1px solid var(--border)}
   .course-tbl tbody td{font-size:12px}
   .course-tbl tr>:nth-child(1){display:none}
+  .m-sel .course-tbl tr>:nth-child(1){display:flex;align-items:center;justify-content:center;order:1;width:28px;height:33px;margin-left:-8px}
+  .m-sel .course-tbl .chk-col input{width:18px;height:18px;margin:0}
+  .m-sel .twrap{padding-bottom:150px}
+  #selBtn.on{border-color:var(--accent);color:var(--accent);background:var(--accent-light)}
   .course-tbl tr>:nth-child(2){order:2;flex:1 1 0;min-width:0!important;text-align:left}
   .course-tbl tbody td:nth-child(2){display:flex;align-items:center;gap:3px;font-size:12px;letter-spacing:-.4px}
   .course-tbl .cn{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1188,6 +1194,7 @@ label.gx-row{cursor:pointer}
   <button class="btn mo" id="searchBtn" aria-expanded="false" aria-label="과목명 검색" onclick="toggleSearch()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/></svg></button>
   <input class="sbox" id="searchBox" type="search" name="course-search" autocomplete="off" placeholder="과목명 검색…" oninput="render()">
   <button class="btn filter-btn" id="filterBtn" aria-expanded="false" aria-controls="filterPanel" onclick="toggleFilter()">필터</button>
+  <button class="btn mo" id="selBtn" aria-pressed="false" onclick="toggleSelMode()">선택</button>
   <div class="ftabs sem-tabs" id="semTabs">
     <button class="ftab on" data-sem="전체" onclick="setSemF('전체',this)">전체 학기</button>
     <button class="ftab" data-sem="1-1" onclick="setSemF('1-1',this)">1-1</button>
@@ -1239,7 +1246,7 @@ label.gx-row{cursor:pointer}
       <th onclick="sortBy('name')">강의명</th>
       <th onclick="sortBy('credits')">학점</th>
       <th onclick="sortBy('semester')">권장학기</th>
-      <th>이수/예정학기</th>
+      <th onclick="sortBy('sem')">이수/예정학기</th>
       <th onclick="sortBy('category')">분류</th>
       <th onclick="sortBy('grade')">성적</th>
       <th>수강 상태</th>
@@ -1925,6 +1932,7 @@ let targetGpa=null;   // 목표 학점 (사용자 지정, 없으면 null)
 let ttDraft={};       // 시간표 초안 (학기별). 반영 버튼을 누르기 전까지 과목 목록과 별개
 // 학기별 보기: 여러 학기 동시 선택 가능. 비어 있으면 '전체 학기'
 const semSel=new Set();
+try{ JSON.parse(localStorage.getItem('sj_sem')||'[]').forEach(k=>{ if(['1-1','1-2','2-1','2-2','3-1','3-2','4-1','4-2','계절','미지정'].includes(k)) semSel.add(k); }); }catch(e){} // 이 기기에서 마지막으로 고른 학기
 let showProjected=false;
 let showProjectedEarn=false;
 let selectedIds=new Set();
@@ -2071,6 +2079,7 @@ async function logout(){
   currentUser=null;
   C=[];yr=2022;uname='';targetGpa=null;ttDraft={};
   localStorage.clear();
+  semSel.clear(); clearSelection();
   document.getElementById('loginScreen').style.display='flex';
   document.getElementById('authId').value='';
   document.getElementById('authPw').value='';
@@ -2534,10 +2543,7 @@ function setSemF(s,el){
   if(s==='전체'){ semSel.clear(); toggleSemMenu(false); }
   else if(semSel.has(s)) semSel.delete(s);
   else semSel.add(s);
-  document.getElementById('semTabs').querySelectorAll('.ftab').forEach(t=>{
-    const k=t.dataset.sem;
-    t.classList.toggle('on', k==='전체' ? semSel.size===0 : semSel.has(k));
-  });
+  localStorage.setItem('sj_sem',JSON.stringify([...semSel]));
   updSemTabCounts();
   render();
 }
@@ -2548,6 +2554,7 @@ function updSemTabCounts(){
   const tabs=document.getElementById('semTabs').querySelectorAll('.ftab');
   tabs.forEach((btn,i)=>{
     const s=semKeys[i];
+    btn.classList.toggle('on', s==='전체' ? semSel.size===0 : semSel.has(s));
     let cnt;
     if(s==='전체') cnt=C.length;
     else if(s==='계절') cnt=C.filter(c=>semOf(c).includes('계절')).length;
@@ -2562,6 +2569,14 @@ function updSemTabCounts(){
 }
 function sortBy(col){sCol===col?(sAsc=!sAsc):(sCol=col,sAsc=true);render();}
 
+// 학기순: 1-1 … 4-2 → 계절학기(연도순) → 학기 없는 과목(권장학기순). 같은 학기 안에서는 가나다순
+function cmpSem(a,b,col,asc){
+  const rank=s=>{ const i=SEMS.indexOf(s); return i>=0?i:s.includes('계절')?100+(parseInt(s)||0)*2+(s.includes('겨울')?1:0):9999; };
+  const key=c=>rank((col!=='sem'?c.semester:c.status==='수강예정'?c.planSem:semOf(c))||''); // 화면에 보이는 학기 기준
+  const x=key(a), y=key(b);
+  if(x!==y) return x===9999?1:y===9999?-1:asc?x-y:y-x;
+  return (x===9999&&col==='sem'?rank(a.semester||'')-rank(b.semester||''):0) || a.name.localeCompare(b.name,'ko');
+}
 function semOf(c){ return c.takeSem||c.planSem||''; }
 
 // 학기 요약 계산 (학기별 보기 카드와 추이 그래프가 함께 사용)
@@ -2732,6 +2747,7 @@ function render(){
     return ms&&mf&&statf&&sf;
   });
   if(sCol)rows.sort((a,b)=>{
+    if(sCol==='sem'||sCol==='semester') return cmpSem(a,b,sCol,sAsc);
     let va=a[sCol],vb=b[sCol];
     if(sCol==='credits'){va=+va;vb=+vb;}
     if(sCol==='grade'){va=GRADE_ORDER[va]??11;vb=GRADE_ORDER[vb]??11;}
@@ -3383,8 +3399,6 @@ function undoDelete(){
 function toggleRowSelect(id, checked){
   if(checked) selectedIds.add(id); else selectedIds.delete(id);
   updBulkBar();
-  const selAll=$id('selAll');
-  if(selAll) selAll.checked = visibleIds.length>0 && visibleIds.every(id=>selectedIds.has(id));
 }
 
 function toggleAll(cb){
@@ -3393,7 +3407,25 @@ function toggleAll(cb){
   render();
 }
 
+// 휴대폰: '선택'을 눌렀을 때만 체크칸이 나온다 (끄면 선택도 해제)
+function toggleSelMode(){
+  if(document.body.classList.contains('m-sel')) clearSelection();
+  else setSelMode(true);
+}
+function setSelMode(on){
+  document.body.classList.toggle('m-sel',on);
+  $id('selBtn').classList.toggle('on',on);
+  $id('selBtn').setAttribute('aria-pressed',on);
+}
+// 선택 중에는 과목 이름을 눌러도 선택된다
+document.getElementById('tBody').addEventListener('click',e=>{
+  if(!document.body.classList.contains('m-sel') || innerWidth>768) return;
+  const td=e.target.closest('td'), cb=td&&td.parentElement.querySelector('.rchk');
+  if(cb && e.target!==cb && td.cellIndex<4) cb.click();
+});
+
 function clearSelection(){
+  setSelMode(false);
   selectedIds.clear();
   render();
 }
@@ -3403,6 +3435,8 @@ function updBulkBar(){
   const bar=$id('bulkBar');
   if(!bar) return;
   const n=selectedIds.size;
+  const selAll=$id('selAll');
+  if(selAll) selAll.checked = visibleIds.length>0 && visibleIds.every(id=>selectedIds.has(id));
   if(n>0){
     bar.style.display='flex';
     setText('bulkCount', `${n}개 선택됨`);
@@ -3435,7 +3469,7 @@ function openBulkGradePop(){
     GRADES.map(g=>`<span class="gchip ${gClass(g)}" onclick="bulkSetGrade('${g}')">${g}</span>`).join('');
   // 화면 중앙 하단(플로팅 바 위)에 표시
   pop.style.position='fixed';
-  pop.style.bottom='80px';
+  pop.style.bottom=(innerHeight-$id('bulkBar').getBoundingClientRect().top+8)+'px'; // 막대가 두 줄이 되어도 가리지 않게
   pop.style.left='50%';
   pop.style.top='auto';
   pop.style.transform='translateX(-50%)';
